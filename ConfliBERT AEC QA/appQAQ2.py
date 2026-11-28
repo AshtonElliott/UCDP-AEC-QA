@@ -120,6 +120,12 @@ MODEL_TUNED_DEFAULTS_Q2 = {
     "ConfliBERT cont-cased (SQuAD 2.0)": {"tau": -13.29, "alpha": 0.02},
     "BERT Base Cased (SQuAD 2.0)": {"tau": -22.92, "alpha": 0.00},
     "BERT Base Uncased (SQuAD 2.0)": {"tau": -15.13, "alpha": 0.02},
+    "BERT-base-cased-ft-squad2": {"tau": -3.09, "alpha": 0.32},
+    "BERT-base-uncased-ft-squad2": {"tau": -5.12, "alpha": 0.14},
+    "ConfliBERT-cont-cased-ft-squad2": {"tau": -7.66, "alpha": 0.16},
+    "ConfliBERT-cont-uncased-ft-squad2": {"tau": -3.32, "alpha": 0.22},
+    "ConfliBERT-scr-cased-ft-squad2": {"tau": -4.21, "alpha": 0.08},
+     "ConfliBERT-scr-uncased-ft-squad2": {"tau": -2.86, "alpha": 0.14},
 }
 
 # ----------------------------------------------------------------------------
