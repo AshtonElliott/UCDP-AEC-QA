@@ -833,11 +833,17 @@ if __name__ == "__main__":
     print(f"Starting Q2 QA inference (Models: {len(models_to_run)}, label_conf={args.label_conf}, cache_raw={args.cache_raw})")
 
     for model_name in models_to_run:
-        tuned = MODEL_TUNED_DEFAULTS_Q2.get(model_name, {"tau": QA_NULL_THRESHOLD, "alpha": QA_ANSWER_MIN_RATIO})
+        slug = MODEL_FILE_SLUGS_Q2[model_name]
+        # Fine-tuned models are registered under "<name> [fine-tuned]" with placeholder
+        # defaults, while the hardcoded values are keyed by results-file name
+        # (e.g. "ConfliBERT-scr-uncased-ft-squad2"), so look that key up first.
+        slug_key = slug.replace('_results2.json', '').replace('.json', '')
+        tuned = (MODEL_TUNED_DEFAULTS_Q2.get(slug_key)
+                 or MODEL_TUNED_DEFAULTS_Q2.get(model_name)
+                 or {"tau": QA_NULL_THRESHOLD, "alpha": QA_ANSWER_MIN_RATIO})
         model_tau = args.tau if args.tau is not None else tuned["tau"]
         model_alpha = args.alpha if args.alpha is not None else tuned["alpha"]
 
-        slug = MODEL_FILE_SLUGS_Q2[model_name]
         output_file = os.path.join(default_output_dir, slug)
         cache_base = slug.replace('_results2.json', '').replace('.json', '')
         cache_file = os.path.join(default_cache_dir, f"raw_cache_q2_{cache_base}.json")
