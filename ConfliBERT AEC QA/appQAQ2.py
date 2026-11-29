@@ -235,7 +235,15 @@ INFRA_LEXICON = {
         'VBIED storage facility', 'ISIS headquarters', 'army mess hall', 'regime forces checkpoints',
         'military engineering college', 'bunker', 'weapons depots', 'ammunition depot',
         'ammunition storage facility', 'observation post', 'insurgent hideouts',
-        'militants bunkers', 'training camp', 'checkpoint of the Republican Guard', 'airbase',
+        'militants bunkers', 'checkpoint of the Republican Guard', 'airbase',
+        'mine depot', 'headquarters', 'military post', 'staging areas', 'ISIL-held buildings',
+        'VBIED facility', 'rocket base', 'security check posts', 'explosive dump', 'prisons',
+        'civil defense cente', 'civil defense center', 'civil defense stations', 'civil defense posts',
+        'assembly areas', 'ISIL headquarters', 'school', 'schools', 'university', 'universities',
+        'arms dump', 'police headquarters', 'police training school', 'Diob checkpoint',
+        'Camp Liberty', 'security headquarters', 'governor\'s office',
+        'government military post', 'tax collection point', 'military airport', 'missile base',
+        'military control post', 'army post', 
     ],
 }
 # Zero-shot entailment model used when the lexicon is silent or conflicted.
