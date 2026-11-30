@@ -861,13 +861,24 @@ if __name__ == "__main__":
 
     print(f"Starting Q2 QA inference (Models: {len(models_to_run)}, label_conf={args.label_conf}, cache_raw={args.cache_raw})")
 
+    calib_file = os.path.abspath(os.path.join(script_dir, "..", "evaluation", "data", "calibration.json"))
+    calib_q2 = {}
+    if os.path.isfile(calib_file):
+        try:
+            with open(calib_file, 'r', encoding='utf-8') as f:
+                calib_q2 = json.load(f).get("Q2", {})
+        except Exception:
+            calib_q2 = {}
+
     for model_name in models_to_run:
         slug = MODEL_FILE_SLUGS_Q2[model_name]
         # Fine-tuned models are registered under "<name> [fine-tuned]" with placeholder
         # defaults, while the hardcoded values are keyed by results-file name
         # (e.g. "ConfliBERT-scr-uncased-ft-squad2"), so look that key up first.
         slug_key = slug.replace('_results2.json', '').replace('.json', '')
-        tuned = (MODEL_TUNED_DEFAULTS_Q2.get(slug_key)
+        tuned = (calib_q2.get(slug_key)
+                 or calib_q2.get(model_name)
+                 or MODEL_TUNED_DEFAULTS_Q2.get(slug_key)
                  or MODEL_TUNED_DEFAULTS_Q2.get(model_name)
                  or {"tau": QA_NULL_THRESHOLD, "alpha": QA_ANSWER_MIN_RATIO})
         model_tau = args.tau if args.tau is not None else tuned["tau"]

@@ -327,7 +327,31 @@ def main():
         f.write("Question,Model,Optimal_Tau,Optimal_Alpha,Base_Span_F1,Base_Token_F1,Neut_Span_F1,Neut_Token_F1,OOF_Span_F1,OOF_Token_F1,Delta_Token\n")
         for r in all_results:
             f.write(f"{r['question']},{r['model']},{r['optimal_tau']},{r['optimal_alpha']},{r['base_span']},{r['base_token']},{r['neut_span']},{r['neut_token']},{r['oof_span']},{r['oof_token']},{r['delta_token']}\n")
-    print(f"\nSummary table saved to: {summary_path}\n")
+    print(f"\nSummary table saved to: {summary_path}")
+
+    # Save machine-readable calibration config to evaluation/data/calibration.json
+    calib_path = os.path.abspath(os.path.join(cache_dir, "..", "calibration.json"))
+    calib_data = {}
+    if os.path.isfile(calib_path):
+        try:
+            with open(calib_path, 'r', encoding='utf-8') as f:
+                calib_data = json.load(f)
+        except Exception:
+            calib_data = {}
+
+    if "Q1" not in calib_data:
+        calib_data["Q1"] = {}
+    if "Q2" not in calib_data:
+        calib_data["Q2"] = {}
+
+    for r in results_q1:
+        calib_data["Q1"][r["model"]] = {"tau": r["optimal_tau"], "alpha": r["optimal_alpha"]}
+    for r in results_q2:
+        calib_data["Q2"][r["model"]] = {"tau": r["optimal_tau"], "alpha": r["optimal_alpha"]}
+
+    with open(calib_path, 'w', encoding='utf-8') as f:
+        json.dump(calib_data, f, indent=2)
+    print(f"Calibration JSON config saved to: {calib_path}\n")
 
     if results_q1:
         print("# Recommended Tuned Defaults for appQA.py (Q1):")
