@@ -145,12 +145,24 @@ def load_training_docs(path, question_keys):
 
 
 def split_by_document(docs, val_frac, seed):
-    """Split documents into (train, val, val_ids) by id so windows never leak."""
-    ids = sorted({d['id'] for d in docs})
+    """Split by document ID, preserving answerability proportions after rounding."""
+    if not 0 <= val_frac < 1:
+        raise ValueError("val_frac must be between 0 (inclusive) and 1 (exclusive).")
+    answerable = {}
+    for doc in docs:
+        answerable[doc['id']] = answerable.get(doc['id'], False) or bool(doc['spans'])
+    if val_frac == 0:
+        return list(docs), [], []
+    if len(answerable) < 2:
+        raise ValueError("At least two documents are needed for a validation split.")
+    answer_ids = sorted(doc_id for doc_id, has_answer in answerable.items() if has_answer)
+    no_answer_ids = sorted(doc_id for doc_id, has_answer in answerable.items() if not has_answer)
     rng = np.random.default_rng(seed)
-    rng.shuffle(ids)
-    n_val = max(1, int(round(len(ids) * val_frac))) if val_frac > 0 else 0
-    val_ids = set(ids[:n_val])
+    rng.shuffle(answer_ids)
+    rng.shuffle(no_answer_ids)
+    n_val = min(len(answerable) - 1, max(1, round(len(answerable) * val_frac)))
+    n_val_answers = round(n_val * len(answer_ids) / len(answerable))
+    val_ids = set(answer_ids[:n_val_answers] + no_answer_ids[:n_val - n_val_answers])
     train = [d for d in docs if d['id'] not in val_ids]
     val = [d for d in docs if d['id'] in val_ids]
     return train, val, sorted(val_ids)
@@ -287,7 +299,7 @@ def model_dir_name(app, base_model):
 
 
 def finetune_qa(train_json, base_model, output_dir, question=1, epochs=3, lr=3e-5,
-                batch_size=8, grad_accum=2, val_frac=0.15, seed=42,
+                batch_size=8, grad_accum=2, val_frac=1/3, seed=42,
                 warmup_ratio=0.1, weight_decay=0.01):
     """Fine-tune a QA model for question 1 or 2 and save it to output_dir."""
     app = get_app(question)
@@ -478,8 +490,9 @@ if __name__ == "__main__":
     parser.add_argument("--batch-size", type=int, default=8)
     parser.add_argument("--grad-accum", type=int, default=2,
                         help="Gradient accumulation steps (effective batch = batch-size x this)")
-    parser.add_argument("--val-frac", type=float, default=0.15,
-                        help="Fraction of documents held out for validation (0 disables)")
+    parser.add_argument("--val-frac", type=float, default=1/3,
+                        help="Fraction of the development sample used for validation "
+                             "(default: 1/3, giving 5% of the full dataset; 0 disables)")
     parser.add_argument("--seed", type=int, default=42)
     cli = parser.parse_args()
 
