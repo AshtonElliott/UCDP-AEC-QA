@@ -105,3 +105,16 @@ These metrics rely on exact string matching or word-level overlap.
 Because LLMs naturally paraphrase, lexical metrics often falsely penalize correct reasoning. We use semantic approximations to capture true contextual understanding:
 * **Standard BERTScore:** Uses the `microsoft/deberta-large-mnli` model to calculate cross-contextual semantic similarity, scoring every predicted span against the ground truth to catch valid paraphrasing (e.g., "air raid" vs "airstrike").
 * **Deduped BERTScore:** Removes redundant spans generated within the same document before passing them through DeBERTa, preventing models from artificially inflating their semantic scores via extreme verbosity.
+## Fine-tuned evaluation splits
+
+Evaluation excludes training and validation documents from all compared models
+for each question. Documents are matched by ID and normalized article text.
+When several fine-tuned models are present, their development sets are combined.
+
+Fine-tuning saves this list in `finetune_info.json`. Successful inference writes
+`<prediction stem>.evaluation.json` beside the predictions. Keep both files;
+evaluation rejects missing metadata or a checksum mismatch.
+
+After updating, regenerate predictions from a checkpoint with a saved development
+list and rerun `--pipeline --report`. Scores from a different split are discarded.
+Validation documents are excluded because they were used to select the checkpoint.

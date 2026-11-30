@@ -32,3 +32,5 @@ temp/
 
 # Evaluation pipeline
 evaluation/data/
+/ConfliBERT AEC QA/finetuned_q1
+/ConfliBERT AEC QA/finetuned_q2

@@ -218,6 +218,9 @@ def generate_full_report(mode="all"):
     g_agg = sort_paired_leaderboard(g_agg)
 
     print(report_title)
+    if 'evaluation_scope' in df.columns and df['evaluation_scope'].fillna('').str.startswith('unseen_documents:').any():
+        print("> All models use the same exclusions for each question: training and validation "
+              "documents from the available fine-tuned models.\n")
     print(f"**Total Models Evaluated:** {df['model'].nunique()}")
     print(f"**Total Documents Processed:** {g_agg['Doc Count'].max() if not g_agg.empty else 0}")
     print(f"**Full Evaluation Compute Time:** {compute_time} seconds\n")

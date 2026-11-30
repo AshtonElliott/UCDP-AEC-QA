@@ -871,8 +871,15 @@ if __name__ == "__main__":
         cache_base = slug.replace('_results2.json', '').replace('.json', '')
         cache_file = os.path.join(default_cache_dir, f"raw_cache_q2_{cache_base}.json")
 
+        inference = process_json_qa
+        if args.finetuned_dir and not args.cache_raw:
+            from functools import partial
+            from evaluation.scripts.evaluation_split import run_finetuned_inference
+            inference = partial(run_finetuned_inference, process_json_qa,
+                                QA_MODELS[model_name], question=2)
+
         print(f"  -> Model '{model_name}': using tau={model_tau}, alpha={model_alpha}")
-        process_json_qa(
+        inference(
             input_path=default_input,
             output_path=output_file,
             model_display_name=model_name,

@@ -40,6 +40,9 @@ import importlib
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 if SCRIPT_DIR not in sys.path:
     sys.path.insert(0, SCRIPT_DIR)
+REPO_ROOT = os.path.dirname(SCRIPT_DIR)
+if REPO_ROOT not in sys.path:
+    sys.path.insert(0, REPO_ROOT)
 
 import numpy as np
 import torch
@@ -359,6 +362,7 @@ def finetune_qa(train_json, base_model, output_dir, question=1, epochs=3, lr=3e-
     trainer.save_model(output_dir)
     tokenizer.save_pretrained(output_dir)
 
+    from evaluation.scripts.evaluation_split import development_manifest
     info = {
         'question': int(question),
         'base_model': base_id,
@@ -367,12 +371,13 @@ def finetune_qa(train_json, base_model, output_dir, question=1, epochs=3, lr=3e-
         'grad_accum': grad_accum, 'val_frac': val_frac, 'seed': seed,
         'window': app.QA_WINDOW, 'stride': app.QA_STRIDE,
         'held_out_document_ids': val_ids,
+        **development_manifest(docs),
     }
     with open(os.path.join(output_dir, 'finetune_info.json'), 'w', encoding='utf-8') as f:
         json.dump(info, f, indent=2)
     print(f"Fine-tuned model saved to: {output_dir}")
-    print("Held-out document ids are in finetune_info.json; evaluate on those "
-          "(or a separate test set), not on the training data.")
+    print("Training and validation documents are recorded in finetune_info.json "
+          "and excluded from final evaluation.")
     return output_dir
 
 

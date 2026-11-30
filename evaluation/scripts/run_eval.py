@@ -9,7 +9,8 @@ from pathlib import Path
 from scipy.optimize import linear_sum_assignment
 
 
-from scripts.core import EvaluationEngine 
+from scripts.core import EvaluationEngine
+from scripts.evaluation_split import article_hash, evaluation_exclusions, scope_name
 
 warnings.filterwarnings("ignore")
 
@@ -99,7 +100,20 @@ def load_ground_truth_map(filepath):
         }
     return gt_map
 
-def evaluate_models_globally(model_files, gt_map, q_num):
+def evaluate_models_globally(model_files, gt_map, q_num, exclusions=None):
+    if exclusions is None:
+        exclusions = evaluation_exclusions(model_files, q_num)
+    excluded_ids, excluded_hashes = exclusions
+    evaluation_scope = scope_name(excluded_ids, excluded_hashes)
+    gt_map = {
+        article: entry for article, entry in gt_map.items()
+        if str(entry["event"].get("id")) not in excluded_ids
+        and article_hash(article) not in excluded_hashes
+    }
+    if not gt_map:
+        raise ValueError(f"No unseen evaluation documents remain for Q{q_num}.")
+    print(f"    -> Q{q_num}: {len(gt_map)} eligible documents ({evaluation_scope.split(':')[0]}).",
+          file=sys.stderr)
     master_records = []
     
     bert_queue_std = []
@@ -123,6 +137,8 @@ def evaluate_models_globally(model_files, gt_map, q_num):
             
             # Rigorous match check - Skip extra inferences that don't belong in the consensus GT set
             if article_text not in gt_map: continue
+            if str(pred_entry.get("id")) in excluded_ids or article_hash(article_text) in excluded_hashes:
+                continue
             
             gt_entry = gt_map[article_text]
             gold_spans = gt_entry["answer_labels"]
@@ -151,6 +167,7 @@ def evaluate_models_globally(model_files, gt_map, q_num):
             record = {
                 **gt_entry["event"],
                 "model": model_name, "strategy": strategy, "thinking": thinking, "model_type": model_type, "question": q_num, "article": article_text,
+                "evaluation_scope": evaluation_scope,
                 "has_ans": has_ans, "has_pred": has_pred,
                 "g_texts": g_texts, "p_texts": p_texts,
                 "g_labels": [str(g.get('labels', [])) for g in gold_spans],
@@ -274,7 +291,10 @@ def run_evaluation_pipeline(question_filter=None, model_filter="all"):
     (BASE_DIR / "assets").mkdir(parents=True, exist_ok=True)
     
     all_records = []
-    
+    # Keep exclusions consistent across model-type filters.
+    all_model_files = discover_llm_files(DATA_DIR, model_filter="all")
+    question_scopes = {}
+
     for q_num, model_files in sorted(llm_files.items()):
         if question_filter is not None and q_num != question_filter: continue
         print(f"\n--- Computing Metrics for Question {q_num} (Mode: {model_filter}) ---", file=sys.stderr)
@@ -294,7 +314,9 @@ def run_evaluation_pipeline(question_filter=None, model_filter="all"):
         gt_map = load_ground_truth_map(found_path)
         if not gt_map: continue
         
-        all_records.extend(evaluate_models_globally(model_files, gt_map, q_num))
+        exclusions = evaluation_exclusions(all_model_files.get(q_num, model_files), q_num)
+        question_scopes[str(q_num)] = scope_name(*exclusions)
+        all_records.extend(evaluate_models_globally(model_files, gt_map, q_num, exclusions))
     
     if not all_records:
         print("\n[FATAL] Pipeline failed to parse any records. Check your data paths.", file=sys.stderr)
@@ -309,6 +331,9 @@ def run_evaluation_pipeline(question_filter=None, model_filter="all"):
                 existing_records = json.load(f)
             kept_records = []
             for record in existing_records:
+                expected_scope = question_scopes.get(str(record.get('question')))
+                if expected_scope is not None and record.get('evaluation_scope', 'full_dataset') != expected_scope:
+                    continue
                 record_type = "bert" if any(b in str(record.get('model', '')).lower() for b in ['bert', 'confli']) else "generative"
                 matches_model = model_filter == "all" or record_type == model_filter
                 matches_question = question_filter is None or str(record.get('question')) == str(question_filter)
