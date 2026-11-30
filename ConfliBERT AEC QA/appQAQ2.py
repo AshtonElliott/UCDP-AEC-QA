@@ -125,7 +125,7 @@ MODEL_TUNED_DEFAULTS_Q2 = {
     "ConfliBERT-cont-cased-ft-squad2": {"tau": -7.66, "alpha": 0.16},
     "ConfliBERT-cont-uncased-ft-squad2": {"tau": -3.32, "alpha": 0.22},
     "ConfliBERT-scr-cased-ft-squad2": {"tau": -4.21, "alpha": 0.08},
-     "ConfliBERT-scr-uncased-ft-squad2": {"tau": -2.86, "alpha": 0.14},
+    "ConfliBERT-scr-uncased-ft-squad2": {"tau": -2.86, "alpha": 0.14},
 }
 
 # ----------------------------------------------------------------------------
@@ -819,6 +819,12 @@ if __name__ == "__main__":
     parser.add_argument("--finetuned-dir", type=str, default=None,
                         help="Run the fine-tuned models saved by finetuneQA.py in this folder "
                              "instead of the originals (--model then picks which base models)")
+    parser.add_argument("--input", type=str, default=None,
+                        help="Path to input JSON file to run QA on (default: full ground truth)")
+    parser.add_argument("--output-dir", type=str, default=None,
+                        help="Directory to save output JSON results (default: evaluation/data/ConfliBERT Results)")
+    parser.add_argument("--output-file", type=str, default=None,
+                        help="Specific path to output JSON file (default: <output-dir>/<slug>)")
 
     args = parser.parse_args()
 
@@ -867,13 +873,15 @@ if __name__ == "__main__":
         model_tau = args.tau if args.tau is not None else tuned["tau"]
         model_alpha = args.alpha if args.alpha is not None else tuned["alpha"]
 
-        output_file = os.path.join(default_output_dir, slug)
+        out_dir = args.output_dir if args.output_dir else default_output_dir
+        output_file = args.output_file if args.output_file else os.path.join(out_dir, slug)
+        input_file = args.input if args.input else default_input
         cache_base = slug.replace('_results2.json', '').replace('.json', '')
         cache_file = os.path.join(default_cache_dir, f"raw_cache_q2_{cache_base}.json")
 
         print(f"  -> Model '{model_name}': using tau={model_tau}, alpha={model_alpha}")
         process_json_qa(
-            input_path=default_input,
+            input_path=input_file,
             output_path=output_file,
             model_display_name=model_name,
             tau=model_tau,
