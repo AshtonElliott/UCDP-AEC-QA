@@ -12,23 +12,13 @@ os.environ['TF_ENABLE_ONEDNN_OPTS'] = '0'
 import torch
 from transformers import AutoTokenizer, AutoModelForQuestionAnswering
 
-# QA model uses TensorFlow (transformers <5) or PyTorch fallback (transformers >=5)
-_USE_TF_QA = False
-try:
-    import tensorflow as tf
-    import tf_keras   # noqa: F401
-    import keras      # noqa: F401
-    from transformers import TFAutoModelForQuestionAnswering
-    _USE_TF_QA = True
-except (ImportError, ModuleNotFoundError):
-    print("Using PyTorch for QA model")
-
 import numpy as np
 import pandas as pd
 import re
 import threading
 from collections import OrderedDict
 import gc
+
 
 # ============================================================================
 # CONFIGURATION
@@ -65,9 +55,7 @@ QA_NULL_THRESHOLD = 0.0
 
 # SQuAD 2.0 fine-tunes selectable with --model. All are BERT-base, so the
 # QA_WINDOW / abstention settings apply to every one of them.
-Salsarra_QA_model_name = "salsarra/ConfliBERT-QA"
 QA_MODELS = {
-    "ConfliBERT QA (Trained on SQuAD 1.0)": Salsarra_QA_model_name,
     "ConfliBERT scr-cased (SQuAD 2.0)": "shreyasmeher/ConfliBERT-scr-cased-squad2",
     "ConfliBERT scr-uncased (SQuAD 2.0)": "shreyasmeher/ConfliBERT-scr-uncased-squad2",
     "ConfliBERT cont-cased (SQuAD 2.0)": "shreyasmeher/ConfliBERT-cont-cased-squad2",
@@ -79,17 +67,15 @@ QA_MODELS = {
 QA_MODEL_CACHE_SIZE = 2
 
 MODEL_KEY_TO_NAME = {
-    "1": "ConfliBERT QA (Trained on SQuAD 1.0)",
-    "2": "ConfliBERT scr-uncased (SQuAD 2.0)",
-    "3": "ConfliBERT scr-cased (SQuAD 2.0)",
-    "4": "ConfliBERT cont-uncased (SQuAD 2.0)",
-    "5": "ConfliBERT cont-cased (SQuAD 2.0)",
-    "6": "BERT Base Cased (SQuAD 2.0)",
-    "7": "BERT Base Uncased (SQuAD 2.0)",
+    "1": "ConfliBERT scr-uncased (SQuAD 2.0)",
+    "2": "ConfliBERT scr-cased (SQuAD 2.0)",
+    "3": "ConfliBERT cont-uncased (SQuAD 2.0)",
+    "4": "ConfliBERT cont-cased (SQuAD 2.0)",
+    "5": "BERT Base Cased (SQuAD 2.0)",
+    "6": "BERT Base Uncased (SQuAD 2.0)",
 }
 
 MODEL_FILE_SLUGS_Q1 = {
-    "ConfliBERT QA (Trained on SQuAD 1.0)": "ConfliBERT_QA-squad1_results.json",
     "ConfliBERT scr-uncased (SQuAD 2.0)": "ConfliBERT-scr-uncased-squad2_results.json",
     "ConfliBERT scr-cased (SQuAD 2.0)": "ConfliBERT-scr-cased-squad2_results.json",
     "ConfliBERT cont-uncased (SQuAD 2.0)": "ConfliBERT-cont-uncased-squad2_results.json",
@@ -101,7 +87,6 @@ MODEL_FILE_SLUGS_Q1 = {
 # Per-model tuned defaults (calibrated via 5-fold CV to maximize Token F1).
 # Overridden if --tau or --alpha flags are passed explicitly on the CLI.
 MODEL_TUNED_DEFAULTS_Q1 = {
-    "ConfliBERT QA (Trained on SQuAD 1.0)": {"tau": -8.73, "alpha": 0.02},
     "ConfliBERT scr-uncased (SQuAD 2.0)": {"tau": -1.28, "alpha": 0.02},
     "ConfliBERT scr-cased (SQuAD 2.0)": {"tau": 1.95, "alpha": 0.02},
     "ConfliBERT cont-uncased (SQuAD 2.0)": {"tau": 1.60, "alpha": 0.02},
@@ -138,20 +123,8 @@ def get_qa_model(display_name):
             _qa_model_cache.move_to_end(display_name)
             return _qa_model_cache[display_name]
         model_id = QA_MODELS[display_name]
-        # salsarra/ConfliBERT-QA only ships TensorFlow weights.
-        if model_id == Salsarra_QA_model_name and _USE_TF_QA:
-            model = TFAutoModelForQuestionAnswering.from_pretrained(model_id)
-        elif model_id == Salsarra_QA_model_name:
-            try:
-                model = AutoModelForQuestionAnswering.from_pretrained(model_id, from_tf=True).to(device)
-                model.eval()
-            except (ImportError, ModuleNotFoundError) as err:
-                print(f"\n[Warning] Skipping '{display_name}': Requires TensorFlow to import TF weights ({err}).")
-                print("Note: Models 2-7 are native PyTorch SQuAD 2.0 checkpoints and do not require TensorFlow.")
-                return None, None
-        else:
-            model = AutoModelForQuestionAnswering.from_pretrained(model_id).to(device)
-            model.eval()
+        model = AutoModelForQuestionAnswering.from_pretrained(model_id).to(device)
+        model.eval()
         tokenizer = AutoTokenizer.from_pretrained(model_id)
         _qa_model_cache[display_name] = (model, tokenizer)
         while len(_qa_model_cache) > QA_MODEL_CACHE_SIZE:
@@ -310,14 +283,8 @@ def qa_extract_answers(context, question, qa_model, qa_tokenizer,
         })
 
     # Abstention check
-    if qa_model.name_or_path != Salsarra_QA_model_name:
-        if null_diff > tau:
-            answers = []
-        else:
-            cutoff = raw_candidates[0]['score'] * alpha if raw_candidates else 0.0
-            answers = [c for c in raw_candidates if c['score'] >= cutoff]
-            if QA_MAX_ANSWERS and len(answers) > QA_MAX_ANSWERS:
-                answers = answers[:QA_MAX_ANSWERS]
+    if null_diff > tau:
+        answers = []
     else:
         cutoff = raw_candidates[0]['score'] * alpha if raw_candidates else 0.0
         answers = [c for c in raw_candidates if c['score'] >= cutoff]
