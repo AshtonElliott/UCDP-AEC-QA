@@ -59,3 +59,20 @@ parser.add_argument("--cache-raw", action="store_true", help="Cache raw candidat
 parser.add_argument("--skip-eval", action="store_true", help="Skip running evaluation pipeline at the end")
 ```
 After running the script, you can find the eval results within /evaluation/evaluation_report.md. We also have graphs to further illustrate the results which can be found in /evaluation/assets.
+
+## Running ConfliBERT-QA HPC 
+
+Running ConfliBERT-QA on the HPC is mostly the same as a regular computer with a couple additional steps.
+
+After installing uv, you will need to direct the uv cache to the same folder as the scripts. This can be accomplished with the following code:
+
+```powershell
+export UV_CACHE_DIR=$PWD/.uv-cache
+```
+
+Then, regardless of which commands you want to use, swap all windows pathing to unix pathing like below:
+
+```powershell
+python -m uv run --project ../evaluation python MasterConfliBERTQA.py --base-model 2 --model 2 --run-finetuning 1
+```
+
