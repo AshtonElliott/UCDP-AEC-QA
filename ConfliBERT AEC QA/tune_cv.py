@@ -1,4 +1,5 @@
 import os
+import re
 import sys
 import json
 import glob
@@ -68,24 +69,101 @@ def compute_dataset_metrics(cache_by_id, gold_dict, doc_ids, tau, alpha):
     return mean_span, mean_token
 
 
-def tune_model_cv(cache_records, gold_dict, model_name, question_label="Q1"):
+def _finetuned_slug_aliases(name):
+    """Return lowercased fine-tuned cache-name aliases for a base model or checkpoint folder."""
+    base = os.path.basename(str(name).rstrip('/\\'))
+    if not base:
+        return set()
+    aliases = set()
+    if "-ft" in base.lower():
+        aliases.add(base.lower())
+    ft_slug = re.sub(r'-(squad[12])', r'-ft-\1', base, count=1, flags=re.IGNORECASE)
+    if ft_slug.lower() != base.lower():
+        aliases.add(ft_slug.lower())
+    else:
+        aliases.add(f"{base}-ft".lower())
+    if base.lower() == "conflibert-qa":
+        aliases.add("conflibert_qa-ft-squad1")
+    return aliases
+
+
+def load_finetune_splits(finetuned_dir, question):
+    """Load validation document IDs from finetune_info.json files."""
+    per_model = {}
+    combined_val_ids = set()
+    if not finetuned_dir or not os.path.isdir(finetuned_dir):
+        return per_model, combined_val_ids
+
+    candidates = [os.path.join(finetuned_dir, "finetune_info.json")]
+    for entry in sorted(os.listdir(finetuned_dir)):
+        sub = os.path.join(finetuned_dir, entry)
+        if os.path.isdir(sub):
+            candidates.append(os.path.join(sub, "finetune_info.json"))
+
+    for info_path in candidates:
+        if not os.path.isfile(info_path):
+            continue
+        with open(info_path, 'r', encoding='utf-8') as f:
+            info = json.load(f)
+        if info.get("question") != question:
+            continue
+        val_ids = {str(x) for x in info.get("held_out_document_ids", [])}
+        combined_val_ids.update(val_ids)
+        record = {"val_ids": val_ids, "info_path": info_path}
+        folder = os.path.basename(os.path.dirname(info_path))
+        for alias in _finetuned_slug_aliases(folder) | _finetuned_slug_aliases(info.get("base_model", "")):
+            per_model[alias] = record
+
+    return per_model, combined_val_ids
+
+
+def resolve_allowed_ids(model_name, question, per_model_map, combined_val_ids):
+    """Determine which document IDs may be used for tuning without leaking the test set."""
+    key = model_name.lower()
+    is_finetuned = "-ft" in key or key in per_model_map
+    if is_finetuned:
+        entry = per_model_map.get(key)
+        if entry is None:
+            raise ValueError(
+                f"Missing finetune_info.json for fine-tuned model '{model_name}' (Q{question})."
+            )
+        if not entry["val_ids"]:
+            raise ValueError(
+                f"Missing held_out_document_ids in {entry['info_path']}. "
+                "Re-run finetuneQA.py with --val-frac > 0 before tuning."
+            )
+        return entry["val_ids"], f"validation split ({len(entry['val_ids'])} held-out docs)"
+
+    if combined_val_ids:
+        return combined_val_ids, f"validation split ({len(combined_val_ids)} held-out docs)"
+
+    print(f"[Warning] No finetune_info.json found for Q{question}; tuning '{model_name}' on full cache.")
+    return None, "full cache (no split metadata found)"
+
+
+def tune_model_cv(cache_records, gold_dict, model_name, question_label="Q1", allowed_ids=None, split_desc=None):
     """Run 5-Fold Stratified CV tuning for a single cached model balancing both Span & Token F1.
     Uses vectorized/memoized precomputation of per-document scores for fast grid search.
     """
-    cache_by_id = {r['id']: r for r in cache_records if 'id' in r}
-    all_doc_ids = [doc_id for doc_id in gold_dict.keys() if doc_id in cache_by_id]
+    cache_by_id = {str(r['id']): r for r in cache_records if 'id' in r}
+    allowed_set = {str(x) for x in allowed_ids} if allowed_ids is not None else None
+    all_doc_ids = [
+        str(doc_id) for doc_id in gold_dict.keys()
+        if str(doc_id) in cache_by_id and (allowed_set is None or str(doc_id) in allowed_set)
+    ]
 
     if not all_doc_ids:
         print(f"Error: No matching document IDs between cache and groundtruth for {model_name}.")
         return None
 
+    n_splits = min(5, len(all_doc_ids))
     subset_gold = {doc_id: gold_dict[doc_id] for doc_id in all_doc_ids}
-    folds = make_stratified_folds(subset_gold, n_splits=5, seed=42)
+    folds = make_stratified_folds(subset_gold, n_splits=n_splits, seed=42)
 
-    # 1. Define Search Grids
+    # 1. Define Search Grids (computed strictly on allowed_ids to avoid peeking at test set)
     all_null_diffs = sorted([
-        r['null_diff'] for r in cache_records
-        if 'null_diff' in r and -50.0 < r['null_diff'] < 50.0
+        cache_by_id[doc_id]['null_diff'] for doc_id in all_doc_ids
+        if 'null_diff' in cache_by_id[doc_id] and -50.0 < cache_by_id[doc_id]['null_diff'] < 50.0
     ])
 
     if all_null_diffs:
@@ -101,7 +179,8 @@ def tune_model_cv(cache_records, gold_dict, model_name, question_label="Q1"):
     alpha_grid = [round(i * 0.02, 2) for i in range(51)]
 
     print(f"\n--- Tuning {question_label}: {model_name} (Objective: SQuAD Token F1) ---")
-    print(f"Dataset: {len(all_doc_ids)} docs | Search Grid: {len(tau_grid)} tau x {len(alpha_grid)} alpha = {len(tau_grid)*len(alpha_grid)} pairs")
+    scope_info = f" [{split_desc}]" if split_desc else ""
+    print(f"Dataset: {len(all_doc_ids)} docs{scope_info} | Search Grid: {len(tau_grid)} tau x {len(alpha_grid)} alpha = {len(tau_grid)*len(alpha_grid)} pairs")
 
     # 2. Precompute evaluations per document to make grid search faster
     doc_null_eval = {}
@@ -147,9 +226,9 @@ def tune_model_cv(cache_records, gold_dict, model_name, question_label="Q1"):
     # 4. 5-Fold Stratified Cross-Validation
     oof_predictions = {}
 
-    for k in range(5):
+    for k in range(n_splits):
         test_ids = folds[k]
-        train_ids = [doc_id for f in range(5) if f != k for doc_id in folds[f]]
+        train_ids = [doc_id for f in range(n_splits) if f != k for doc_id in folds[f]]
 
         best_train_token = -1.0
         best_train_span = -1.0
@@ -236,8 +315,11 @@ def main():
     with open(gt_q2_path, 'r', encoding='utf-8') as f:
         gt_q2_raw = json.load(f)
 
-    gold_q1 = {item['id']: [a['text'] for a in item.get('answer_labels', [])] for item in gt_q1_raw}
-    gold_q2 = {item['id']: [a['text'] for a in item.get('answer_labels', [])] for item in gt_q2_raw}
+    gold_q1 = {str(item['id']): [a['text'] for a in item.get('answer_labels', [])] for item in gt_q1_raw}
+    gold_q2 = {str(item['id']): [a['text'] for a in item.get('answer_labels', [])] for item in gt_q2_raw}
+
+    q1_splits, q1_val_ids = load_finetune_splits(str(SCRIPT_DIR / "finetuned_q1"), question=1)
+    q2_splits, q2_val_ids = load_finetune_splits(str(SCRIPT_DIR / "finetuned_q2"), question=2)
 
     # Discover Cache Files
     q1_cache_files = glob.glob(os.path.join(cache_dir, "raw_cache_q1_*.json")) if args.q in ["1", "both"] else []
@@ -256,18 +338,26 @@ def main():
     # Tune Question 1 Caches
     for path in sorted(q1_cache_files):
         model_name = os.path.basename(path).replace("raw_cache_q1_", "").replace(".json", "")
+        allowed_ids, split_desc = resolve_allowed_ids(model_name, 1, q1_splits, q1_val_ids)
         with open(path, 'r', encoding='utf-8') as f:
             cache_data = json.load(f)
-        res = tune_model_cv(cache_data, gold_q1, model_name, question_label="Q1")
+        res = tune_model_cv(
+            cache_data, gold_q1, model_name, question_label="Q1",
+            allowed_ids=allowed_ids, split_desc=split_desc
+        )
         if res:
             results_q1.append(res)
 
     # Tune Question 2 Caches
     for path in sorted(q2_cache_files):
         model_name = os.path.basename(path).replace("raw_cache_q2_", "").replace(".json", "")
+        allowed_ids, split_desc = resolve_allowed_ids(model_name, 2, q2_splits, q2_val_ids)
         with open(path, 'r', encoding='utf-8') as f:
             cache_data = json.load(f)
-        res = tune_model_cv(cache_data, gold_q2, model_name, question_label="Q2")
+        res = tune_model_cv(
+            cache_data, gold_q2, model_name, question_label="Q2",
+            allowed_ids=allowed_ids, split_desc=split_desc
+        )
         if res:
             results_q2.append(res)
 
