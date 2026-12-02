@@ -104,12 +104,12 @@ MODEL_TUNED_DEFAULTS_Q2 = {
     "ConfliBERT cont-cased (SQuAD 2.0)": {"tau": -13.29, "alpha": 0.02},
     "BERT Base Cased (SQuAD 2.0)": {"tau": -22.92, "alpha": 0.00},
     "BERT Base Uncased (SQuAD 2.0)": {"tau": -15.13, "alpha": 0.02},
-    "BERT-base-cased-ft-squad2": {"tau": -3.09, "alpha": 0.32},
-    "BERT-base-uncased-ft-squad2": {"tau": -5.12, "alpha": 0.14},
-    "ConfliBERT-cont-cased-ft-squad2": {"tau": -7.66, "alpha": 0.16},
-    "ConfliBERT-cont-uncased-ft-squad2": {"tau": -3.32, "alpha": 0.22},
-    "ConfliBERT-scr-cased-ft-squad2": {"tau": -4.21, "alpha": 0.08},
-     "ConfliBERT-scr-uncased-ft-squad2": {"tau": -2.86, "alpha": 0.14},
+    "BERT-base-cased-ft-squad2": {"tau": -2.16, "alpha": 0.5},
+    "BERT-base-uncased-ft-squad2": {"tau": 0.44, "alpha": 0.06},
+    "ConfliBERT-cont-cased-ft-squad2": {"tau": -5.83, "alpha": 0.38},
+    "ConfliBERT-cont-uncased-ft-squad2": {"tau": 0.84, "alpha": 0.34},
+    "ConfliBERT-scr-cased-ft-squad2": {"tau": -2.73, "alpha": 0.02},
+    "ConfliBERT-scr-uncased-ft-squad2": {"tau": 0.91, "alpha": 0.2},
 }
 
 # ----------------------------------------------------------------------------
@@ -235,7 +235,7 @@ INFRA_LEXICON = {
 INFRA_ZEROSHOT_MODEL = 'MoritzLaurer/deberta-v3-base-zeroshot-v2.0'
 INFRA_ZEROSHOT_HYPOTHESIS = 'This text describes {}.'
 # Below this top score the zero-shot stage abstains and the answer gets 'Other'.
-INFRA_MIN_CONFIDENCE = 0.00
+INFRA_MIN_CONFIDENCE = 0.70
 # Tokens of surrounding context handed to the classifier on each side of the span.
 INFRA_CONTEXT_RADIUS = 60
 
