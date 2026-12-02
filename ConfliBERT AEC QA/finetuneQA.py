@@ -266,12 +266,6 @@ def _resolve_base_model(app, base_model):
     """Accept '1'-'7', a QA_MODELS display name, a HF id, or a local path."""
     name = app.MODEL_KEY_TO_NAME.get(str(base_model), base_model)
     model_id = app.QA_MODELS.get(name, name)
-    if model_id == app.Salsarra_QA_model_name:
-        raise ValueError(
-            "Model 1 (salsarra/ConfliBERT-QA) only ships TensorFlow weights and "
-            "cannot be fine-tuned with this PyTorch script. Choose a SQuAD 2.0 "
-            "model (2-7) or any PyTorch QA checkpoint / local path."
-        )
     return name, model_id
 
 
@@ -284,8 +278,7 @@ def expand_base_models(app, spec):
     """
     spec = str(spec).strip()
     if spec.lower() == 'all':
-        return [k for k, name in app.MODEL_KEY_TO_NAME.items()
-                if app.QA_MODELS.get(name) != app.Salsarra_QA_model_name]
+        return [k for k, name in app.MODEL_KEY_TO_NAME.items()]
     if spec in app.MODEL_KEY_TO_NAME or spec in app.QA_MODELS or ',' not in spec:
         return [spec]
     return [s.strip() for s in spec.split(',') if s.strip()]
