@@ -36,6 +36,9 @@ import json
 import inspect
 import argparse
 import importlib
+import hashlib
+import math
+from pathlib import Path
 
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 if SCRIPT_DIR not in sys.path:
@@ -341,6 +344,7 @@ def finetune_qa(train_json, base_model, output_dir, question=1, epochs=3, lr=3e-
     else:
         trainer_kwargs['tokenizer'] = tokenizer
     trainer = Trainer(**trainer_kwargs)
+    Path(output_dir, 'tuned_params.json').unlink(missing_ok=True)
     trainer.train()
 
     os.makedirs(output_dir, exist_ok=True)
@@ -370,6 +374,34 @@ def finetune_qa(train_json, base_model, output_dir, question=1, epochs=3, lr=3e-
 # ============================================================================
 # USING THE FINE-TUNED MODEL WITH appQA.py / appQAQ2.py
 # ============================================================================
+
+def checkpoint_signature(model_dir):
+    folder = Path(model_dir)
+    digest = hashlib.sha256((folder / 'finetune_info.json').read_bytes())
+    weights = sorted(set(folder.glob('*.safetensors')) | set(folder.glob('pytorch_model*.bin')))
+    if not weights:
+        raise ValueError(f"No saved model weights in {folder}")
+    for path in weights:
+        stat = path.stat()
+        digest.update(f"{path.name}:{stat.st_size}:{stat.st_mtime_ns}".encode())
+    return digest.hexdigest()
+
+
+def load_tuned_params(model_dir, question):
+    path = Path(model_dir) / 'tuned_params.json'
+    if not path.exists():
+        return None
+    with path.open(encoding='utf-8') as f:
+        params = json.load(f)
+    if params.get('question') != question or params.get('checkpoint_signature') != checkpoint_signature(model_dir):
+        raise ValueError(f"Tuned parameters do not match this checkpoint: {path}. Rerun tuning.")
+    tau, alpha = params.get('tau'), params.get('alpha')
+    if not isinstance(tau, (int, float)) or not math.isfinite(tau):
+        raise ValueError(f"Invalid tau in {path}")
+    if not isinstance(alpha, (int, float)) or not math.isfinite(alpha) or not 0 <= alpha <= 1:
+        raise ValueError(f"Invalid alpha in {path}")
+    return {'tau': float(tau), 'alpha': float(alpha)}
+
 
 def register_finetuned_model(model_dir, question=1, display_name=None,
                              tau=None, alpha=None, app=None, results_file=None):
