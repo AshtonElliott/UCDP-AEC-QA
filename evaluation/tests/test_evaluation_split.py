@@ -9,6 +9,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from scripts.evaluation_split import (development_manifest, evaluation_exclusions,
                                       run_finetuned_inference)
 from scripts import run_eval
+from scripts.dataset_splits import dataset_fingerprint
 
 
 class EvaluationSplitTests(unittest.TestCase):
@@ -124,13 +125,19 @@ class EvaluationSplitTests(unittest.TestCase):
         self.publish(pred, [{"id": "test", "source_article": "unseen article"}])
         self.save(data / "groundtruth/ground_truth_q1.json", [
             {"id": "train", "source_article": "training article"},
+            {"id": "validation", "source_article": "validation article"},
             {"id": "test", "source_article": "unseen article"}])
+        dataset = json.loads((data / "groundtruth/ground_truth_q1.json").read_text())
+        split_path = self.save(self.root / 'splits.json', {'q1': {
+            'train_ids': ['train'], 'val_ids': ['validation'], 'test_ids': ['test'],
+            'dataset_sha256': dataset_fingerprint(dataset)}})
         artifact = self.save(data / "evaluation_results/master_evaluation_artifact.json", [
             {"model": "Old LLM", "question": 1},
             {"model": "Untouched Q2", "question": 2}])
         with patch.object(run_eval, "BASE_DIR", self.root / "evaluation"), \
              patch.object(run_eval, "DATA_DIR", data), \
-             patch.object(run_eval, "RESULTS_DIR", data / "evaluation_results"):
+             patch.object(run_eval, "RESULTS_DIR", data / "evaluation_results"), \
+             patch('scripts.dataset_splits.SPLITS_PATH', split_path):
             run_eval.run_evaluation_pipeline(question_filter=1, model_filter="bert")
         records = json.loads(artifact.read_text(encoding="utf-8"))
         self.assertEqual({r["model"] for r in records}, {"Untouched Q2", "ConfliBERT-scr-uncased-ft"})

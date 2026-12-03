@@ -10,7 +10,8 @@ from scipy.optimize import linear_sum_assignment
 
 
 from scripts.core import EvaluationEngine
-from scripts.evaluation_split import article_hash, evaluation_exclusions, scope_name
+from scripts.evaluation_split import article_hash, development_manifest, evaluation_exclusions, scope_name
+from scripts.dataset_splits import load_split
 
 warnings.filterwarnings("ignore")
 
@@ -311,10 +312,23 @@ def run_evaluation_pipeline(question_filter=None, model_filter="all"):
             print(f"  [ERROR] No ground truth file found for Q{q_num}.", file=sys.stderr)
             continue
             
+        with found_path.open(encoding='utf-8') as f:
+            split_records = json.load(f)
+        split = load_split(q_num, split_records)
+        test_ids = set(split['test_ids'])
         gt_map = load_ground_truth_map(found_path)
+        gt_map = {article: entry for article, entry in gt_map.items()
+                  if str(entry['event'].get('id')) in test_ids}
         if not gt_map: continue
         
         exclusions = evaluation_exclusions(all_model_files.get(q_num, model_files), q_num)
+        if exclusions[0] & test_ids:
+            raise ValueError('Evaluation predictions were trained on saved test documents.')
+        development = set(split['train_ids']) | set(split['val_ids'])
+        manifest_docs = [{'id': row['id'], 'context': row.get('source_article', row.get('context', ''))}
+                         for row in split_records if str(row['id']) in development]
+        hashes = set(development_manifest(manifest_docs)['development_article_hashes'])
+        exclusions = (exclusions[0] | development, exclusions[1] | hashes)
         question_scopes[str(q_num)] = scope_name(*exclusions)
         all_records.extend(evaluate_models_globally(model_files, gt_map, q_num, exclusions))
     

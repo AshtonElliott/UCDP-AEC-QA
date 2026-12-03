@@ -23,25 +23,43 @@ Use the shared environment defined in `../evaluation/pyproject.toml` and
 python -m pip install uv
 ```
 
+## Dataset splits
+
+Keep the full datasets in `../evaluation/data/groundtruth/ground_truth_q1.json`
+and `ground_truth_q2.json`. From this folder, create or validate the shared split:
+
+```powershell
+python -m uv run --project ..\evaluation python TrainingSample.py
+```
+
+`splits.json` stores train, validation and test IDs plus the seed and dataset
+fingerprint. On first creation, it selects approximately 10% training, 5% validation
+and 85% test, stratified by answerability, using seed 42. Later runs validate the saved split without changing it.
+Training and tuning use the saved train and validation IDs; final evaluation uses
+only test IDs for every model. Changed data, overlapping IDs, and duplicate article
+text across sets cause an error. The old `_sample.json` files are no longer used.
+After creating a new split, retrain the models and regenerate predictions and evaluation results.
+Model 1 is scratch uncased; model 2 is scratch cased.
+
 ## Running ConfliBERT-QA
 
-From the `ConfliBERT AEC QA` folder, train and run model 2 for both questions,
+From the `ConfliBERT-AEC-QA` folder, train and run model 1 for both questions,
 then evaluate all saved results:
 
 ```powershell
-python -m uv run --project ..\evaluation python MasterConfliBERTQA.py --base-model 2 --model 2 --run-finetuning 1
+python -m uv run --project ..\evaluation python MasterConfliBERTQA.py --base-model 1 --model 1 --run-finetuning 1
 ```
 
 uv selects and synchronizes the project environment once. Every child process
 uses that same Python through `sys.executable`; the master does not launch uv
 again. GPU support comes from the project's CUDA-enabled PyTorch dependency.
 
-To run the original model 2 without fine-tuning, omit `--run-finetuning 1`.
+To run the original model 1 without fine-tuning, omit `--run-finetuning 1`.
 To generate predictions with saved fine-tuned checkpoints without retraining:
 
 ```powershell
-python -m uv run --project ..\evaluation python appQA.py --finetuned-dir finetuned_q1 --model 2
-python -m uv run --project ..\evaluation python appQAQ2.py --finetuned-dir finetuned_q2 --model 2
+python -m uv run --project ..\evaluation python appQA.py --finetuned-dir finetuned_q1 --model 1
+python -m uv run --project ..\evaluation python appQAQ2.py --finetuned-dir finetuned_q2 --model 1
 ```
 
 To rerun evaluation only:
@@ -73,6 +91,6 @@ export UV_CACHE_DIR=$PWD/.uv-cache
 Then, regardless of which commands you want to use, swap all windows pathing to unix pathing like below:
 
 ```powershell
-python -m uv run --project ../evaluation python MasterConfliBERTQA.py --base-model 2 --model 2 --run-finetuning 1
+python -m uv run --project ../evaluation python MasterConfliBERTQA.py --base-model 1 --model 1 --run-finetuning 1
 ```
 

@@ -90,9 +90,8 @@ def _finetuned_slug_aliases(name):
 def load_finetune_splits(finetuned_dir, question):
     """Load validation document IDs from finetune_info.json files."""
     per_model = {}
-    combined_val_ids = set()
     if not finetuned_dir or not os.path.isdir(finetuned_dir):
-        return per_model, combined_val_ids
+        return per_model
 
     candidates = [os.path.join(finetuned_dir, "finetune_info.json")]
     for entry in sorted(os.listdir(finetuned_dir)):
@@ -108,17 +107,19 @@ def load_finetune_splits(finetuned_dir, question):
         if info.get("question") != question:
             continue
         val_ids = {str(x) for x in info.get("held_out_document_ids", [])}
-        combined_val_ids.update(val_ids)
-        record = {"val_ids": val_ids, "info_path": info_path}
+        record = {"val_ids": val_ids, "info_path": info_path, "info": info}
         folder = os.path.basename(os.path.dirname(info_path))
         for alias in _finetuned_slug_aliases(folder) | _finetuned_slug_aliases(info.get("base_model", "")):
             per_model[alias] = record
 
-    return per_model, combined_val_ids
+    return per_model
 
 
-def resolve_allowed_ids(model_name, question, per_model_map, combined_val_ids):
+def resolve_allowed_ids(model_name, question, per_model_map):
     """Determine which document IDs may be used for tuning without leaking the test set."""
+    from evaluation.scripts.dataset_splits import load_split, require_checkpoint_split
+    split = load_split(question)
+    validation_ids = set(split['val_ids'])
     key = model_name.lower()
     is_finetuned = "-ft" in key or key in per_model_map
     if is_finetuned:
@@ -130,15 +131,11 @@ def resolve_allowed_ids(model_name, question, per_model_map, combined_val_ids):
         if not entry["val_ids"]:
             raise ValueError(
                 f"Missing held_out_document_ids in {entry['info_path']}. "
-                "Re-run finetuneQA.py with --val-frac > 0 before tuning."
+                "Use a checkpoint trained on the saved split before tuning."
             )
-        return entry["val_ids"], f"validation split ({len(entry['val_ids'])} held-out docs)"
+        require_checkpoint_split(entry['info'], split)
 
-    if combined_val_ids:
-        return combined_val_ids, f"validation split ({len(combined_val_ids)} held-out docs)"
-
-    print(f"[Warning] No finetune_info.json found for Q{question}; tuning '{model_name}' on full cache.")
-    return None, "full cache (no split metadata found)"
+    return validation_ids, f"validation split ({len(validation_ids)} held-out docs)"
 
 
 def tune_model_cv(cache_records, gold_dict, model_name, question_label="Q1", allowed_ids=None, split_desc=None):
@@ -318,8 +315,8 @@ def main():
     gold_q1 = {str(item['id']): [a['text'] for a in item.get('answer_labels', [])] for item in gt_q1_raw}
     gold_q2 = {str(item['id']): [a['text'] for a in item.get('answer_labels', [])] for item in gt_q2_raw}
 
-    q1_splits, q1_val_ids = load_finetune_splits(str(SCRIPT_DIR / "finetuned_q1"), question=1)
-    q2_splits, q2_val_ids = load_finetune_splits(str(SCRIPT_DIR / "finetuned_q2"), question=2)
+    q1_splits = load_finetune_splits(str(SCRIPT_DIR / "finetuned_q1"), question=1)
+    q2_splits = load_finetune_splits(str(SCRIPT_DIR / "finetuned_q2"), question=2)
 
     # Discover Cache Files
     q1_cache_files = glob.glob(os.path.join(cache_dir, "raw_cache_q1_*.json")) if args.q in ["1", "both"] else []
@@ -338,7 +335,7 @@ def main():
     # Tune Question 1 Caches
     for path in sorted(q1_cache_files):
         model_name = os.path.basename(path).replace("raw_cache_q1_", "").replace(".json", "")
-        allowed_ids, split_desc = resolve_allowed_ids(model_name, 1, q1_splits, q1_val_ids)
+        allowed_ids, split_desc = resolve_allowed_ids(model_name, 1, q1_splits)
         with open(path, 'r', encoding='utf-8') as f:
             cache_data = json.load(f)
         res = tune_model_cv(
@@ -351,7 +348,7 @@ def main():
     # Tune Question 2 Caches
     for path in sorted(q2_cache_files):
         model_name = os.path.basename(path).replace("raw_cache_q2_", "").replace(".json", "")
-        allowed_ids, split_desc = resolve_allowed_ids(model_name, 2, q2_splits, q2_val_ids)
+        allowed_ids, split_desc = resolve_allowed_ids(model_name, 2, q2_splits)
         with open(path, 'r', encoding='utf-8') as f:
             cache_data = json.load(f)
         res = tune_model_cv(

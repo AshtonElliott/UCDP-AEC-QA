@@ -1,32 +1,54 @@
 import json
-import os
 import random
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from evaluation.scripts.dataset_splits import (SPLITS_PATH, dataset_path,
+    dataset_fingerprint, validate_split)
 
 
-def shorten_json(input_path, output_path, development_frac=0.15, seed=42):
-    with open(input_path, 'r', encoding='utf-8') as f:
-        data = json.load(f)
-    if not 0 < development_frac < 1:
-        raise ValueError("development_frac must be between 0 and 1.")
-    n = round(len(data) * development_frac)
-    if not 2 <= n < len(data):
-        raise ValueError("The split needs at least two development documents and one test document.")
-    with_answers = [doc for doc in data if doc.get('answer_labels')]
-    without_answers = [doc for doc in data if not doc.get('answer_labels')]
-    n_answers = round(n * len(with_answers) / len(data))
+def create_split(records, seed=42):
+    ids = {str(row['id']) for row in records}
     rng = random.Random(seed)
-    subset = rng.sample(with_answers, n_answers) + rng.sample(without_answers, n - n_answers)
-    rng.shuffle(subset)
-    with open(output_path, 'w', encoding='utf-8') as f:
-        json.dump(subset, f, ensure_ascii=False, indent=4)
-    print(f"Wrote {len(subset)} documents ({n_answers} with answers, "
-          f"{n - n_answers} without answers) to {output_path}")
+    answerable = [str(row['id']) for row in records if row.get('answer_labels')]
+    no_answer = [str(row['id']) for row in records if not row.get('answer_labels')]
+    n_dev = round(len(records) * .15)
+    n_val = round(n_dev / 3)
+    n_dev_answers = round(n_dev * len(answerable) / len(records))
+    development = rng.sample(answerable, n_dev_answers) + rng.sample(no_answer, n_dev - n_dev_answers)
+    development = set(development)
+    yes = sorted(development & set(answerable))
+    no = sorted(development & set(no_answer))
+    rng.shuffle(yes)
+    rng.shuffle(no)
+    n_val_answers = round(n_val * len(yes) / n_dev)
+    val = set(yes[:n_val_answers] + no[:n_val - n_val_answers])
+    train, test = development - val, ids - development
+    split = dict(seed=seed, dataset_sha256=dataset_fingerprint(records),
+                 train_ids=sorted(train), val_ids=sorted(val), test_ids=sorted(test))
+    validate_split(records, split)
+    return split
 
 
-if __name__ == "__main__":
-    script_dir = os.path.dirname(os.path.abspath(__file__))
+def main():
+    existing = json.loads(SPLITS_PATH.read_text(encoding='utf-8')) if SPLITS_PATH.exists() else None
+    result = {}
     for question in (1, 2):
-        shorten_json(
-            os.path.join(script_dir, f'ground_truth_q{question}.json'),
-            os.path.join(script_dir, f'ground_truth_q{question}_sample.json'),
-        )
+        records = json.loads(dataset_path(question).read_text(encoding='utf-8'))
+        if existing is not None:
+            split = existing[f'q{question}']
+            validate_split(records, split)
+        else:
+            split = create_split(records)
+        result[f'q{question}'] = split
+        print(f"Q{question}: {len(split['train_ids'])} train, {len(split['val_ids'])} validation, {len(split['test_ids'])} test")
+    if existing is None:
+        SPLITS_PATH.write_text(json.dumps(result, indent=2) + '\n', encoding='utf-8')
+        print(f'Saved {SPLITS_PATH}')
+    else:
+        print('Existing splits validated; no IDs changed.')
+
+
+if __name__ == '__main__':
+    main()

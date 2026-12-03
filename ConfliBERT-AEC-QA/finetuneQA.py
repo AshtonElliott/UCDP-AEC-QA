@@ -44,7 +44,6 @@ REPO_ROOT = os.path.dirname(SCRIPT_DIR)
 if REPO_ROOT not in sys.path:
     sys.path.insert(0, REPO_ROOT)
 
-import numpy as np
 import torch
 from torch.utils.data import Dataset
 from transformers import (
@@ -92,7 +91,7 @@ def get_app(question):
 # DATA LOADING
 # ============================================================================
 
-def load_training_docs(path, question_keys):
+def load_training_docs(path, question_keys, allowed_ids=None):
     """Canonical JSON -> list of documents with their gold answer spans.
 
     Each document is {'id', 'context', 'question', 'spans': [(start, end), ...]}.
@@ -104,6 +103,8 @@ def load_training_docs(path, question_keys):
 
     docs, recovered_labels = [], 0
     for n, item in enumerate(data):
+        if allowed_ids is not None and str(item.get('id')) not in allowed_ids:
+            continue
         context = item.get('source_article', item.get('context', ''))
         question = ''
         for key in question_keys:
@@ -142,30 +143,6 @@ def load_training_docs(path, question_keys):
     if recovered_labels:
         print(f"Recovered character offsets for {recovered_labels} text-only answer label(s).")
     return docs
-
-
-def split_by_document(docs, val_frac, seed):
-    """Split by document ID, preserving answerability proportions after rounding."""
-    if not 0 <= val_frac < 1:
-        raise ValueError("val_frac must be between 0 (inclusive) and 1 (exclusive).")
-    answerable = {}
-    for doc in docs:
-        answerable[doc['id']] = answerable.get(doc['id'], False) or bool(doc['spans'])
-    if val_frac == 0:
-        return list(docs), [], []
-    if len(answerable) < 2:
-        raise ValueError("At least two documents are needed for a validation split.")
-    answer_ids = sorted(doc_id for doc_id, has_answer in answerable.items() if has_answer)
-    no_answer_ids = sorted(doc_id for doc_id, has_answer in answerable.items() if not has_answer)
-    rng = np.random.default_rng(seed)
-    rng.shuffle(answer_ids)
-    rng.shuffle(no_answer_ids)
-    n_val = min(len(answerable) - 1, max(1, round(len(answerable) * val_frac)))
-    n_val_answers = round(n_val * len(answer_ids) / len(answerable))
-    val_ids = set(answer_ids[:n_val_answers] + no_answer_ids[:n_val - n_val_answers])
-    train = [d for d in docs if d['id'] not in val_ids]
-    val = [d for d in docs if d['id'] in val_ids]
-    return train, val, sorted(val_ids)
 
 
 # ============================================================================
@@ -292,7 +269,7 @@ def model_dir_name(app, base_model):
 
 
 def finetune_qa(train_json, base_model, output_dir, question=1, epochs=3, lr=3e-5,
-                batch_size=8, grad_accum=2, val_frac=1/3, seed=42,
+                batch_size=8, grad_accum=2, seed=42,
                 warmup_ratio=0.1, weight_decay=0.01):
     """Fine-tune a QA model for question 1 or 2 and save it to output_dir."""
     app = get_app(question)
@@ -300,13 +277,16 @@ def finetune_qa(train_json, base_model, output_dir, question=1, epochs=3, lr=3e-
     base_name, base_id = _resolve_base_model(app, base_model)
     print(f"Question {question} | base model: {base_name} ({base_id})")
 
-    docs = load_training_docs(train_json, cfg['question_keys'])
-    if not docs:
-        raise ValueError(
-            f"No usable records in {train_json} (needs a context and one of "
-            f"{cfg['question_keys']})."
-        )
-    train_docs, val_docs, val_ids = split_by_document(docs, val_frac, seed)
+    from evaluation.scripts.dataset_splits import load_split
+    with open(train_json, encoding='utf-8') as f:
+        split = load_split(question, json.load(f))
+    train_ids, val_ids = set(split['train_ids']), split['val_ids']
+    development_ids = train_ids | set(val_ids)
+    docs = load_training_docs(train_json, cfg['question_keys'], allowed_ids=development_ids)
+    if {str(d['id']) for d in docs} != development_ids:
+        raise ValueError('Some split documents could not be loaded for training.')
+    train_docs = [d for d in docs if str(d['id']) in train_ids]
+    val_docs = [d for d in docs if str(d['id']) in set(val_ids)]
     n_neg = sum(not d['spans'] for d in train_docs)
     n_spans = sum(len(d['spans']) for d in train_docs)
     print(f"Documents: {len(train_docs)} train ({n_neg} no-answer, {n_spans} gold spans), "
@@ -373,7 +353,8 @@ def finetune_qa(train_json, base_model, output_dir, question=1, epochs=3, lr=3e-
         'base_model': base_id,
         'train_data': os.path.abspath(train_json),
         'epochs': epochs, 'learning_rate': lr, 'batch_size': batch_size,
-        'grad_accum': grad_accum, 'val_frac': val_frac, 'seed': seed,
+        'grad_accum': grad_accum, 'seed': seed, 'split_seed': split['seed'],
+        'dataset_sha256': split['dataset_sha256'],
         'window': app.QA_WINDOW, 'stride': app.QA_STRIDE,
         'held_out_document_ids': val_ids,
         **development_manifest(docs),
@@ -470,7 +451,7 @@ if __name__ == "__main__":
     parser.add_argument("--question", type=int, choices=sorted(QUESTION_CONFIG), default=1,
                         help="1 = Weapons & Methods (appQA), 2 = Damaged Infrastructure (appQAQ2)")
     parser.add_argument("--train-data", required=True,
-                        help="Canonical JSON with answer_labels (start/end char offsets)")
+                        help="Full ground-truth JSON matching splits.json")
     parser.add_argument("--base-model", default="2",
                         help="1-7, 'all' (2-7), a comma-separated list such as '2,3,5', "
                              "a QA_MODELS name, a HF model id, or a local path (default: 2). "
@@ -483,9 +464,6 @@ if __name__ == "__main__":
     parser.add_argument("--batch-size", type=int, default=8)
     parser.add_argument("--grad-accum", type=int, default=2,
                         help="Gradient accumulation steps (effective batch = batch-size x this)")
-    parser.add_argument("--val-frac", type=float, default=1/3,
-                        help="Fraction of the development sample used for validation "
-                             "(default: 1/3, giving 5% of the full dataset; 0 disables)")
     parser.add_argument("--seed", type=int, default=42)
     cli = parser.parse_args()
 
@@ -509,7 +487,6 @@ if __name__ == "__main__":
                 lr=cli.lr,
                 batch_size=cli.batch_size,
                 grad_accum=cli.grad_accum,
-                val_frac=cli.val_frac,
                 seed=cli.seed,
             )
         except Exception as e:

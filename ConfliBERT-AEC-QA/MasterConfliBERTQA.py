@@ -20,8 +20,8 @@ parser.add_argument("--run-finetuning", type=int, default=0, help="Choose whethe
 args = parser.parse_args()
 
 if args.run_finetuning == 1:
-    qa_f_cmd = [sys.executable, 'finetuneQA.py', '--question', '1', '--train-data', 'ground_truth_q1_sample.json', '--base-model', args.base_model]
-    qaq2_f_cmd = [sys.executable, 'finetuneQA.py', '--question', '2', '--train-data', 'ground_truth_q2_sample.json', '--base-model', args.base_model]
+    qa_f_cmd = [sys.executable, 'finetuneQA.py', '--question', '1', '--train-data', os.path.join(eval_project_dir, 'data', 'groundtruth', 'ground_truth_q1.json'), '--base-model', args.base_model]
+    qaq2_f_cmd = [sys.executable, 'finetuneQA.py', '--question', '2', '--train-data', os.path.join(eval_project_dir, 'data', 'groundtruth', 'ground_truth_q2.json'), '--base-model', args.base_model]
     
     subprocess.run(qa_f_cmd,cwd=script_dir, check=True)
     subprocess.run(qaq2_f_cmd,cwd=script_dir, check=True)
