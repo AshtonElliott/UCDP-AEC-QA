@@ -1,11 +1,11 @@
 import sys
 import json
 import time
+import re
 import pandas as pd
 from pathlib import Path
 
 from scripts.visualization import (
-    clear_assets_dir,
     plot_prompt_engineering_impact,
     plot_hallucination_and_verbosity,
     plot_classification_accuracy_drop,
@@ -17,6 +17,77 @@ from scripts.visualization import (
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 RESULTS_DIR = BASE_DIR / 'data' / 'evaluation_results'
+
+def report_tables(text):
+    lines = text.splitlines()
+    heading, tables, i = '', {}, 0
+    while i < len(lines):
+        if lines[i].startswith('#'):
+            heading = lines[i]
+        if lines[i].lstrip().startswith('| Model') and i + 1 < len(lines) and '---' in lines[i + 1]:
+            start = i
+            i += 2
+            while i < len(lines) and lines[i].lstrip().startswith('|'):
+                i += 1
+            tables[heading] = (start, i, lines[start:i])
+        else:
+            i += 1
+    return lines, tables
+
+
+def table_rows(table):
+    model = ''
+    for line in table[2:]:
+        cells = [cell.strip() for cell in line.strip().strip('|').split('|')]
+        model = cells[0] or model
+        cells[0] = model
+        yield (model.casefold(), cells[1].casefold()), cells, line
+
+
+def report_model_keys(text, question=None):
+    _, tables = report_tables(text)
+    label = 'Global Benchmark Leaderboard' if question is None else f'Question {question}'
+    return {key for heading, (_, _, table) in tables.items()
+            if label in heading for key, _, _ in table_rows(table)}
+
+
+def sort_report_table(table):
+    columns = [cell.strip() for cell in table[0].strip().strip('|').split('|')]
+    df = pd.DataFrame([cells for _, cells, _ in table_rows(table)], columns=columns)
+    if df.empty or 'BERTScore (Overall / HasAns)' not in df:
+        return table
+    df['Model_Raw'] = df['Model']
+    df['Strategy_Raw'] = df['Method'].str.split(' (', regex=False).str[0].str.lower()
+    df['Thinking_Raw'] = df['Method'].str.extract(r'\((T|NT)\)', expand=False).fillna('N/A')
+    df['HasAns BERTScore'] = df['BERTScore (Overall / HasAns)'].str.rsplit('/', n=1).str[-1].astype(float)
+    ordered = sort_paired_leaderboard(df)
+    return format_grouped_table_for_display(ordered, columns).to_markdown(index=False, disable_numparse=True).splitlines()
+
+
+def merge_report(existing, updated):
+    if not existing.strip():
+        return updated
+    lines, old_tables = report_tables(existing)
+    _, new_tables = report_tables(updated)
+    for heading, (start, end, old_table) in reversed(list(old_tables.items())):
+        if heading not in new_tables:
+            lines[start:end] = sort_report_table(old_table)
+            continue
+        _, _, new_table = new_tables.pop(heading)
+        if [c.strip() for c in old_table[0].split('|')] != [c.strip() for c in new_table[0].split('|')]:
+            raise ValueError(f'Report columns changed in {heading}; existing scores were not overwritten.')
+        updates = {key: cells for key, cells, _ in table_rows(new_table)}
+        merged = old_table[:2]
+        for key, _, line in table_rows(old_table):
+            cells = updates.pop(key, None)
+            merged.append('| ' + ' | '.join(cells) + ' |' if cells is not None else line)
+        merged.extend('| ' + ' | '.join(cells) + ' |' for cells in updates.values())
+        lines[start:end] = sort_report_table(merged)
+    for heading, (_, _, table) in new_tables.items():
+        lines.extend(['', heading, '', *sort_report_table(table)])
+    result = '\n'.join(lines) + '\n'
+    count = len({model for model, _ in report_model_keys(result)})
+    return re.sub(r'(\*\*Total Models Evaluated:\*\*) \d+', lambda m: f'{m[1]} {count}', result)
 
 def aggregate_squad2_metrics(df, group_cols):
     """Aggregate metrics including Precision and Recall for diagnostic analysis."""
@@ -151,15 +222,13 @@ def format_grouped_table_for_display(df, display_cols):
     table_df['Model'] = formatted_models
     return table_df
 
-def generate_full_report(mode="all"):
+def generate_full_report(mode="all", previous_report=""):
     report_start_time = time.time()
     artifact_path = RESULTS_DIR / "master_evaluation_artifact.json"
     
     if not artifact_path.exists():
         print("[ERROR] No artifact found. Run the compute pipeline first.", file=sys.stderr)
         return
-
-    clear_assets_dir()
 
     with artifact_path.open("r", encoding="utf-8") as f:
         all_records = json.load(f)
@@ -246,6 +315,17 @@ def generate_full_report(mode="all"):
                 print(f"\n### Question {q_num} Leaderboard ({title_suffix})")
                 q_subset = sort_paired_leaderboard(q_agg[q_agg['Question'] == q_num].copy())
                 print(format_grouped_table_for_display(q_subset, display_cols).to_markdown(index=False))
+
+    available = {(str(row['Model_Raw']).casefold(), str(row['Method']).casefold())
+                 for _, row in g_agg.iterrows()}
+    if not report_model_keys(previous_report) <= available:
+        return
+    for question in (1, 2):
+        subset = q_agg[q_agg['Question'] == question] if 'Question' in q_agg else q_agg.iloc[:0]
+        available = {(str(row['Model_Raw']).casefold(), str(row['Method']).casefold())
+                     for _, row in subset.iterrows()}
+        if not report_model_keys(previous_report, question) <= available:
+            return
 
     print("\n---\n")
     print("## Part 3: Graphical Diagnostics\n")

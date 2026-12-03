@@ -1,4 +1,5 @@
 import argparse
+import io
 import sys
 from pathlib import Path
 
@@ -13,13 +14,23 @@ class MarkdownLogger:
         self.log_file = Path(filename)
         self.log_file.parent.mkdir(parents=True, exist_ok=True)
         
-        with self.log_file.open("w", encoding="utf-8") as f:
-            f.write("# LLM Evaluation Report\n")
+        self.previous_report = self.log_file.read_text(encoding='utf-8') if self.log_file.exists() else ''
+        self.output = io.StringIO()
+        self.output.write("# LLM Evaluation Report\n")
 
     def write(self, message):
         self.terminal.write(message)
-        with self.log_file.open("a", encoding="utf-8") as f:
-            f.write(message)
+        self.output.write(message)
+
+    def save(self):
+        from scripts.report_generator import merge_report
+        result = merge_report(self.previous_report, self.output.getvalue())
+        temporary = self.log_file.with_suffix('.md.tmp')
+        try:
+            temporary.write_text(result, encoding='utf-8')
+            temporary.replace(self.log_file)
+        finally:
+            temporary.unlink(missing_ok=True)
 
     def flush(self):
         self.terminal.flush()
@@ -56,10 +67,6 @@ def main():
     RESULTS_DIR.mkdir(parents=True, exist_ok=True)
     report_path = BASE_DIR / "evaluation_report.md"
     
-    # Only hook up the Markdown logger if actually generating the report
-    if args.report or args.all:
-        sys.stdout = MarkdownLogger(report_path)
-
     if args.iaa or args.all:
         from scripts.calculate_iaa import calculate_iaa
         calculate_iaa()
@@ -73,15 +80,18 @@ def main():
         run_evaluation_pipeline(question_filter=args.q, model_filter=mode)
 
     if args.report or args.all:
+        sys.stdout = MarkdownLogger(report_path)
         from scripts.report_generator import generate_full_report  
-        generate_full_report(mode=mode)
+        generate_full_report(previous_report=sys.stdout.previous_report)
 
     if args.semantic or args.all:
         from scripts.semantic_diagnostic import run_comprehensive_evaluation
         run_comprehensive_evaluation()
 
     if isinstance(sys.stdout, MarkdownLogger):
-        sys.stdout = sys.stdout.terminal
+        logger = sys.stdout
+        sys.stdout = logger.terminal
+        logger.save()
         print(f"\n[Run complete. Output saved directly to {report_path}]")
 
 if __name__ == "__main__":

@@ -119,7 +119,7 @@ class EvaluationSplitTests(unittest.TestCase):
         run_finetuned_inference(succeed, folder, 1, output_path=str(pred))
         self.assertEqual(evaluation_exclusions({"ft": pred}, 1)[0], {"new"})
 
-    def test_old_scores_from_different_split_are_discarded(self):
+    def test_rerun_updates_only_changed_models_and_preserves_previous_scores(self):
         data = self.root / "evaluation/data"
         pred = data / "ConfliBERT Results/ConfliBERT-scr-uncased-ft-squad2_results.json"
         self.publish(pred, [{"id": "test", "source_article": "unseen article"}])
@@ -133,15 +133,26 @@ class EvaluationSplitTests(unittest.TestCase):
             'dataset_sha256': dataset_fingerprint(dataset)}})
         artifact = self.save(data / "evaluation_results/master_evaluation_artifact.json", [
             {"model": "Old LLM", "question": 1},
-            {"model": "Untouched Q2", "question": 2}])
+            {"model": "Untouched Q2", "question": 2},
+            {"model": "ConfliBERT-scr-uncased-ft", "question": 1,
+             "strategy": "extractive", "thinking": "N/A", "id": "obsolete"}])
         with patch.object(run_eval, "BASE_DIR", self.root / "evaluation"), \
              patch.object(run_eval, "DATA_DIR", data), \
              patch.object(run_eval, "RESULTS_DIR", data / "evaluation_results"), \
              patch('scripts.dataset_splits.SPLITS_PATH', split_path):
             run_eval.run_evaluation_pipeline(question_filter=1, model_filter="bert")
+            first_run = artifact.read_bytes()
+            with patch.object(run_eval, 'evaluate_models_globally') as evaluate:
+                run_eval.run_evaluation_pipeline()
+                evaluate.assert_not_called()
+            self.assertEqual(artifact.read_bytes(), first_run)
+            self.publish(pred, [{"id": "test", "source_article": "unseen article", "no_answer": "updated"}])
+            with patch.object(run_eval, 'evaluate_models_globally', wraps=run_eval.evaluate_models_globally) as evaluate:
+                run_eval.run_evaluation_pipeline()
+                self.assertEqual(evaluate.call_count, 1)
         records = json.loads(artifact.read_text(encoding="utf-8"))
-        self.assertEqual({r["model"] for r in records}, {"Untouched Q2", "ConfliBERT-scr-uncased-ft"})
-        self.assertEqual([r["id"] for r in records if r["question"] == 1], ["test"])
+        self.assertEqual({r["model"] for r in records}, {"Old LLM", "Untouched Q2", "ConfliBERT-scr-uncased-ft"})
+        self.assertEqual([r["id"] for r in records if r["model"] == "ConfliBERT-scr-uncased-ft"], ["test"])
 
 
 if __name__ == "__main__":

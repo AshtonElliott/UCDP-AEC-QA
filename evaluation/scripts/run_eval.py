@@ -1,5 +1,6 @@
 import sys
 import json
+import hashlib
 import re
 import time
 import warnings
@@ -10,7 +11,7 @@ from scipy.optimize import linear_sum_assignment
 
 
 from scripts.core import EvaluationEngine
-from scripts.evaluation_split import article_hash, development_manifest, evaluation_exclusions, scope_name
+from scripts.evaluation_split import article_hash, development_manifest, evaluation_exclusions, prediction_hash, scope_name
 from scripts.dataset_splits import load_split
 
 warnings.filterwarnings("ignore")
@@ -284,6 +285,11 @@ def evaluate_models_globally(model_files, gt_map, q_num, exclusions=None):
             
     return master_records
 
+def model_result_key(record):
+    return (str(record['question']), record['model'],
+            record.get('strategy', 'raw'), record.get('thinking', 'NT'))
+
+
 def run_evaluation_pipeline(question_filter=None, model_filter="all"):
     pipeline_start_time = time.time()
     llm_files = discover_llm_files(DATA_DIR, model_filter=model_filter)
@@ -291,10 +297,15 @@ def run_evaluation_pipeline(question_filter=None, model_filter="all"):
     RESULTS_DIR.mkdir(parents=True, exist_ok=True)
     (BASE_DIR / "assets").mkdir(parents=True, exist_ok=True)
     
+    artifact_path = RESULTS_DIR / "master_evaluation_artifact.json"
+    meta_path = RESULTS_DIR / "pipeline_metadata.json"
+    existing_records = json.loads(artifact_path.read_text(encoding='utf-8')) if artifact_path.exists() else []
+    metadata = json.loads(meta_path.read_text(encoding='utf-8')) if meta_path.exists() else {}
+    signatures = metadata.get('input_signatures', {})
+    existing_keys = {model_result_key(record) for record in existing_records}
     all_records = []
     # Keep exclusions consistent across model-type filters.
     all_model_files = discover_llm_files(DATA_DIR, model_filter="all")
-    question_scopes = {}
 
     for q_num, model_files in sorted(llm_files.items()):
         if question_filter is not None and q_num != question_filter: continue
@@ -329,34 +340,32 @@ def run_evaluation_pipeline(question_filter=None, model_filter="all"):
                          for row in split_records if str(row['id']) in development]
         hashes = set(development_manifest(manifest_docs)['development_article_hashes'])
         exclusions = (exclusions[0] | development, exclusions[1] | hashes)
-        question_scopes[str(q_num)] = scope_name(*exclusions)
-        all_records.extend(evaluate_models_globally(model_files, gt_map, q_num, exclusions))
+        scope = scope_name(*exclusions)
+        changed_files, changed_signatures = {}, {}
+        for identity, path in model_files.items():
+            model, strategy, thinking, _ = identity
+            key = (str(q_num), model, strategy, thinking)
+            signature_key = json.dumps(key)
+            digest = hashlib.sha256(json.dumps([
+                prediction_hash(path), split['dataset_sha256'], scope,
+            ]).encode()).hexdigest()
+            if key not in existing_keys or signatures.get(signature_key) != digest:
+                changed_files[identity] = path
+                changed_signatures[key] = digest
+        if changed_files:
+            records = evaluate_models_globally(changed_files, gt_map, q_num, exclusions)
+            all_records.extend(records)
+            for key in {model_result_key(record) for record in records}:
+                signatures[json.dumps(key)] = changed_signatures[key]
     
     if not all_records:
-        print("\n[FATAL] Pipeline failed to parse any records. Check your data paths.", file=sys.stderr)
+        print("No new evaluation results; saved model scores are unchanged.", file=sys.stderr)
         return
 
-    artifact_path = RESULTS_DIR / "master_evaluation_artifact.json"
-    
-    # If evaluating a filtered subset, merge new evaluations with existing artifact records
-    if artifact_path.exists() and (model_filter in ["bert", "generative"] or question_filter is not None):
-        try:
-            with artifact_path.open("r", encoding="utf-8") as f:
-                existing_records = json.load(f)
-            kept_records = []
-            for record in existing_records:
-                expected_scope = question_scopes.get(str(record.get('question')))
-                if expected_scope is not None and record.get('evaluation_scope', 'full_dataset') != expected_scope:
-                    continue
-                record_type = "bert" if any(b in str(record.get('model', '')).lower() for b in ['bert', 'confli']) else "generative"
-                matches_model = model_filter == "all" or record_type == model_filter
-                matches_question = question_filter is None or str(record.get('question')) == str(question_filter)
-                if not (matches_model and matches_question):
-                    kept_records.append(record)
-            all_records = kept_records + all_records
-            print(f"  [Merge Info] Preserved {len(kept_records)} existing records and merged {len(all_records) - len(kept_records)} newly evaluated records.", file=sys.stderr)
-        except Exception as e:
-            print(f"  [Warning] Could not merge with existing artifact: {e}", file=sys.stderr)
+    updated_keys = {model_result_key(record) for record in all_records}
+    kept_records = [record for record in existing_records if model_result_key(record) not in updated_keys]
+    all_records = kept_records + all_records
+    print(f"Preserved {len(kept_records)} records; updated {len(updated_keys)} model/question results.", file=sys.stderr)
 
     with artifact_path.open("w", encoding="utf-8") as f:
         json.dump(all_records, f, indent=4)
@@ -364,9 +373,9 @@ def run_evaluation_pipeline(question_filter=None, model_filter="all"):
     total_time = round(time.time() - pipeline_start_time, 2)
     
     # Save the pipeline execution time to a meta file so the report generator can pull it
-    meta_path = RESULTS_DIR / "pipeline_metadata.json"
+    metadata.update(compute_time_seconds=total_time, input_signatures=signatures)
     with meta_path.open("w", encoding="utf-8") as f:
-        json.dump({"compute_time_seconds": total_time}, f, indent=4)
+        json.dump(metadata, f, indent=4)
         
     print(f"[Compute Complete] GPU Pipeline Execution Time: {total_time} seconds", file=sys.stderr)
 
