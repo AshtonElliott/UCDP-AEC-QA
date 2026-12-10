@@ -47,7 +47,7 @@ From the `ConfliBERT-AEC-QA` folder, train and run model 1 for both questions,
 then evaluate all saved results:
 
 ```powershell
-python -m uv run --project ..\evaluation python MasterConfliBERTQA.py --base-model 1 --model 1 --run-finetuning 1
+python -m uv run --project ..\evaluation python MasterConfliBERTQA.py --run-finetuning 1 --tune
 ```
 
 uv selects and synchronizes the project environment once. Every child process
@@ -75,6 +75,7 @@ parser.add_argument("--tau", type=float, default=None, help="Null threshold over
 parser.add_argument("--alpha", type=float, default=None, help="Answer confidence ratio override")
 parser.add_argument("--cache-raw", action="store_true", help="Cache raw candidate pools")
 parser.add_argument("--skip-eval", action="store_true", help="Skip running evaluation pipeline at the end")
+parser.add_argument("--tune", action="store_true", help="Calibrate alpha/tau on validation after fine-tuning")
 ```
 After running the script, you can find the eval results within /evaluation/evaluation_report.md. We also have graphs to further illustrate the results which can be found in /evaluation/assets.
 
