@@ -169,38 +169,19 @@ def aggregate_squad2_metrics(df, group_cols):
     return pd.DataFrame(agg_data)
 
 def sort_paired_leaderboard(df):
-    """Rank models by raw HasAns BERTScore and group cookbook variants.
-    Determine raw anchor per (model, question) when a Question column is present.
-    Assign Cookbook-only and Extractive models their own HasAns BERTScore.
-    """
+    """Rank model groups by their highest HasAns BERTScore within each question."""
     if df.empty:
         return df
 
+    question = ['Question'] if 'Question' in df.columns else []
     df = df.copy()
-    raw_df = df[df['Strategy_Raw'] == 'raw']
-    has_question = 'Question' in df.columns
-
-    if has_question:
-        std_perfs = raw_df.set_index(['Model_Raw', 'Question'])['HasAns BERTScore'].to_dict()
-        df['Sort_Key'] = df.apply(
-            lambda r: std_perfs.get((r['Model_Raw'], r['Question']), r['HasAns BERTScore']),
-            axis=1,
-        )
-        return df.sort_values(
-            by=['Question', 'Sort_Key', 'Model_Raw', 'Strategy_Raw', 'Thinking_Raw'],
-            ascending=[True, False, True, False, False],
-        )
-
-    std_perfs = raw_df.set_index('Model_Raw')['HasAns BERTScore'].to_dict()
-    df['Sort_Key'] = df.apply(
-        lambda r: std_perfs.get(r['Model_Raw'], r['HasAns BERTScore']),
-        axis=1,
-    )
-    # Sort Strategy_Raw in descending order to position raw before cookbook.
+    score = 'HasAns BERTScore'
+    df['Sort_Key'] = df.groupby([*question, 'Model_Raw'])[score].transform('max')
     return df.sort_values(
-        by=['Sort_Key', 'Model_Raw', 'Strategy_Raw', 'Thinking_Raw'],
-        ascending=[False, True, False, False],
+        by=[*question, 'Sort_Key', 'Model_Raw', score, 'Strategy_Raw', 'Thinking_Raw'],
+        ascending=[True] * len(question) + [False, True, False, False, False],
     )
+
 
 def format_grouped_table_for_display(df, display_cols):
     """
