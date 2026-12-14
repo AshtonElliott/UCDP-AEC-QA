@@ -439,6 +439,10 @@ def find_finetuned_models(finetuned_dir):
             if os.path.isfile(os.path.join(d, 'config.json'))]
 
 
+def finetuned_result_filename(filename):
+    return re.sub(r'-(squad[12])', r'-ft-\1', filename, count=1)
+
+
 def register_finetuned_dir(finetuned_dir, question=1, app=None):
     """Register every fine-tuned model under finetuned_dir with appQA / appQAQ2.
 
@@ -464,7 +468,7 @@ def register_finetuned_dir(finetuned_dir, question=1, app=None):
         folder = os.path.basename(os.path.abspath(model_dir))
         if base_name:
             display_name = f"{base_name} [fine-tuned]"
-            results_file = re.sub(r'-(squad[12])', r'-ft-\1', original_slugs[base_name], count=1)
+            results_file = finetuned_result_filename(original_slugs[base_name])
         else:
             display_name = f"{folder} [fine-tuned]"
             results_file = f"{folder}-ft{cfg['slug_suffix']}"
@@ -535,5 +539,5 @@ if __name__ == "__main__":
         print("\n=== Summary ===")
         for base_model, output_dir in results.items():
             print(f"  {base_model}: {output_dir or 'FAILED'}")
-        if not any(results.values()):
+        if not all(results.values()):
             sys.exit(1)

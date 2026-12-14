@@ -43,41 +43,36 @@ Model 1 is scratch uncased; model 2 is scratch cased.
 
 ## Running ConfliBERT-QA
 
-From the `ConfliBERT-AEC-QA` folder, train and run model 1 for both questions,
-then evaluate all saved results:
+From the `ConfliBERT-AEC-QA` folder, train, tune, predict, and evaluate:
 
 ```powershell
-python -m uv run --project ..\evaluation python MasterConfliBERTQA.py --run-finetuning 1 --tune
+uv run --project ..\evaluation python MasterConfliBERTQA.py run --question both --model all --epochs 5 --report
+```
+
+Use `--question 1` or `--question 2` for a single question, and `--model 1`
+or `--model 2,3` for selected models. If uv is available only as a Python module,
+use `python -m uv` in place of `uv`.
+
+Use `train`, `tune`, `predict`, or `evaluate` in place of `run` to run just
+that stage. Pass `--report` to `run` or `evaluate` to update the shared report.
+For example, resume Q1 model 4 after training and tuning:
+
+```powershell
+uv run --project ..\evaluation python MasterConfliBERTQA.py predict --question 1 --model 4
+uv run --project ..\evaluation python MasterConfliBERTQA.py evaluate --question 1 --model 4 --report
 ```
 
 uv selects and synchronizes the project environment once. Every child process
 uses that same Python through `sys.executable`; the master does not launch uv
 again. GPU support comes from the project's CUDA-enabled PyTorch dependency.
 
-To run the original model 1 without fine-tuning, omit `--run-finetuning 1`.
-To generate predictions with saved fine-tuned checkpoints without retraining:
+Use `predict --original` and `evaluate --original` for the original QA models.
+Use `--checkpoint-root` to read or write checkpoints under a different parent
+directory. Run an action with `--help` for its options.
 
-```powershell
-python -m uv run --project ..\evaluation python appQA.py --finetuned-dir finetuned_q1 --model 1
-python -m uv run --project ..\evaluation python appQAQ2.py --finetuned-dir finetuned_q2 --model 1
-```
+The report is written to `../evaluation/evaluation_report.md`, with plots in
+`../evaluation/assets`.
 
-To rerun evaluation only:
-
-```powershell
-python -m uv run --project ..\evaluation python ..\evaluation\main.py --pipeline --report
-```
-
-This script runs both the QA and Eval pipeline. It has a number of arguments that can be used. These include:
-```bash
-parser.add_argument("--model", type=str, default="all", help="Model to run ('all' or specific model)")
-parser.add_argument("--tau", type=float, default=None, help="Null threshold override")
-parser.add_argument("--alpha", type=float, default=None, help="Answer confidence ratio override")
-parser.add_argument("--cache-raw", action="store_true", help="Cache raw candidate pools")
-parser.add_argument("--skip-eval", action="store_true", help="Skip running evaluation pipeline at the end")
-parser.add_argument("--tune", action="store_true", help="Calibrate alpha/tau on validation after fine-tuning")
-```
-After running the script, you can find the eval results within /evaluation/evaluation_report.md. We also have graphs to further illustrate the results which can be found in /evaluation/assets.
 
 ## Running ConfliBERT-QA HPC 
 
@@ -92,6 +87,6 @@ export UV_CACHE_DIR=$PWD/.uv-cache
 Then, regardless of which commands you want to use, swap all windows pathing to unix pathing like below:
 
 ```powershell
-python -m uv run --project ../evaluation python MasterConfliBERTQA.py --base-model 1 --model 1 --run-finetuning 1
+uv run --project ../evaluation python MasterConfliBERTQA.py run --question both --model 1 --epochs 5 --report
 ```
 

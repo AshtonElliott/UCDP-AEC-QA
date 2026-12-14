@@ -131,25 +131,25 @@ class QATuningTests(unittest.TestCase):
 
     def test_master_tunes_after_training_before_prediction_and_forwards_overrides(self):
         master = QA_DIR / 'MasterConfliBERTQA.py'
-        argv = [str(master), '--run-finetuning', '1', '--base-model', '2', '--model', '2',
-                '--tune', '--tau', '1.5', '--alpha', '.2', '--skip-eval']
+        argv = [str(master), 'run', '--question', '2', '--model', '2',
+                '--epochs', '5', '--tau', '1.5', '--alpha', '.2', '--report']
+        app = SimpleNamespace(MODEL_KEY_TO_NAME={'2': 'base'},
+                              MODEL_FILE_SLUGS_Q2={'base': 'BERT-base-cased-squad2_results2.json'})
         with patch.object(sys, 'argv', argv), patch.object(subprocess, 'run') as run, \
-             contextlib.redirect_stdout(io.StringIO()):
+             patch.object(finetuneQA, 'get_app', return_value=app), \
+             patch.object(finetuneQA, 'register_finetuned_dir', return_value={'base': 'fine'}), \
+             patch.object(Path, 'is_file', return_value=True), patch.object(Path, 'is_dir', return_value=True):
             runpy.run_path(str(master), run_name='__main__')
-        commands = [call.args[0] for call in run.call_args_list]
-        self.assertEqual([cmd[1] for cmd in commands],
-                         ['finetuneQA.py', 'finetuneQA.py', 'tune_cv.py', 'tune_cv.py', 'appQA.py', 'appQAQ2.py'])
-        for question, command in enumerate(commands[2:4], 1):
-            self.assertEqual(command[command.index('--q') + 1], str(question))
-            self.assertEqual(command[command.index('--model') + 1], '2')
-        for command in commands[-2:]:
-            self.assertEqual(command[command.index('--tau') + 1], '1.5')
-            self.assertEqual(command[command.index('--alpha') + 1], '0.2')
-        with patch.object(sys, 'argv', [str(master), '--tune']), \
-             patch.object(subprocess, 'run') as run, contextlib.redirect_stderr(io.StringIO()):
-            with self.assertRaises(SystemExit):
-                runpy.run_path(str(master), run_name='__main__')
-            run.assert_not_called()
+        train, tune, predict, evaluate = [call.args[0][1:] for call in run.call_args_list]
+        self.assertEqual([cmd[0] for cmd in (train, tune, predict, evaluate)],
+                         ['finetuneQA.py', 'tune_cv.py', 'appQAQ2.py', 'main.py'])
+        self.assertEqual(train[train.index('--epochs') + 1], '5')
+        self.assertEqual(tune[tune.index('--model') + 1], '2')
+        self.assertEqual(predict[predict.index('--tau') + 1], '1.5')
+        self.assertEqual(predict[predict.index('--alpha') + 1], '0.2')
+        self.assertEqual(evaluate[evaluate.index('--prediction-file') + 1],
+                         'BERT-base-cased-ft-squad2_results2.json')
+        self.assertIn('--report', evaluate)
 
 
 if __name__ == '__main__':

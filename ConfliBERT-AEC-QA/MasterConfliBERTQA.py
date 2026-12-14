@@ -1,73 +1,95 @@
 import subprocess
 import sys
-import os
 import argparse
+from pathlib import Path
 
-script_dir = os.path.dirname(os.path.abspath(__file__))
-eval_project_dir = os.path.abspath(os.path.join(script_dir, "..", "evaluation"))
+script_dir = Path(__file__).resolve().parent
+eval_project_dir = script_dir.parent / "evaluation"
 
-parser = argparse.ArgumentParser(description="Master Runner: ConfliBERT QA Pipeline")
-parser.add_argument("--model", type=str, default="all", help="Model to run ('all' or specific model)")
-parser.add_argument("--base-model", type=str, default="all", help="Model to run Finetuning ('all' or specific model)")
-parser.add_argument("--tau", type=float, default=None, help="Null threshold override")
-parser.add_argument("--alpha", type=float, default=None, help="Answer confidence ratio override")
-parser.add_argument("--cache-raw", action="store_true", help="Cache raw candidate pools")
-parser.add_argument("--skip-eval", action="store_true", help="Skip running evaluation pipeline at the end")
-parser.add_argument("--finetuned-dir", type=str, default=None,
-                        help="Run the fine-tuned models saved by finetuneQA.py in this folder "
-                             "instead of the originals (--model then picks which base models)")
-parser.add_argument("--run-finetuning", type=int, default=0, help="Choose whether to run finetuning. 0 turns off finetuning and 1 turns it on.")                 
-parser.add_argument("--tune", action="store_true", help="Calibrate alpha/tau on validation after fine-tuning")
-args = parser.parse_args()
-if args.tune and args.run_finetuning != 1:
-    parser.error("--tune requires --run-finetuning 1; use tune_cv.py to tune existing checkpoints.")
+def main():
+    parser = argparse.ArgumentParser(description="Run the ConfliBERT QA workflow or a single stage.")
+    actions = parser.add_subparsers(dest="action", required=True)
+    for action in ("run", "train", "tune", "predict", "evaluate"):
+        command = actions.add_parser(action)
+        command.add_argument("--question", choices=("1", "2", "both"), default="both")
+        command.add_argument("--model", required=True, help="Model ID, comma-separated IDs, or all")
+        if action != "evaluate":
+            command.add_argument("--checkpoint-root", type=Path, default=script_dir,
+                                 help="Parent directory for finetuned_q1 and finetuned_q2")
+        if action in ("run", "train"):
+            command.add_argument("--epochs", type=int)
+            command.add_argument("--lr", type=float)
+            command.add_argument("--batch-size", type=int)
+        if action in ("run", "predict"):
+            command.add_argument("--alpha", type=float)
+            command.add_argument("--tau", type=float)
+        if action in ("predict", "evaluate"):
+            command.add_argument("--original", action="store_true", help="Use original QA models")
+        if action in ("run", "evaluate"):
+            command.add_argument("--report", action="store_true", help="Update the shared report")
+    args = parser.parse_args()
+    stages = ("train", "tune", "predict", "evaluate") if args.action == "run" else (args.action,)
+    if getattr(args, "epochs", None) is not None and args.epochs < 1:
+        parser.error("--epochs must be positive")
+    if getattr(args, "batch_size", None) is not None and args.batch_size < 1:
+        parser.error("--batch-size must be positive")
 
-if args.run_finetuning == 1:
-    qa_f_cmd = [sys.executable, 'finetuneQA.py', '--question', '1', '--train-data', os.path.join(eval_project_dir, 'data', 'groundtruth', 'ground_truth_q1.json'), '--base-model', args.base_model]
-    qaq2_f_cmd = [sys.executable, 'finetuneQA.py', '--question', '2', '--train-data', os.path.join(eval_project_dir, 'data', 'groundtruth', 'ground_truth_q2.json'), '--base-model', args.base_model]
-    
-    subprocess.run(qa_f_cmd,cwd=script_dir, check=True)
-    subprocess.run(qaq2_f_cmd,cwd=script_dir, check=True)
+    from finetuneQA import QUESTION_CONFIG, finetuned_result_filename, get_app, register_finetuned_dir
+    questions = (1, 2) if args.question == "both" else (int(args.question),)
+    apps = {q: get_app(q) for q in questions}
+    keys = apps[questions[0]].MODEL_KEY_TO_NAME
+    selected = list(keys) if args.model.lower() == "all" else list(dict.fromkeys(
+        value.strip() for value in args.model.split(",")))
+    if any(key not in app.MODEL_KEY_TO_NAME for app in apps.values() for key in selected):
+        parser.error(f"--model must use IDs from {', '.join(keys)}, or all")
+    selection = ",".join(selected)
+    original = getattr(args, "original", False)
+    checkpoint_root = getattr(args, "checkpoint_root", script_dir).resolve()
+    datasets = {q: eval_project_dir / "data" / "groundtruth" / f"ground_truth_q{q}.json" for q in questions}
+    for path in datasets.values():
+        if not path.is_file():
+            parser.error(f"Ground truth file missing: {path}")
 
-if args.tune:
-    for question in (1, 2):
-        subprocess.run([sys.executable, 'tune_cv.py', '--q', str(question),
-                        '--finetuned-dir', f'finetuned_q{question}', '--model', args.model],
-                       cwd=script_dir, check=True)
+    for stage in stages:
+        for q, app in apps.items():
+            checkpoint_dir = checkpoint_root / f"finetuned_q{q}"
+            cwd = script_dir
+            if stage in ("tune", "predict") and not original:
+                if not checkpoint_dir.is_dir():
+                    parser.error(f"Checkpoint directory missing: {checkpoint_dir}")
+                registered = register_finetuned_dir(checkpoint_dir, question=q, app=app)
+                missing = [key for key in selected if app.MODEL_KEY_TO_NAME[key] not in registered]
+                if missing:
+                    parser.error(f"Q{q} checkpoints missing for model IDs: {', '.join(missing)}")
+            if stage == "train":
+                cmd = ["finetuneQA.py", "--question", str(q), "--base-model", selection,
+                       "--train-data", str(datasets[q]), "--output-dir", str(checkpoint_dir)]
+                for option in ("epochs", "lr", "batch_size"):
+                    value = getattr(args, option, None)
+                    if value is not None:
+                        cmd.extend(["--" + option.replace("_", "-"), str(value)])
+            elif stage == "tune":
+                cmd = ["tune_cv.py", "--q", str(q), "--model", selection,
+                       "--finetuned-dir", str(checkpoint_dir)]
+            elif stage == "predict":
+                cmd = [QUESTION_CONFIG[q]["module"] + ".py", "--model", selection]
+                if not original:
+                    cmd.extend(["--finetuned-dir", str(checkpoint_dir)])
+                for option in ("alpha", "tau"):
+                    value = getattr(args, option, None)
+                    if value is not None:
+                        cmd.extend(["--" + option, str(value)])
+            else:
+                cwd = eval_project_dir
+                cmd = ["main.py", "--pipeline", "--bert", "--q", str(q)]
+                slugs = getattr(app, QUESTION_CONFIG[q]["slugs"])
+                for key in selected:
+                    filename = slugs[app.MODEL_KEY_TO_NAME[key]]
+                    cmd.extend(["--prediction-file", filename if original else finetuned_result_filename(filename)])
+                if args.report and q == questions[-1]:
+                    cmd.append("--report")
+            subprocess.run([sys.executable, *cmd], cwd=cwd, check=True)
 
-qa_cmd = [sys.executable, 'appQA.py', '--model', args.model]
-qa2_cmd = [sys.executable, 'appQAQ2.py', '--model', args.model]
 
-qa_fr_cmd = [sys.executable, 'appQA.py',  '--finetuned-dir', 'finetuned_q1', '--model', args.model]
-qa2_fr_cmd = [sys.executable, 'appQAQ2.py',  '--finetuned-dir', 'finetuned_q2', '--model', args.model]
-
-for command in (qa_cmd, qa2_cmd, qa_fr_cmd, qa2_fr_cmd):
-    if args.tau is not None:
-        command.extend(['--tau', str(args.tau)])
-    if args.alpha is not None:
-        command.extend(['--alpha', str(args.alpha)])
-    if args.cache_raw:
-        command.append('--cache-raw')
-
-# Step 1: Question 1
-print("\n=== Running ConfliBERT QA (Question 1) ===")
-if args.run_finetuning == 1:
-    subprocess.run(qa_fr_cmd, cwd=script_dir, check=True)
-else:
-    subprocess.run(qa_cmd, cwd=script_dir, check=True)
-
-# Step 2: Question 2
-print("\n=== Running ConfliBERT QA (Question 2) ===")
-if args.run_finetuning == 1:
-    subprocess.run(qa2_fr_cmd, cwd=script_dir, check=True)
-else:
-    subprocess.run(qa2_cmd, cwd=script_dir, check=True)
-
-# Step 3: Run Eval Pipeline (if not caching and not skipped)
-if not args.cache_raw and not args.skip_eval:
-    print("\n=== Running Evaluation Pipeline ===")
-    subprocess.run(
-        [sys.executable, 'main.py', '--pipeline', '--report'],
-        cwd=eval_project_dir,
-        check=True,
-    )
+if __name__ == "__main__":
+    main()

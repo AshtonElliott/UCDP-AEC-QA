@@ -48,7 +48,10 @@ def main():
     parser.add_argument('--bert', action='store_true', help='Filter to BERT and ConfliBERT models only')
     parser.add_argument('--generative', '--llm', dest='generative', action='store_true', help='Filter to Generative LLMs only')
 
+    parser.add_argument('--prediction-file', action='append', help='Score only this prediction filename (repeatable)')
     args = parser.parse_args()
+    if args.prediction_file and not (args.pipeline or args.all):
+        parser.error('--prediction-file requires --pipeline')
 
     if not any([args.correlation, args.iaa, args.semantic, args.pipeline, args.report, args.all]):
         parser.print_help()
@@ -77,7 +80,10 @@ def main():
         
     if args.pipeline or args.all:
         from scripts.run_eval import run_evaluation_pipeline
-        run_evaluation_pipeline(question_filter=args.q, model_filter=mode)
+        options = {'question_filter': args.q, 'model_filter': mode}
+        if args.prediction_file:
+            options['prediction_files'] = args.prediction_file
+        run_evaluation_pipeline(**options)
 
     if args.report or args.all:
         sys.stdout = MarkdownLogger(report_path)

@@ -102,7 +102,7 @@ def load_ground_truth_map(filepath):
         }
     return gt_map
 
-def evaluate_models_globally(model_files, gt_map, q_num, exclusions=None):
+def evaluate_models_globally(model_files, gt_map, q_num, exclusions=None, *, require_full_coverage=False):
     if exclusions is None:
         exclusions = evaluation_exclusions(model_files, q_num)
     excluded_ids, excluded_hashes = exclusions
@@ -122,7 +122,10 @@ def evaluate_models_globally(model_files, gt_map, q_num, exclusions=None):
     std_cross_pairs = []
     
     for key, filepath in model_files.items():
-        if not filepath.exists(): continue
+        if not filepath.exists():
+            if require_full_coverage:
+                raise FileNotFoundError(filepath)
+            continue
         
         model_name, strategy, thinking = key[0], key[1], key[2]
         model_type = key[3] if len(key) > 3 else ("bert" if any(b in model_name.lower() for b in ['bert', 'confli']) else "generative")
@@ -131,9 +134,12 @@ def evaluate_models_globally(model_files, gt_map, q_num, exclusions=None):
             with filepath.open('r', encoding='utf-8') as f: 
                 predictions = json.load(f)
         except (json.JSONDecodeError, ValueError) as e:
+            if require_full_coverage:
+                raise ValueError(f"Invalid predictions in {filepath.name}") from e
             print(f"\n[CRITICAL WARNING] Skipping malformed file {str(filepath)}: {str(e)}", file=sys.stderr)
             continue
             
+        seen_ids = set()
         for pred_entry in predictions:
             article_text = pred_entry.get('source_article', '').strip()
             
@@ -143,6 +149,11 @@ def evaluate_models_globally(model_files, gt_map, q_num, exclusions=None):
                 continue
             
             gt_entry = gt_map[article_text]
+            if require_full_coverage:
+                doc_id = str(gt_entry["event"]["id"])
+                if str(pred_entry.get("id")) != doc_id or doc_id in seen_ids:
+                    raise ValueError(f"{filepath.name}: mismatched or duplicate prediction for test ID {doc_id}.")
+                seen_ids.add(doc_id)
             gold_spans = gt_entry["answer_labels"]
             pred_spans = pred_entry.get('answer_labels', pred_entry.get('model_spans', [])) 
 
@@ -260,6 +271,9 @@ def evaluate_models_globally(model_files, gt_map, q_num, exclusions=None):
 
             master_records.append(record)
 
+        if require_full_coverage and len(seen_ids) != len(gt_map):
+            raise ValueError(f"{filepath.name}: scored {len(seen_ids)} of {len(gt_map)} test articles.")
+
     print(f"    -> Pushing batched matrix to GPU...", file=sys.stderr, flush=True)
     global_f1_std = EvaluationEngine.run_global_bertscore_backend([x[0] for x in std_cross_pairs], [x[1] for x in std_cross_pairs]) if std_cross_pairs else []
     
@@ -290,9 +304,19 @@ def model_result_key(record):
             record.get('strategy', 'raw'), record.get('thinking', 'NT'))
 
 
-def run_evaluation_pipeline(question_filter=None, model_filter="all"):
+def run_evaluation_pipeline(question_filter=None, model_filter="all", prediction_files=None):
     pipeline_start_time = time.time()
     llm_files = discover_llm_files(DATA_DIR, model_filter=model_filter)
+    if prediction_files is not None:
+        requested = set(prediction_files)
+        llm_files = {
+            q: {key: path for key, path in files.items() if path.name in requested}
+            for q, files in llm_files.items() if question_filter in (None, q)
+        }
+        llm_files = {q: files for q, files in llm_files.items() if files}
+        found = {path.name for files in llm_files.values() for path in files.values()}
+        if missing := requested - found:
+            raise ValueError(f"Missing requested predictions: {', '.join(sorted(missing))}")
     
     RESULTS_DIR.mkdir(parents=True, exist_ok=True)
     (BASE_DIR / "assets").mkdir(parents=True, exist_ok=True)
@@ -330,9 +354,14 @@ def run_evaluation_pipeline(question_filter=None, model_filter="all"):
         gt_map = load_ground_truth_map(found_path)
         gt_map = {article: entry for article, entry in gt_map.items()
                   if str(entry['event'].get('id')) in test_ids}
+        if prediction_files is not None:
+            mapped_ids = {str(entry['event'].get('id')) for entry in gt_map.values()}
+            if mapped_ids != test_ids:
+                raise ValueError(f"Q{q_num}: ground truth matches {len(mapped_ids)} of {len(test_ids)} test IDs.")
         if not gt_map: continue
         
-        exclusions = evaluation_exclusions(all_model_files.get(q_num, model_files), q_num)
+        exclusion_files = model_files if prediction_files is not None else all_model_files.get(q_num, model_files)
+        exclusions = evaluation_exclusions(exclusion_files, q_num)
         if exclusions[0] & test_ids:
             raise ValueError('Evaluation predictions were trained on saved test documents.')
         development = set(split['train_ids']) | set(split['val_ids'])
@@ -340,6 +369,8 @@ def run_evaluation_pipeline(question_filter=None, model_filter="all"):
                          for row in split_records if str(row['id']) in development]
         hashes = set(development_manifest(manifest_docs)['development_article_hashes'])
         exclusions = (exclusions[0] | development, exclusions[1] | hashes)
+        if prediction_files is not None and any(article_hash(article) in exclusions[1] for article in gt_map):
+            raise ValueError(f"Q{q_num}: a test article matches excluded development text.")
         scope = scope_name(*exclusions)
         changed_files, changed_signatures = {}, {}
         for identity, path in model_files.items():
@@ -348,12 +379,14 @@ def run_evaluation_pipeline(question_filter=None, model_filter="all"):
             signature_key = json.dumps(key)
             digest = hashlib.sha256(json.dumps([
                 prediction_hash(path), split['dataset_sha256'], scope,
+                prediction_files is not None,
             ]).encode()).hexdigest()
             if key not in existing_keys or signatures.get(signature_key) != digest:
                 changed_files[identity] = path
                 changed_signatures[key] = digest
         if changed_files:
-            records = evaluate_models_globally(changed_files, gt_map, q_num, exclusions)
+            options = {"require_full_coverage": True} if prediction_files is not None else {}
+            records = evaluate_models_globally(changed_files, gt_map, q_num, exclusions, **options)
             all_records.extend(records)
             for key in {model_result_key(record) for record in records}:
                 signatures[json.dumps(key)] = changed_signatures[key]

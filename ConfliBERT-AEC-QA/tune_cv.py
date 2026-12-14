@@ -457,20 +457,16 @@ def main():
 
     # Load Ground Truth
     print("Loading Ground Truth datasets...")
-    if not os.path.exists(gt_q1_path) or not os.path.exists(gt_q2_path):
-        print(f"Error: Ground truth files not found in {gt_dir}")
-        exit(1)
+    def load_cache_inputs(question, path):
+        if args.q not in (str(question), "both"):
+            return {}, {}
+        with open(path, encoding="utf-8") as f:
+            records = json.load(f)
+        gold = {str(row["id"]): [a["text"] for a in row.get("answer_labels", [])] for row in records}
+        return gold, load_finetune_splits(str(SCRIPT_DIR / f"finetuned_q{question}"), question=question)
 
-    with open(gt_q1_path, 'r', encoding='utf-8') as f:
-        gt_q1_raw = json.load(f)
-    with open(gt_q2_path, 'r', encoding='utf-8') as f:
-        gt_q2_raw = json.load(f)
-
-    gold_q1 = {str(item['id']): [a['text'] for a in item.get('answer_labels', [])] for item in gt_q1_raw}
-    gold_q2 = {str(item['id']): [a['text'] for a in item.get('answer_labels', [])] for item in gt_q2_raw}
-
-    q1_splits = load_finetune_splits(str(SCRIPT_DIR / "finetuned_q1"), question=1)
-    q2_splits = load_finetune_splits(str(SCRIPT_DIR / "finetuned_q2"), question=2)
+    gold_q1, q1_splits = load_cache_inputs(1, gt_q1_path)
+    gold_q2, q2_splits = load_cache_inputs(2, gt_q2_path)
 
     # Discover Cache Files
     q1_cache_files = glob.glob(os.path.join(cache_dir, "raw_cache_q1_*.json")) if args.q in ["1", "both"] else []
@@ -481,7 +477,7 @@ def main():
         print("To generate candidate caches, run inference with --cache-raw first:")
         print("    python 'ConfliBERT-AEC-QA/appQA.py' --cache-raw")
         print("    python 'ConfliBERT-AEC-QA/appQAQ2.py' --cache-raw")
-        exit(0)
+        exit(1)
 
     results_q1 = []
     results_q2 = []
