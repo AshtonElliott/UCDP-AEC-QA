@@ -10,6 +10,7 @@ import argparse
 os.environ['TF_ENABLE_ONEDNN_OPTS'] = '0'
 
 import torch
+from qa_inference import iter_qa_logits
 from transformers import AutoTokenizer, AutoModelForQuestionAnswering
 
 import numpy as np
@@ -202,21 +203,6 @@ def qa_extract_answers(context, question, qa_model, qa_tokenizer,
         return_offsets_mapping=True,
         padding='max_length',
     )
-    model_inputs = {
-        k: v for k, v in inputs.items()
-        if k in ('input_ids', 'attention_mask', 'token_type_ids')
-    }
-
-    if is_tf:
-        outputs = qa_model(model_inputs)
-        start_logits = np.asarray(outputs.start_logits)
-        end_logits = np.asarray(outputs.end_logits)
-    else:
-        model_inputs = {k: v.to(device) for k, v in model_inputs.items()}
-        with torch.no_grad():
-            outputs = qa_model(**model_inputs)
-        start_logits = outputs.start_logits.float().cpu().numpy()
-        end_logits = outputs.end_logits.float().cpu().numpy()
     input_ids = np.asarray(inputs['input_ids'])
     attention_mask = np.asarray(inputs['attention_mask'])
     offsets = np.asarray(inputs['offset_mapping'])
@@ -231,17 +217,17 @@ def qa_extract_answers(context, question, qa_model, qa_tokenizer,
     # enough, even if the windows that miss it all vote for "no answer".
     min_null, best_span = np.inf, -np.inf
     candidates = []
-    for i in range(input_ids.shape[0]):
+    for i, start_logits, end_logits in iter_qa_logits(qa_model, inputs, device):
         mask = _qa_context_mask(inputs, i, input_ids, attention_mask, qa_tokenizer)
         if not mask.any():
             continue
-        min_null = min(min_null, float(start_logits[i][0] + end_logits[i][0]))
+        min_null = min(min_null, float(start_logits[0] + end_logits[0]))
         valid = span_band & mask[:, None] & mask[None, :]
-        pair = start_logits[i][:, None] + end_logits[i][None, :]
+        pair = start_logits[:, None] + end_logits[None, :]
         best_span = max(best_span, float(pair[valid].max()))
 
-        starts = _masked_softmax(start_logits[i], mask)
-        ends = _masked_softmax(end_logits[i], mask)
+        starts = _masked_softmax(start_logits, mask)
+        ends = _masked_softmax(end_logits, mask)
         scores = np.where(span_band, starts[:, None] * ends[None, :], 0.0)
 
         flat = scores.ravel()

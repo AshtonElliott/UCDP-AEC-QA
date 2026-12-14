@@ -10,6 +10,7 @@ import argparse
 os.environ['TF_ENABLE_ONEDNN_OPTS'] = '0'
 
 import torch
+from qa_inference import iter_qa_logits
 from transformers import AutoTokenizer, AutoModelForQuestionAnswering
 
 import numpy as np
@@ -41,9 +42,6 @@ QA_MAX_ANSWER_LENGTH = 50
 # consume the whole window, the slide would stop advancing, and the tokenizer
 # aborts with a Rust panic that does not inherit from Exception.
 QA_MIN_CONTEXT = 128
-# Windows scored per forward pass, so a long context cannot put hundreds of
-# sequences through the model at once.
-QA_MAX_BATCH = 8
 
 # SQuAD 2.0 abstention. The model signals "no answer" by scoring the [CLS] token
 # highly. A question is abstained on when the [CLS] logit sum exceeds the best
@@ -447,15 +445,10 @@ def _qa_extract_spans(context, question, qa_model, qa_tokenizer,
         return_offsets_mapping=True,
         padding='longest',
     )
-    model_inputs = {
-        k: v for k, v in inputs.items()
-        if k in ('input_ids', 'attention_mask', 'token_type_ids')
-    }
-
     input_ids = np.asarray(inputs['input_ids'])
     attention_mask = np.asarray(inputs['attention_mask'])
     offsets = np.asarray(inputs['offset_mapping'])
-    n_windows, width = input_ids.shape
+    width = input_ids.shape[1]
 
     # Restrict spans to end >= start and no longer than QA_MAX_ANSWER_LENGTH.
     ones = np.ones((width, width), dtype=bool)
@@ -467,46 +460,31 @@ def _qa_extract_spans(context, question, qa_model, qa_tokenizer,
     min_null, best_logit = np.inf, -np.inf
     candidates = []
     masks = {}
-    for batch_start in range(0, n_windows, QA_MAX_BATCH):
-        batch_end = min(batch_start + QA_MAX_BATCH, n_windows)
-        batch = {k: v[batch_start:batch_end] for k, v in model_inputs.items()}
-        if is_tf:
-            outputs = qa_model(batch)
-            start_logits = np.asarray(outputs.start_logits)
-            end_logits = np.asarray(outputs.end_logits)
-        else:
-            batch = {k: v.to(device) for k, v in batch.items()}
-            with torch.no_grad():
-                outputs = qa_model(**batch)
-            start_logits = outputs.start_logits.float().cpu().numpy()
-            end_logits = outputs.end_logits.float().cpu().numpy()
+    for i, start_logits, end_logits in iter_qa_logits(qa_model, inputs, device):
+        mask = _qa_context_mask(inputs, i, input_ids, attention_mask, qa_tokenizer)
+        if not mask.any():
+            continue
+        masks[i] = mask
+        min_null = min(min_null, float(start_logits[0] + end_logits[0]))
 
-        for j in range(batch_end - batch_start):
-            i = batch_start + j
-            mask = _qa_context_mask(inputs, i, input_ids, attention_mask, qa_tokenizer)
-            if not mask.any():
+        # Raw logit sums stay around for the abstention test and the
+        # reported confidence, both of which compare spans to the null
+        # option rather than to each other.
+        span_valid = span_band & mask[:, None] & mask[None, :]
+        pair = np.where(span_valid, start_logits[:, None] + end_logits[None, :],
+                        -np.inf).ravel()
+        best_logit = max(best_logit, float(pair.max()))
+
+        starts = _masked_softmax(start_logits, mask)
+        ends = _masked_softmax(end_logits, mask)
+        scores = np.where(span_band, starts[:, None] * ends[None, :], 0.0).ravel()
+        k = min(QA_CANDIDATES_PER_WINDOW, scores.size)
+        for flat in np.argpartition(scores, -k)[-k:]:
+            score = float(scores[flat])
+            if score <= 0.0:
                 continue
-            masks[i] = mask
-            min_null = min(min_null, float(start_logits[j][0] + end_logits[j][0]))
-
-            # Raw logit sums stay around for the abstention test and the
-            # reported confidence, both of which compare spans to the null
-            # option rather than to each other.
-            span_valid = span_band & mask[:, None] & mask[None, :]
-            pair = np.where(span_valid, start_logits[j][:, None] + end_logits[j][None, :],
-                            -np.inf).ravel()
-            best_logit = max(best_logit, float(pair.max()))
-
-            starts = _masked_softmax(start_logits[j], mask)
-            ends = _masked_softmax(end_logits[j], mask)
-            scores = np.where(span_band, starts[:, None] * ends[None, :], 0.0).ravel()
-            k = min(QA_CANDIDATES_PER_WINDOW, scores.size)
-            for flat in np.argpartition(scores, -k)[-k:]:
-                score = float(scores[flat])
-                if score <= 0.0:
-                    continue
-                start, end = divmod(int(flat), width)
-                candidates.append((score, float(pair[flat]), i, start, end))
+            start, end = divmod(int(flat), width)
+            candidates.append((score, float(pair[flat]), i, start, end))
 
     null_diff = float(min_null - best_logit) if (min_null < np.inf and best_logit > -np.inf) else 999.0
 
