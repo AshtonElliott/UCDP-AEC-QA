@@ -33,8 +33,8 @@ python -m uv run --project ..\evaluation python TrainingSample.py
 ```
 
 `splits.json` stores train, validation and test IDs plus the seed and dataset
-fingerprint. On first creation, it selects approximately 10% training, 5% validation
-and 85% test, stratified by answerability, using seed 42. Later runs validate the saved split without changing it.
+fingerprint. On first creation, it selects approximately 10% training, 10% validation
+and 80% test, stratified by answerability, using seed 42. Later runs validate the saved split without changing it.
 Training and tuning use the saved train and validation IDs; final evaluation uses
 only test IDs for every model. Changed data, overlapping IDs, and duplicate article
 text across sets cause an error. The old `_sample.json` files are no longer used.
