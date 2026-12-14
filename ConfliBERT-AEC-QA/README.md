@@ -46,10 +46,10 @@ Model 1 is scratch uncased; model 2 is scratch cased.
 From the `ConfliBERT-AEC-QA` folder, train, tune, predict, and evaluate:
 
 ```powershell
-uv run --project ..\evaluation python MasterConfliBERTQA.py run --question both --model all --epochs 5 --report
+uv run --project ..\evaluation python MasterConfliBERTQA.py run --q both --model all --epochs 5 --report
 ```
 
-Use `--question 1` or `--question 2` for a single question, and `--model 1`
+Use `--q 1` or `--q 2` for a single question, and `--model 1`
 or `--model 2,3` for selected models. If uv is available only as a Python module,
 use `python -m uv` in place of `uv`.
 
@@ -58,13 +58,16 @@ that stage. Pass `--report` to `run` or `evaluate` to update the shared report.
 For example, resume Q1 model 4 after training and tuning:
 
 ```powershell
-uv run --project ..\evaluation python MasterConfliBERTQA.py predict --question 1 --model 4
-uv run --project ..\evaluation python MasterConfliBERTQA.py evaluate --question 1 --model 4 --report
+uv run --project ..\evaluation python MasterConfliBERTQA.py predict --q 1 --model 4
+uv run --project ..\evaluation python MasterConfliBERTQA.py evaluate --q 1 --model 4 --report
 ```
 
 uv selects and synchronizes the project environment once. Every child process
 uses that same Python through `sys.executable`; the master does not launch uv
 again. GPU support comes from the project's CUDA-enabled PyTorch dependency.
+
+Use `--qa-batch-size` with `run`, `tune`, or `predict` to set the maximum number
+of QA windows per inference pass. The default is 8 unless `QA_MAX_BATCH` is set.
 
 Use `predict --original` and `evaluate --original` for the original QA models.
 Use `--checkpoint-root` to read or write checkpoints under a different parent
@@ -87,6 +90,6 @@ export UV_CACHE_DIR=$PWD/.uv-cache
 Then, regardless of which commands you want to use, swap all windows pathing to unix pathing like below:
 
 ```powershell
-uv run --project ../evaluation python MasterConfliBERTQA.py run --question both --model 1 --epochs 5 --report
+uv run --project ../evaluation python MasterConfliBERTQA.py run --q both --model 1 --epochs 5 --report
 ```
 

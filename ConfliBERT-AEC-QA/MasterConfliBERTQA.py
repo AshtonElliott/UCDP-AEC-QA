@@ -1,6 +1,7 @@
 import subprocess
 import sys
 import argparse
+import os
 from pathlib import Path
 
 script_dir = Path(__file__).resolve().parent
@@ -11,7 +12,7 @@ def main():
     actions = parser.add_subparsers(dest="action", required=True)
     for action in ("run", "train", "tune", "predict", "evaluate"):
         command = actions.add_parser(action)
-        command.add_argument("--question", choices=("1", "2", "both"), default="both")
+        command.add_argument("--q", choices=("1", "2", "both"), default="both")
         command.add_argument("--model", required=True, help="Model ID, comma-separated IDs, or all")
         if action != "evaluate":
             command.add_argument("--checkpoint-root", type=Path, default=script_dir,
@@ -20,6 +21,8 @@ def main():
             command.add_argument("--epochs", type=int)
             command.add_argument("--lr", type=float)
             command.add_argument("--batch-size", type=int)
+        if action in ("run", "tune", "predict"):
+            command.add_argument("--qa-batch-size", type=int, help="Maximum QA windows per inference pass")
         if action in ("run", "predict"):
             command.add_argument("--alpha", type=float)
             command.add_argument("--tau", type=float)
@@ -34,8 +37,14 @@ def main():
     if getattr(args, "batch_size", None) is not None and args.batch_size < 1:
         parser.error("--batch-size must be positive")
 
+    qa_batch_size = getattr(args, "qa_batch_size", None)
+    if qa_batch_size is not None:
+        if qa_batch_size < 1:
+            parser.error("--qa-batch-size must be positive")
+        os.environ["QA_MAX_BATCH"] = str(qa_batch_size)
+
     from finetuneQA import QUESTION_CONFIG, finetuned_result_filename, get_app, register_finetuned_dir
-    questions = (1, 2) if args.question == "both" else (int(args.question),)
+    questions = (1, 2) if args.q == "both" else (int(args.q),)
     apps = {q: get_app(q) for q in questions}
     keys = apps[questions[0]].MODEL_KEY_TO_NAME
     selected = list(keys) if args.model.lower() == "all" else list(dict.fromkeys(
@@ -62,7 +71,7 @@ def main():
                 if missing:
                     parser.error(f"Q{q} checkpoints missing for model IDs: {', '.join(missing)}")
             if stage == "train":
-                cmd = ["finetuneQA.py", "--question", str(q), "--base-model", selection,
+                cmd = ["finetuneQA.py", "--q", str(q), "--model", selection,
                        "--train-data", str(datasets[q]), "--output-dir", str(checkpoint_dir)]
                 for option in ("epochs", "lr", "batch_size"):
                     value = getattr(args, option, None)

@@ -131,7 +131,7 @@ class QATuningTests(unittest.TestCase):
 
     def test_master_tunes_after_training_before_prediction_and_forwards_overrides(self):
         master = QA_DIR / 'MasterConfliBERTQA.py'
-        argv = [str(master), 'run', '--question', '2', '--model', '2',
+        argv = [str(master), 'run', '--q', '2', '--model', '2',
                 '--epochs', '5', '--tau', '1.5', '--alpha', '.2', '--report']
         app = SimpleNamespace(MODEL_KEY_TO_NAME={'2': 'base'},
                               MODEL_FILE_SLUGS_Q2={'base': 'BERT-base-cased-squad2_results2.json'})

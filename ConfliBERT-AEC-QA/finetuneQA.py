@@ -17,8 +17,8 @@
 # zero-shot classifier; the "labels" in your ground truth are ignored here.
 #
 # Usage:
-#   python finetuneQA.py --question 1 --train-data q1_labels.json --base-model all
-#   python finetuneQA.py --question 2 --train-data q2_labels.json --base-model all
+#   python finetuneQA.py --q 1 --train-data q1_labels.json --model all
+#   python finetuneQA.py --q 2 --train-data q2_labels.json --model all
 #
 # With several base models ('all' = 2-7, or a list like '2,3,5') each one is
 # saved to its own subfolder, e.g. finetuned_q1/ConfliBERT-scr-uncased-squad2.
@@ -484,11 +484,11 @@ def register_finetuned_dir(finetuned_dir, question=1, app=None):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Fine-tune ConfliBERT QA on labelled JSON data")
-    parser.add_argument("--question", type=int, choices=sorted(QUESTION_CONFIG), default=1,
+    parser.add_argument("--q", type=int, choices=sorted(QUESTION_CONFIG), default=1,
                         help="1 = Weapons & Methods (appQA), 2 = Damaged Infrastructure (appQAQ2)")
     parser.add_argument("--train-data", required=True,
                         help="Full ground-truth JSON matching splits.json")
-    parser.add_argument("--base-model", default="2",
+    parser.add_argument("--model", default="2",
                         help="1-7, 'all' (2-7), a comma-separated list such as '2,3,5', "
                              "a QA_MODELS name, a HF model id, or a local path (default: 2). "
                              "Model 1 is TensorFlow-only and not supported.")
@@ -503,9 +503,9 @@ if __name__ == "__main__":
     parser.add_argument("--seed", type=int, default=42)
     cli = parser.parse_args()
 
-    app = get_app(cli.question)
-    base_models = expand_base_models(app, cli.base_model)
-    out_root = cli.output_dir or os.path.join(SCRIPT_DIR, f"finetuned_q{cli.question}")
+    app = get_app(cli.q)
+    base_models = expand_base_models(app, cli.model)
+    out_root = cli.output_dir or os.path.join(SCRIPT_DIR, f"finetuned_q{cli.q}")
 
     results = {}
     for i, base_model in enumerate(base_models, 1):
@@ -518,7 +518,7 @@ if __name__ == "__main__":
                 train_json=cli.train_data,
                 base_model=base_model,
                 output_dir=output_dir,
-                question=cli.question,
+                question=cli.q,
                 epochs=cli.epochs,
                 lr=cli.lr,
                 batch_size=cli.batch_size,
