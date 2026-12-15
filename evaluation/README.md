@@ -27,9 +27,11 @@ The workspace is organized into a modular, production-ready layout:
     evaluation/
     ├── data/                       # 📂 Inputs/Outputs 
     │   ├── completed_grading/      # Human 1-5 evaluation sheets
-    │   ├── evaluation_results/     # Final markdown reports and JSON artifacts
     │   ├── grading_templates/      # Blind pilot sampling matrices
-    │   └── raw_inputs/             # Raw JSON inferences and Ground Truth files
+    │   ├── label_studio_export/    # Raw human annotations
+    │   ├── groundtruth/            # Consensus ground truth and conflict diagnostics
+    │   ├── predictions/            # Model predictions by type and method
+    │   └── evaluation_results/     # Computed metrics and metadata
     ├── scripts/                    # 📂 Core evaluation logic & analytics
     │   ├── blind_sampler.py        # Generates blind grading sheets
     │   ├── calculate_correlation.py# Runs Spearman correlations (Human vs. Metric)
@@ -47,26 +49,24 @@ The workspace is organized into a modular, production-ready layout:
 
 ## 3. Data Preparation
 
-Before running the evaluation pipeline, you must populate the `data/raw_inputs/` folder with both the AI predictions and the human ground truth data.
+Before evaluation, place consensus annotations in `data/groundtruth/` and predictions in the appropriate subfolder of `data/predictions/`.
 
 **Step 1: Download the LLM Inferences**
 The AI-generated answers are stored externally due to file size. 
 1. Navigate to our shared Box space.
 2. Download the raw LLM inference JSON files (e.g., `gemma3.4b_results.json`, `llama3.1.8b_results.json`).
-3. Place all of these files directly into the `data/raw_inputs/` directory.
+3. Place generative predictions in `data/predictions/raw_NT/`, `raw_T/`, `cookbook_NT/`, or `cookbook_T/` according to prompting and thinking mode. ConfliBERT writes to `data/predictions/extractive/`.
 
 **Step 2: Build the Ground Truth**
 The pipeline requires a finalized "consensus" ground truth to score the models against.
-1. Download the raw human annotation exports from Label Studio.
-2. Run the consensus generation script to merge conflicting human annotations into a single source of truth. 
-3. **Important:** You must use the `--q` flag to generate the ground truth for each specific question track so they save correctly as `ground_truth_q1.json` and `ground_truth_q2.json`.
+1. Download the raw human annotation exports from Label Studio into `data/label_studio_export/`.
+2. Run the consensus script to generate ground truth for both exports. Add `--q 1` or `--q 2` to process just one question.
 
 ```bash
-uv run scripts/consensus.py --q 1
-uv run scripts/consensus.py --q 2
+uv run scripts/consensus.py
 ```
 
-*Make sure the final output files are moved into the `data/raw_inputs/` directory before proceeding.*
+The consensus script writes the final ground truth to `data/groundtruth/`.
 
 ---
 

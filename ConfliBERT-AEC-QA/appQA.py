@@ -427,7 +427,7 @@ def process_csv_qa(input_path, output_path, model_display_name=None):
 if __name__ == "__main__":
     script_dir = os.path.dirname(os.path.abspath(__file__))
     default_input = os.path.abspath(os.path.join(script_dir, "..", "evaluation", "data", "groundtruth", "ground_truth_q1.json"))
-    default_output_dir = os.path.abspath(os.path.join(script_dir, "..", "evaluation", "data", "ConfliBERT Results"))
+    default_output_dir = os.path.abspath(os.path.join(script_dir, "..", "evaluation", "data", "predictions", "extractive"))
     default_cache_dir = os.path.abspath(os.path.join(script_dir, "..", "evaluation", "data", "cache"))
 
     parser = argparse.ArgumentParser(description="ConfliBERT QA Inference (Question 1: Weapons & Methods)")

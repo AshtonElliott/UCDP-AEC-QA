@@ -47,7 +47,7 @@ def discover_llm_files(data_dir, model_filter="all"):
     if model_filter in ["generative", "all"]:
         subdirs = ["raw_NT", "raw_T", "cookbook_NT", "cookbook_T"]
         for subdir in subdirs:
-            dir_path = data_dir / subdir
+            dir_path = data_dir / "predictions" / subdir
             if not dir_path.exists(): continue
             
             for filepath in sorted(dir_path.glob("*.json")):
@@ -64,7 +64,7 @@ def discover_llm_files(data_dir, model_filter="all"):
 
     # Check BERT model files
     if model_filter in ["bert", "all"]:
-        bert_dir = data_dir / "ConfliBERT Results"
+        bert_dir = data_dir / "predictions" / "extractive"
         if bert_dir.exists():
             for filepath in sorted(bert_dir.glob("*.json")):
                 match = re.search(r"^(BERT|ConfliBERT)[-_](.*?)[-_](squad[12])_results(\d*)\.json$", filepath.name, re.IGNORECASE)

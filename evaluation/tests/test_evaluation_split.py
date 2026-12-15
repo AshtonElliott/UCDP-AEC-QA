@@ -121,7 +121,7 @@ class EvaluationSplitTests(unittest.TestCase):
 
     def test_rerun_updates_only_changed_models_and_preserves_previous_scores(self):
         data = self.root / "evaluation/data"
-        pred = data / "ConfliBERT Results/ConfliBERT-scr-uncased-ft-squad2_results.json"
+        pred = data / "predictions/extractive/ConfliBERT-scr-uncased-ft-squad2_results.json"
         self.publish(pred, [{"id": "test", "source_article": "unseen article"}])
         self.save(data / "groundtruth/ground_truth_q1.json", [
             {"id": "train", "source_article": "training article"},
