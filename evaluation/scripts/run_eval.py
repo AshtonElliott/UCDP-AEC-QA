@@ -154,6 +154,12 @@ def evaluate_models_globally(model_files, gt_map, q_num, exclusions=None, *, req
                 if str(pred_entry.get("id")) != doc_id or doc_id in seen_ids:
                     raise ValueError(f"{filepath.name}: mismatched or duplicate prediction for test ID {doc_id}.")
                 seen_ids.add(doc_id)
+            if pred_entry.get("error"):
+                doc_id = gt_entry["event"].get("id")
+                raise ValueError(
+                    f"{filepath.name}: inference failed for Q{q_num} test document {doc_id}: "
+                    f"{pred_entry['error']}. Rerun inference before evaluating."
+                )
             gold_spans = gt_entry["answer_labels"]
             pred_spans = pred_entry.get('answer_labels', pred_entry.get('model_spans', [])) 
 
@@ -377,10 +383,9 @@ def run_evaluation_pipeline(question_filter=None, model_filter="all", prediction
             model, strategy, thinking, _ = identity
             key = (str(q_num), model, strategy, thinking)
             signature_key = json.dumps(key)
-            digest = hashlib.sha256(json.dumps([
-                prediction_hash(path), split['dataset_sha256'], scope,
-                prediction_files is not None,
-            ]).encode()).hexdigest()
+            signature_inputs = [prediction_hash(path), split['dataset_sha256'], scope,
+                                prediction_files is not None, "reject_inference_errors"]
+            digest = hashlib.sha256(json.dumps(signature_inputs).encode()).hexdigest()
             if key not in existing_keys or signatures.get(signature_key) != digest:
                 changed_files[identity] = path
                 changed_signatures[key] = digest
