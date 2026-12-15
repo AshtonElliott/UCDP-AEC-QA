@@ -14,7 +14,6 @@ from qa_inference import iter_qa_logits
 from transformers import AutoTokenizer, AutoModelForQuestionAnswering
 
 import numpy as np
-import pandas as pd
 import re
 import threading
 from collections import OrderedDict
@@ -46,7 +45,6 @@ QA_MAX_ANSWER_LENGTH = 50
 QA_ANSWER_MIN_RATIO = 0.10      # keep answers scoring >= this fraction of the best
 QA_MAX_ANSWERS = 0              # 0 = unlimited; positive values cap the list
 QA_CANDIDATES_PER_WINDOW = 200  # spans pulled from each window before merging
-QA_CSV_SEPARATOR = ' | '
 
 # SQuAD 2.0 abstention. The model signals "no answer" by scoring the [CLS] token
 # highly. A question is abstained on when the [CLS] logit sum exceeds the best
@@ -372,51 +370,6 @@ def process_json_qa(input_path, output_path=None, model_display_name=None,
 
     runtime = time.perf_counter() - start
     print(f"Model {model_display_name} finished in {runtime:.1f}s ({runtime / 60:.1f} min)")
-    return output_path
-
-
-# ============================================================================
-# CSV BATCH PROCESSING (Legacy Backward Compatibility)
-# ============================================================================
-
-def process_csv_qa(input_path, output_path, model_display_name=None):
-    if not model_display_name:
-        raise ValueError("model_display_name is required (no default model).")
-    from tqdm import tqdm
-    start = time.perf_counter()
-    df = pd.read_csv(input_path)
-    if 'context' not in df.columns or 'question' not in df.columns:
-        raise ValueError("CSV must contain 'context' and 'question' columns")
-    qa_model, qa_tokenizer = get_qa_model(model_display_name)
-    if qa_model is None or qa_tokenizer is None:
-        return None
-
-    answers, confidences, counts = [], [], []
-    for _, row in tqdm(df.iterrows(), total=len(df), desc="Answering"):
-        if pd.isna(row['context']) or pd.isna(row['question']):
-            answers.append("")
-            confidences.append("")
-            counts.append(0)
-            continue
-        try:
-            found = qa_extract_answers(
-                str(row['context']), str(row['question']), qa_model, qa_tokenizer,
-            )
-        except Exception as e:
-            answers.append(handle_error(e))
-            confidences.append("")
-            counts.append(0)
-            continue
-        answers.append(QA_CSV_SEPARATOR.join(a['answer'] for a in found))
-        confidences.append(
-            QA_CSV_SEPARATOR.join(f"{a['score']:.4f}" for a in found)
-        )
-        counts.append(len(found))
-
-    df['answer'] = answers
-    df['label'] = "Answer"
-    df['answer_confidence'] = confidences
-    df.to_csv(output_path, index=False)
     return output_path
 
 

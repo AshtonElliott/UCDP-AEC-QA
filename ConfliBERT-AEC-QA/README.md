@@ -12,7 +12,7 @@ The one found in this repo has had its QA modified specifically for our needs.
 ```
 Then, navigate to this section of the cloned repo.
 
-In order to use the QA here, your document must be in a json or csv format. If your files are in JSONL, we have JSONL to json conversion script in the main section of this repo.
+In order to use the QA here, your document must be in JSON format. If your files are in JSONL, we have JSONL to json conversion script in the main section of this repo.
 
 The script assumes you have two JSON files, train.json and train2.json.
 

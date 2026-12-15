@@ -14,7 +14,6 @@ from qa_inference import iter_qa_logits
 from transformers import AutoTokenizer, AutoModelForQuestionAnswering
 
 import numpy as np
-import pandas as pd
 import re
 import threading
 from collections import OrderedDict
@@ -536,90 +535,6 @@ def _qa_extract_spans(context, question, qa_model, qa_tokenizer,
     if return_raw:
         return spans, null_diff, raw_spans
     return spans
-
-
-# ============================================================================
-# CSV BATCH PROCESSING
-# ============================================================================
-
-def process_csv_qa(input_path, output_path, model_display_name=None,
-                   max_answers=QA_MAX_ANSWERS):
-    if not model_display_name:
-        raise ValueError("model_display_name is required (no default model).")
-    from tqdm import tqdm
-    start = time.perf_counter()
-    df = pd.read_csv(input_path)
-    if 'context' not in df.columns or 'question' not in df.columns:
-        raise ValueError("CSV must contain 'context' and 'question' columns")
-    qa_model, qa_tokenizer = get_qa_model(model_display_name)
-    if qa_model is None or qa_tokenizer is None:
-        return None
-    max_answers = int(max_answers)
-
-    # One row in, one row out: a row answered with several spans joins them
-    # into a single cell, positionally aligned across the answer and label
-    # columns.
-    sep = QA_ANSWER_SEPARATOR
-    answers, labels, confidences, methods, counts = [], [], [], [], []
-    answer_scores, answer_confs = [], []
-    for _, row in tqdm(df.iterrows(), total=len(df), desc="Answering"):
-        if pd.isna(row['context']) or pd.isna(row['question']):
-            answers.append("")
-            labels.append("")
-            confidences.append("")
-            methods.append("")
-            answer_scores.append("")
-            answer_confs.append("")
-            counts.append(0)
-            continue
-        try:
-            spans = _qa_extract_spans(
-                str(row['context']), str(row['question']),
-                qa_model, qa_tokenizer, max_answers,
-            )
-        except Exception as e:
-            answers.append(handle_error(e))
-            labels.append("")
-            confidences.append("")
-            methods.append("")
-            answer_scores.append("")
-            answer_confs.append("")
-            counts.append(0)
-            continue
-        if not spans:
-            answers.append("")
-            labels.append('Other')
-            confidences.append("")
-            methods.append('no-answer')
-            answer_scores.append("")
-            answer_confs.append("")
-            counts.append(0)
-            continue
-        classified = [
-            classify_infrastructure(span['answer'], span['window']) for span in spans
-        ]
-        answers.append(sep.join(span['answer'] for span in spans))
-        labels.append(sep.join(label for label, _, _ in classified))
-        confidences.append(sep.join(f"{score:.4f}" for _, score, _ in classified))
-        methods.append(sep.join(method for _, _, method in classified))
-        answer_scores.append(sep.join(f"{span['score']:.4f}" for span in spans))
-        answer_confs.append(sep.join(f"{span['confidence']:.4f}" for span in spans))
-        counts.append(len(spans))
-
-    df['answer'] = answers
-    df['label'] = labels
-
-    # Confidence Details
-    df['answer_confidence'] = answer_confs
-    df['label_confidence'] = confidences
-
-    # Optional Details, Uncomment to View
-    #df['n_answers'] = counts
-    #df['label_method'] = methods
-
-    df.to_csv(output_path, index=False)
-
-    return output_path
 
 
 # ============================================================================
