@@ -10,14 +10,9 @@ import argparse
 os.environ['TF_ENABLE_ONEDNN_OPTS'] = '0'
 
 import torch
-from qa_inference import iter_qa_logits
-from transformers import AutoTokenizer, AutoModelForQuestionAnswering
+from qa_inference import handle_error, iter_qa_logits, make_qa_model_loader, masked_softmax, qa_context_mask
 
 import numpy as np
-import re
-import threading
-from collections import OrderedDict
-import gc
 
 
 # ============================================================================
@@ -105,81 +100,7 @@ MODEL_TUNED_DEFAULTS_Q1 = {
 # PRETRAINED MODEL LOADING
 # ============================================================================
 
-# QA models are loaded on first use and kept in an LRU cache.
-_qa_model_cache = OrderedDict()
-_qa_model_lock = threading.Lock()
-
-
-def get_qa_model(display_name):
-    """Return (model, tokenizer) for a QA_MODELS key, loading it if needed."""
-    if display_name not in QA_MODELS:
-        raise ValueError(
-            f"Unknown model: '{display_name}'. Valid options are:\n  "
-            + "\n  ".join(f"- {k}" for k in QA_MODELS.keys())
-        )
-    with _qa_model_lock:
-        if display_name in _qa_model_cache:
-            _qa_model_cache.move_to_end(display_name)
-            return _qa_model_cache[display_name]
-        model_id = QA_MODELS[display_name]
-        model = AutoModelForQuestionAnswering.from_pretrained(model_id).to(device)
-        model.eval()
-        tokenizer = AutoTokenizer.from_pretrained(model_id)
-        _qa_model_cache[display_name] = (model, tokenizer)
-        while len(_qa_model_cache) > QA_MODEL_CACHE_SIZE:
-            _qa_model_cache.popitem(last=False)
-            gc.collect()
-            if device.type == 'cuda':
-                torch.cuda.empty_cache()
-        return model, tokenizer
-
-
-# ============================================================================
-# UTILITY FUNCTIONS
-# ============================================================================
-
-def handle_error(e):
-    msg = str(e)
-    match = re.search(
-        r"The size of tensor a \((\d+)\) must match the size of tensor b \((\d+)\)", msg
-    )
-    if match:
-        return f"Error: Input ({match.group(1)} tokens) exceeds model limit ({match.group(2)})"
-    match_qa = re.search(r"indices\[0,(\d+)\] = \d+ is not in \[0, (\d+)\)", msg)
-    if match_qa:
-        return f"Error: Input too long for model (limit: {match_qa.group(2)} tokens)"
-    return f"Error: {msg}"
-
-
-# ============================================================================
-# INFERENCE FUNCTIONS
-# ============================================================================
-
-def _qa_context_mask(encoding, index, input_ids, attention_mask, tokenizer):
-    """Boolean mask of positions that belong to the context, not the question."""
-    try:
-        seq_ids = encoding.sequence_ids(index)
-    except (AttributeError, ValueError):
-        seq_ids = None
-    if seq_ids is not None:
-        return np.array([s == 1 for s in seq_ids], dtype=bool)
-    # Slow tokenizers expose no sequence_ids; token_type_ids marks the context as 1.
-    token_type_ids = encoding.get('token_type_ids')
-    if token_type_ids is None:
-        return attention_mask[index].astype(bool)
-    types = np.asarray(token_type_ids[index])
-    mask = (types == 1) & attention_mask[index].astype(bool)
-    mask &= input_ids[index] != tokenizer.sep_token_id
-    return mask
-
-
-def _masked_softmax(logits, mask):
-    """Softmax restricted to mask; positions outside it receive probability 0."""
-    scores = np.where(mask, logits, -np.inf)
-    scores = scores - scores.max()
-    probs = np.exp(scores)
-    total = probs.sum()
-    return probs / total if total > 0 else probs
+get_qa_model = make_qa_model_loader(QA_MODELS, device, QA_MODEL_CACHE_SIZE)
 
 
 def qa_extract_answers(context, question, qa_model, qa_tokenizer,
@@ -216,7 +137,7 @@ def qa_extract_answers(context, question, qa_model, qa_tokenizer,
     min_null, best_span = np.inf, -np.inf
     candidates = []
     for i, start_logits, end_logits in iter_qa_logits(qa_model, inputs, device):
-        mask = _qa_context_mask(inputs, i, input_ids, attention_mask, qa_tokenizer)
+        mask = qa_context_mask(inputs, i, input_ids, attention_mask, qa_tokenizer)
         if not mask.any():
             continue
         min_null = min(min_null, float(start_logits[0] + end_logits[0]))
@@ -224,8 +145,8 @@ def qa_extract_answers(context, question, qa_model, qa_tokenizer,
         pair = start_logits[:, None] + end_logits[None, :]
         best_span = max(best_span, float(pair[valid].max()))
 
-        starts = _masked_softmax(start_logits, mask)
-        ends = _masked_softmax(end_logits, mask)
+        starts = masked_softmax(start_logits, mask)
+        ends = masked_softmax(end_logits, mask)
         scores = np.where(span_band, starts[:, None] * ends[None, :], 0.0)
 
         flat = scores.ravel()
