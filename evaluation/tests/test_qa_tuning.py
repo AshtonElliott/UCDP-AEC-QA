@@ -14,7 +14,7 @@ QA_DIR = Path(__file__).resolve().parents[2] / 'ConfliBERT-AEC-QA'
 sys.path.insert(0, str(QA_DIR))
 sys.path.insert(0, str(QA_DIR.parent / 'evaluation'))
 import finetuneQA
-import tune_cv
+import tune
 from scripts.evaluation_split import development_manifest
 from evaluation.scripts.dataset_splits import dataset_fingerprint
 
@@ -56,20 +56,13 @@ class QATuningTests(unittest.TestCase):
             'dataset_sha256': dataset_fingerprint(records)}})
         return model, info, records
 
-    def test_cache_tuning_uses_shared_validation_split(self):
-        self.checkpoint(1)
-        ids, _ = tune_cv.resolve_allowed_ids('base', 1, {})
-        self.assertEqual(ids, {'yes', 'no'})
-        with self.assertRaises(ValueError):
-            tune_cv.resolve_allowed_ids('base-ft', 1, {})
-
     def test_balanced_objective_does_not_reward_always_abstaining(self):
         gold = {'yes': ['gun'], **{f'no{i}': [] for i in range(9)}}
         cache = [{'id': 'yes', 'null_diff': 2., 'candidates': [
             {'answer': 'gun', 'score': 1.}, {'answer': 'noise', 'score': .1}]}]
         cache += [{'id': f'no{i}', 'null_diff': 1. if i < 2 else 3.,
                    'candidates': [{'answer': 'noise', 'score': 1.}]} for i in range(9)]
-        result = tune_cv.tune_balanced(cache, gold)
+        result = tune.tune_balanced(cache, gold)
         self.assertEqual(result['tau'], 2.)
         self.assertGreater(result['alpha'], .1)
         self.assertEqual(result['hasans_token_f1'], 1.)
@@ -77,11 +70,11 @@ class QATuningTests(unittest.TestCase):
         self.assertAlmostEqual(result['balanced_score'], 0.7 + 0.3 * (7 / 9))
         self.assertAlmostEqual(result['overall_token_f1'], .8)
         extra = {'id': 'test', 'null_diff': -9999., 'candidates': [{'answer': 'test', 'score': 1.}]}
-        self.assertEqual(tune_cv.tune_balanced(cache + [extra], gold), result)
+        self.assertEqual(tune.tune_balanced(cache + [extra], gold), result)
         with self.assertRaises(ValueError):
-            tune_cv.tune_balanced(cache[1:], gold)
+            tune.tune_balanced(cache[1:], gold)
         with self.assertRaises(ValueError):
-            tune_cv.tune_balanced(cache, {f'no{i}': [] for i in range(9)})
+            tune.tune_balanced(cache, {f'no{i}': [] for i in range(9)})
 
     def test_only_saved_validation_documents_are_used_for_each_question(self):
         for question in (1, 2):
@@ -99,19 +92,19 @@ class QATuningTests(unittest.TestCase):
                 with patch.object(finetuneQA, 'get_app', return_value=app), \
                      patch.object(finetuneQA, 'register_finetuned_dir', return_value={'base': 'fine'}), \
                      contextlib.redirect_stdout(io.StringIO()):
-                    tune_cv.tune_finetuned_models(model, question, '2', data)
+                    tune.tune_finetuned_models(model, question, '2', data)
                 self.assertEqual(set(visited), {'gun in validation article', 'quiet validation article'})
                 params = json.loads((model / 'tuned_params.json').read_text(encoding='utf-8'))
                 cached = json.loads((model / 'validation_candidates.json').read_text(encoding='utf-8'))
                 self.assertEqual(params['validation_document_ids'], ['no', 'yes'])
                 self.assertEqual({row['id'] for row in cached['records']}, {'yes', 'no'})
                 self.assertEqual(params['balanced_score'], 1.)
-                selected = tune_cv.select_validation_records(records, info, question)
+                selected = tune.select_validation_records(records, info, question)
                 self.assertEqual({r['id'] for r in selected}, {'yes', 'no'})
                 with self.assertRaises(ValueError):
-                    tune_cv.select_validation_records(records[:-2], info, question)
+                    tune.select_validation_records(records[:-2], info, question)
                 with self.assertRaises(ValueError):
-                    tune_cv.select_validation_records(records, {**info, 'held_out_document_ids': ['train']}, question)
+                    tune.select_validation_records(records, {**info, 'held_out_document_ids': ['train']}, question)
 
     def test_saved_settings_match_checkpoint_and_changed_weights_are_rejected(self):
         model, _, _ = self.checkpoint(1)
@@ -142,7 +135,7 @@ class QATuningTests(unittest.TestCase):
             runpy.run_path(str(master), run_name='__main__')
         train, tune, predict, evaluate = [call.args[0][1:] for call in run.call_args_list]
         self.assertEqual([cmd[0] for cmd in (train, tune, predict, evaluate)],
-                         ['finetuneQA.py', 'tune_cv.py', 'appQAQ2.py', 'main.py'])
+                         ['finetuneQA.py', 'tune.py', 'appQAQ2.py', 'main.py'])
         self.assertEqual(train[train.index('--epochs') + 1], '5')
         self.assertEqual(tune[tune.index('--model') + 1], '2')
         self.assertEqual(predict[predict.index('--tau') + 1], '1.5')

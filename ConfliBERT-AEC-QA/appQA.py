@@ -206,13 +206,8 @@ def qa_extract_answers(context, question, qa_model, qa_tokenizer,
 # ============================================================================
 
 def process_json_qa(input_path, output_path=None, model_display_name=None,
-                    tau=QA_NULL_THRESHOLD, alpha=QA_ANSWER_MIN_RATIO,
-                    cache_raw=False, cache_output_path=None):
-    """Run QA inference on canonical JSON data.
-
-    If cache_raw=True, saves raw candidates and null diff to cache_output_path.
-    Otherwise, saves production evaluation JSON directly to output_path.
-    """
+                    tau=QA_NULL_THRESHOLD, alpha=QA_ANSWER_MIN_RATIO):
+    """Run QA inference on canonical JSON data."""
     if not model_display_name:
         raise ValueError("model_display_name is required (no default model).")
     from tqdm import tqdm
@@ -225,65 +220,47 @@ def process_json_qa(input_path, output_path=None, model_display_name=None,
         return None
 
     results = []
-    cache_records = []
 
     for item in tqdm(data, desc=f"QA: {model_display_name}"):
         context = item.get('source_article', item.get('context', ''))
         question = item.get('question', item.get('question1', ''))
-        doc_id = item.get('id')
 
         if not context or not question:
             rec = {k: v for k, v in item.items() if k != 'answer_labels'}
             rec['no_answer'] = "No arms or methods mentioned (Geniune No Answer)"
             results.append(rec)
-            if cache_raw:
-                cache_records.append({'id': doc_id, 'null_diff': 999.0, 'candidates': []})
             continue
 
         try:
-            found, null_diff, raw_candidates = qa_extract_answers(
+            found = qa_extract_answers(
                 str(context), str(question), qa_model, qa_tokenizer,
-                tau=tau, alpha=alpha, return_raw=True,
+                tau=tau, alpha=alpha,
             )
         except Exception as e:
             rec = {k: v for k, v in item.items() if k != 'answer_labels'}
             rec['error'] = handle_error(e)
             rec['no_answer'] = "No arms or methods mentioned (Geniune No Answer)"
             results.append(rec)
-            if cache_raw:
-                cache_records.append({'id': doc_id, 'null_diff': 999.0, 'candidates': []})
             continue
 
-        if cache_raw:
-            cache_records.append({
-                'id': doc_id,
-                'null_diff': null_diff,
-                'candidates': raw_candidates,
-            })
+        rec = {k: v for k, v in item.items() if k != 'answer_labels'}
+        if found:
+            rec.pop('no_answer', None)
+            rec['answer_labels'] = [
+                {
+                    'text': a['answer'],
+                    'start': a['start'],
+                    'end': a['end'],
+                    'labels': ['Answer'],
+                }
+                for a in found
+            ]
         else:
-            rec = {k: v for k, v in item.items() if k != 'answer_labels'}
-            if found:
-                rec.pop('no_answer', None)
-                rec['answer_labels'] = [
-                    {
-                        'text': a['answer'],
-                        'start': a['start'],
-                        'end': a['end'],
-                        'labels': ['Answer'],
-                    }
-                    for a in found
-                ]
-            else:
-                rec['no_answer'] = "No arms or methods mentioned (Geniune No Answer)"
-                rec.pop('answer_labels', None)
-            results.append(rec)
+            rec['no_answer'] = "No arms or methods mentioned (Geniune No Answer)"
+            rec.pop('answer_labels', None)
+        results.append(rec)
 
-    if cache_raw and cache_output_path:
-        os.makedirs(os.path.dirname(os.path.abspath(cache_output_path)), exist_ok=True)
-        with open(cache_output_path, 'w', encoding='utf-8') as f:
-            json.dump(cache_records, f, ensure_ascii=False, indent=2)
-        print(f"Raw cache saved to: {cache_output_path} ({len(cache_records)} records)")
-    elif output_path:
+    if output_path:
         os.makedirs(os.path.dirname(os.path.abspath(output_path)), exist_ok=True)
         with open(output_path, 'w', encoding='utf-8') as f:
             json.dump(results, f, ensure_ascii=False, indent=2)
@@ -302,7 +279,6 @@ if __name__ == "__main__":
     script_dir = os.path.dirname(os.path.abspath(__file__))
     default_input = os.path.abspath(os.path.join(script_dir, "..", "evaluation", "data", "groundtruth", "ground_truth_q1.json"))
     default_output_dir = os.path.abspath(os.path.join(script_dir, "..", "evaluation", "data", "predictions", "extractive"))
-    default_cache_dir = os.path.abspath(os.path.join(script_dir, "..", "evaluation", "data", "cache"))
 
     parser = argparse.ArgumentParser(description="ConfliBERT QA Inference (Question 1: Weapons & Methods)")
     parser.add_argument("--model", type=str, default="all",
@@ -311,8 +287,6 @@ if __name__ == "__main__":
                         help="Null threshold (default: model-specific tuned default)")
     parser.add_argument("--alpha", type=float, default=None,
                         help="Answer confidence ratio (default: model-specific tuned default)")
-    parser.add_argument("--cache-raw", action="store_true",
-                        help="Extract and save raw candidate pool to cache (skips standard output)")
     parser.add_argument("--finetuned-dir", type=str, default=None,
                         help="Run the fine-tuned models saved by finetuneQA.py in this folder "
                              "instead of the originals (--model then picks which base models)")
@@ -350,7 +324,7 @@ if __name__ == "__main__":
             print(f"Error: No fine-tuned models to run in {finetuned_dir}")
             exit(1)
 
-    print(f"Starting Q1 QA inference (Models: {len(models_to_run)}, cache_raw={args.cache_raw})")
+    print(f"Starting Q1 QA inference (Models: {len(models_to_run)})")
 
     for model_name in models_to_run:
         slug = MODEL_FILE_SLUGS_Q1[model_name]
@@ -365,11 +339,9 @@ if __name__ == "__main__":
         model_alpha = args.alpha if args.alpha is not None else tuned["alpha"]
 
         output_file = os.path.join(default_output_dir, slug)
-        cache_base = slug.replace('_results.json', '').replace('.json', '')
-        cache_file = os.path.join(default_cache_dir, f"raw_cache_q1_{cache_base}.json")
 
         inference = process_json_qa
-        if args.finetuned_dir and not args.cache_raw:
+        if args.finetuned_dir:
             from functools import partial
             from evaluation.scripts.evaluation_split import run_finetuned_inference
             inference = partial(run_finetuned_inference, process_json_qa,
@@ -382,7 +354,5 @@ if __name__ == "__main__":
             model_display_name=model_name,
             tau=model_tau,
             alpha=model_alpha,
-            cache_raw=args.cache_raw,
-            cache_output_path=cache_file,
         )
 

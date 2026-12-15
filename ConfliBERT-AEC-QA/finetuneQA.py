@@ -24,7 +24,7 @@
 # saved to its own subfolder, e.g. finetuned_q1/ConfliBERT-scr-uncased-squad2.
 #
 # Afterwards, call register_finetuned_model(<output dir>, question=1|2) before
-# running inference, then re-tune tau/alpha with tune_cv.py: the defaults in the
+# running inference, then re-tune tau/alpha with tune.py: the defaults in the
 # app modules were calibrated for the original checkpoints, not yours.
 # ============================================================================
 
@@ -409,7 +409,7 @@ def register_finetuned_model(model_dir, question=1, display_name=None,
 
     Call before get_qa_model / process_json_qa of that module. tau and alpha are
     placeholders (the module's untuned defaults) until you tune them with
-    tune_cv.py for this model. Pass app=sys.modules['__main__'] when calling
+    tune.py for this model. Pass app=sys.modules['__main__'] when calling
     from appQA / appQAQ2 run as a script: importing them by name would register
     into a second copy of the module. Returns the display name to pass as
     model_display_name.

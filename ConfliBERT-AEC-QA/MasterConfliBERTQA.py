@@ -78,7 +78,7 @@ def main():
                     if value is not None:
                         cmd.extend(["--" + option.replace("_", "-"), str(value)])
             elif stage == "tune":
-                cmd = ["tune_cv.py", "--q", str(q), "--model", selection,
+                cmd = ["tune.py", "--q", str(q), "--model", selection,
                        "--finetuned-dir", str(checkpoint_dir)]
             elif stage == "predict":
                 cmd = [QUESTION_CONFIG[q]["module"] + ".py", "--model", selection]
