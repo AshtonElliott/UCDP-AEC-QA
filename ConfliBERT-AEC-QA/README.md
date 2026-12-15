@@ -14,8 +14,6 @@ Then, navigate to this section of the cloned repo.
 
 In order to use the QA here, your document must be in JSON format. If your files are in JSONL, we have JSONL to json conversion script in the main section of this repo.
 
-The script assumes you have two JSON files, train.json and train2.json.
-
 Use the shared environment defined in `../evaluation/pyproject.toml` and
 `../evaluation/uv.lock` for training, prediction, and evaluation. Install uv once:
 
