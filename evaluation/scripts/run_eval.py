@@ -353,11 +353,9 @@ def run_evaluation_pipeline(question_filter=None, model_filter="all", prediction
         gt_map = load_ground_truth_map(found_path)
         gt_map = {article: entry for article, entry in gt_map.items()
                   if str(entry['event'].get('id')) in test_ids}
-        if prediction_files is not None:
-            mapped_ids = {str(entry['event'].get('id')) for entry in gt_map.values()}
-            if mapped_ids != test_ids:
-                raise ValueError(f"Q{q_num}: ground truth matches {len(mapped_ids)} of {len(test_ids)} test IDs.")
-        if not gt_map: continue
+        mapped_ids = {str(entry['event'].get('id')) for entry in gt_map.values()}
+        if mapped_ids != test_ids:
+            raise ValueError(f"Q{q_num}: ground truth matches {len(mapped_ids)} of {len(test_ids)} test IDs.")
         
         exclusion_files = model_files if prediction_files is not None else all_model_files.get(q_num, model_files)
         exclusions = evaluation_exclusions(exclusion_files, q_num)
@@ -368,7 +366,7 @@ def run_evaluation_pipeline(question_filter=None, model_filter="all", prediction
                          for row in split_records if str(row['id']) in development]
         hashes = set(development_manifest(manifest_docs)['development_article_hashes'])
         exclusions = (exclusions[0] | development, exclusions[1] | hashes)
-        if prediction_files is not None and any(article_hash(article) in exclusions[1] for article in gt_map):
+        if any(article_hash(article) in exclusions[1] for article in gt_map):
             raise ValueError(f"Q{q_num}: a test article matches excluded development text.")
         scope = scope_name(*exclusions)
         changed_files, changed_signatures = {}, {}
@@ -377,14 +375,13 @@ def run_evaluation_pipeline(question_filter=None, model_filter="all", prediction
             key = (str(q_num), model, strategy, thinking)
             signature_key = json.dumps(key)
             signature_inputs = [prediction_hash(path), split['dataset_sha256'], scope,
-                                prediction_files is not None, "reject_inference_errors"]
+                                True, "reject_inference_errors"]
             digest = hashlib.sha256(json.dumps(signature_inputs).encode()).hexdigest()
             if key not in existing_keys or signatures.get(signature_key) != digest:
                 changed_files[identity] = path
                 changed_signatures[key] = digest
         if changed_files:
-            options = {"require_full_coverage": True} if prediction_files is not None else {}
-            records = evaluate_models_globally(changed_files, gt_map, q_num, exclusions, **options)
+            records = evaluate_models_globally(changed_files, gt_map, q_num, exclusions, require_full_coverage=True)
             all_records.extend(records)
             for key in {model_result_key(record) for record in records}:
                 signatures[json.dumps(key)] = changed_signatures[key]
