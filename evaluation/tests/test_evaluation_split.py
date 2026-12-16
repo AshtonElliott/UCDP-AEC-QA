@@ -63,7 +63,7 @@ class EvaluationSplitTests(unittest.TestCase):
                 self.assertEqual(len({r["evaluation_scope"] for r in records}), 1)
 
     def test_missing_or_incorrect_metadata_stops_evaluation(self):
-        pred = self.root / "ConfliBERT-scr-uncased-ft-squad2_results.json"
+        pred = self.root / "conflibert-scr-uncased_q1_finetuned.json"
         folder = self.publish(pred, [])
         sidecar = pred.with_suffix(".evaluation.json")
         valid = json.loads(sidecar.read_text(encoding="utf-8"))
@@ -85,7 +85,7 @@ class EvaluationSplitTests(unittest.TestCase):
                     evaluation_exclusions({"ft": pred}, 1)
 
     def test_failed_rerun_cannot_mix_predictions_and_metadata(self):
-        pred = self.root / "ConfliBERT-scr-uncased-ft-squad2_results.json"
+        pred = self.root / "conflibert-scr-uncased_q1_finetuned.json"
         folder = self.publish(pred, [{"id": "old", "source_article": "old prediction"}])
         sidecar = pred.with_suffix(".evaluation.json")
         old_predictions, old_metadata = pred.read_bytes(), sidecar.read_bytes()
@@ -121,7 +121,7 @@ class EvaluationSplitTests(unittest.TestCase):
 
     def test_rerun_updates_only_changed_models_and_preserves_previous_scores(self):
         data = self.root / "evaluation/data"
-        pred = data / "predictions/extractive/ConfliBERT-scr-uncased-ft-squad2_results.json"
+        pred = data / "predictions/extractive/conflibert-scr-uncased_q1_finetuned.json"
         self.publish(pred, [{"id": "test", "source_article": "unseen article"}])
         self.save(data / "groundtruth/ground_truth_q1.json", [
             {"id": "train", "source_article": "training article"},

@@ -25,7 +25,6 @@ os.environ.pop("https_proxy", None)
 
 script_dir = os.path.dirname(os.path.abspath(__file__))
 input_path = os.path.join(script_dir, 'train.json')
-output_path = os.path.join(script_dir, 'gpt-oss.20b_results_NT.json')
 
 # Load dataset
 with open(input_path, 'r') as f:
@@ -110,14 +109,14 @@ async def main():
             process_entry(idx, entry, False, Model)
             for idx, entry in enumerate(dataset)
         ])
-        output_path = os.path.join(script_dir, 'gemma3.4b_results_NT.json')
+        output_path = os.path.join(script_dir, f"{Model.replace(':', '-')}_q1_raw-nonthinking.json")
         
     elif process == "2": 
         await tqdm.gather(*[
             process_entry(idx, entry, True, Model)
             for idx, entry in enumerate(dataset)
         ])
-        output_path = os.path.join(script_dir, 'gemma3.4b_results_T.json')
+        output_path = os.path.join(script_dir, f"{Model.replace(':', '-')}_q1_raw-thinking.json")
         
     else:
         print("Invalid Selection")

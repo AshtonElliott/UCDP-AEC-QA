@@ -125,7 +125,7 @@ class QATuningTests(unittest.TestCase):
         argv = [str(master), 'run', '--q', '2', '--model', '2',
                 '--epochs', '5', '--tau', '1.5', '--alpha', '.2', '--report']
         app = SimpleNamespace(MODEL_KEY_TO_NAME={'2': 'base'}, QA_MODELS={'fine': str(self.root)},
-                              MODEL_FILE_SLUGS_Q2={'base': 'BERT-base-cased-squad2_results2.json'})
+                              MODEL_FILE_SLUGS_Q2={'base': 'bert-base-cased_q2_original.json'})
         with patch.object(sys, 'argv', argv), patch.object(subprocess, 'run') as run, \
              patch.object(finetuneQA, 'get_app', return_value=app), \
              patch.object(finetuneQA, 'register_finetuned_dir', return_value={'base': 'fine'}), \
@@ -140,7 +140,7 @@ class QATuningTests(unittest.TestCase):
         self.assertEqual(predict[predict.index('--tau') + 1], '1.5')
         self.assertEqual(predict[predict.index('--alpha') + 1], '0.2')
         self.assertEqual(evaluate[evaluate.index('--prediction-file') + 1],
-                         'BERT-base-cased-ft-squad2_results2.json')
+                         'bert-base-cased_q2_finetuned.json')
         self.assertIn('--report', evaluate)
 
 

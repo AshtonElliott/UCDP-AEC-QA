@@ -40,47 +40,40 @@ UCDP_EVENT_FIELDS = (
     "location_where_name",
 )
 
-def discover_llm_files(data_dir, model_filter="all"):
-    llm_files_by_question = defaultdict(dict)
-    
-    # Check generative LLM files
-    if model_filter in ["generative", "all"]:
-        subdirs = ["raw_NT", "raw_T", "cookbook_NT", "cookbook_T"]
-        for subdir in subdirs:
-            dir_path = data_dir / "predictions" / subdir
-            if not dir_path.exists(): continue
-            
-            for filepath in sorted(dir_path.glob("*.json")):
-                match = re.search(r"^(.*?)_results(\d*)(_cb)?(_NT|_T)?\.json$", filepath.name, re.IGNORECASE)
-                if match:
-                    raw_model_name = match.group(1).replace("_", " ").replace("-", " ").title() 
-                    q_num = int(match.group(2)) if match.group(2) else 1 
-                    
-                    strategy = "cookbook" if "cookbook" in subdir else "raw"
-                    thinking = "T" if subdir.endswith("_T") else "NT"
-                    model_type = "generative"
-                    
-                    llm_files_by_question[q_num][(raw_model_name, strategy, thinking, model_type)] = filepath
+GENERATIVE_REPORT_NAMES = {
+    "gemma3-4b": "Gemma 3 4B",
+    "gemma4-e4b": "Gemma 4 E4B",
+    "gpt-oss-20b": "GPT-OSS 20B",
+    "llama3.1-8b": "Llama 3.1 8B",
+    "mistral-7b": "Mistral 7B",
+    "mistral-nemo-12b": "Mistral Nemo 12B",
+    "nemotron3-33b": "Nemotron 3 Nano Omni 33B",
+    "vicuna-13b": "Vicuna 13B",
+}
 
-    # Check BERT model files
-    if model_filter in ["bert", "all"]:
-        bert_dir = data_dir / "predictions" / "extractive"
-        if bert_dir.exists():
-            for filepath in sorted(bert_dir.glob("*.json")):
-                match = re.search(r"^(BERT|ConfliBERT)[-_](.*?)[-_](squad[12])_results(\d*)\.json$", filepath.name, re.IGNORECASE)
+
+def discover_llm_files(data_dir, model_filter="all"):
+    files = defaultdict(dict)
+    if model_filter in ("generative", "all"):
+        for folder in ("raw_NT", "raw_T", "cookbook_NT", "cookbook_T"):
+            for path in sorted((data_dir / "predictions" / folder).glob("*.json")):
+                match = re.fullmatch(r"([a-z0-9.-]+)_q([12])_(raw|cookbook)-(thinking|nonthinking)\.json", path.name)
                 if match:
-                    prefix = "ConfliBERT" if "confli" in match.group(1).lower() else "BERT"
-                    variant = match.group(2).lower().replace("_", "-")
-                    canonical_model_name = f"{prefix}-{variant}"
-                    q_num = int(match.group(4)) if match.group(4) else 1
-                    
-                    strategy = "extractive"
-                    thinking = "N/A"
-                    model_type = "bert"
-                    
-                    llm_files_by_question[q_num][(canonical_model_name, strategy, thinking, model_type)] = filepath
-                    
-    return llm_files_by_question
+                    model, question, strategy, mode = match.groups()
+                    thinking = "T" if mode == "thinking" else "NT"
+                    name = GENERATIVE_REPORT_NAMES.get(model, model.replace("-", " ").title())
+                    files[int(question)][(name, strategy, thinking, "generative")] = path
+
+    if model_filter in ("bert", "all"):
+        for path in sorted((data_dir / "predictions" / "extractive").glob("*.json")):
+            match = re.fullmatch(r"(bert|conflibert)-([a-z0-9.-]+)_q([12])_(original|finetuned)\.json", path.name)
+            if match:
+                family, model, question, variant = match.groups()
+                prefix = "ConfliBERT" if family == "conflibert" else "BERT"
+                name = f"{prefix}-{model}" + ("-ft" if variant == "finetuned" else "")
+                files[int(question)][(name, "extractive", "N/A", "bert")] = path
+    return files
+
 
 def load_ground_truth_map(filepath):
     with filepath.open('r', encoding='utf-8') as f: 

@@ -12,7 +12,6 @@ os.environ.pop("https_proxy", None)
 
 script_dir = os.path.dirname(os.path.abspath(__file__))
 input_path = os.path.join(script_dir, 'train.json')
-output_path = os.path.join(script_dir, 'invalid.json')
 
 # Load dataset
 with open(input_path, 'r') as f:
@@ -110,7 +109,7 @@ async def main():
             process_entry(idx, entry, Model, temp)
             for idx, entry in enumerate(dataset)
         ])
-        output_path = os.path.join(script_dir, 'mistral.7b_results_cb_NT.json')
+        output_path = os.path.join(script_dir, f"{Model.replace(':', '-')}_q1_cookbook-nonthinking.json")
             
     elif process == "2":
         Model = 'mistral-nemo:12b'
@@ -119,7 +118,7 @@ async def main():
             process_entry(idx, entry, Model, temp)
             for idx, entry in enumerate(dataset)
             ])
-        output_path = os.path.join(script_dir, 'mistral_nemo.12b_results_cb_NT.json')
+        output_path = os.path.join(script_dir, f"{Model.replace(':', '-')}_q1_cookbook-nonthinking.json")
             
     else:
         print("Invalid Selection")

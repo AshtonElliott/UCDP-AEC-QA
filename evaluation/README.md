@@ -54,8 +54,10 @@ Before evaluation, place consensus annotations in `data/groundtruth/` and predic
 **Step 1: Download the LLM Inferences**
 The AI-generated answers are stored externally due to file size. 
 1. Navigate to our shared Box space.
-2. Download the raw LLM inference JSON files (e.g., `gemma3.4b_results.json`, `llama3.1.8b_results.json`).
+2. Download the raw LLM inference JSON files (e.g., `gemma3-4b_q1_raw-nonthinking.json`, `llama3.1-8b_q1_raw-nonthinking.json`).
 3. Place generative predictions in `data/predictions/raw_NT/`, `raw_T/`, `cookbook_NT/`, or `cookbook_T/` according to prompting and thinking mode. ConfliBERT writes to `data/predictions/extractive/`.
+
+Prediction filenames use `<model-id>_q<question>_<variant>.json` (for example, `bert-base-cased_q2_finetuned.json` or `gemma3-4b_q1_raw-nonthinking.json`). Rename a fine-tuned prediction's matching `.evaluation.json` manifest along with the prediction.
 
 **Step 2: Build the Ground Truth**
 The pipeline requires a finalized "consensus" ground truth to score the models against.

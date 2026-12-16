@@ -71,14 +71,14 @@ QUESTION_CONFIG = {
         'question_keys': ('question', 'question1'),
         'slugs': 'MODEL_FILE_SLUGS_Q1',
         'defaults': 'MODEL_TUNED_DEFAULTS_Q1',
-        'slug_suffix': '_results.json',
+        'slug_suffix': '_q1_finetuned.json',
     },
     2: {
         'module': 'appQAQ2',
         'question_keys': ('question2', 'question'),
         'slugs': 'MODEL_FILE_SLUGS_Q2',
         'defaults': 'MODEL_TUNED_DEFAULTS_Q2',
-        'slug_suffix': '_results2.json',
+        'slug_suffix': '_q2_finetuned.json',
     },
 }
 
@@ -441,7 +441,7 @@ def register_finetuned_model(model_dir, question=1, display_name=None,
     cfg = QUESTION_CONFIG[int(question)]
     display_name = display_name or f"ConfliBERT Q{int(question)} fine-tuned"
     if results_file is None:
-        slug = "".join(c if c.isalnum() or c in "-_" else "_" for c in display_name)
+        slug = "".join(c if c.isalnum() or c in "-_" else "-" for c in display_name.lower()).replace("_", "-")
         results_file = f"{slug}{cfg['slug_suffix']}"
     app.QA_MODELS[display_name] = os.path.abspath(model_dir)
     getattr(app, cfg['slugs'])[display_name] = results_file
@@ -463,15 +463,15 @@ def find_finetuned_models(finetuned_dir):
 
 
 def finetuned_result_filename(filename):
-    return re.sub(r'-(squad[12])', r'-ft-\1', filename, count=1)
+    return filename.removesuffix('_original.json') + '_finetuned.json'
 
 
 def register_finetuned_dir(finetuned_dir, question=1, app=None):
     """Register every fine-tuned model under finetuned_dir with appQA / appQAQ2.
 
     Each model is named '<original display name> [fine-tuned]' and writes its
-    results next to the original's with '-ft' added before '-squad2', e.g.
-    ConfliBERT-scr-uncased-ft-squad2_results.json, which the evaluation
+    results next to the original's with the fine-tuned variant suffix, e.g.
+    conflibert-scr-uncased_q1_finetuned.json, which the evaluation
     pipeline picks up as a separate model. Returns {base model display name
     (or base model id when it is not one of QA_MODELS): fine-tuned display name}.
     """
@@ -494,7 +494,7 @@ def register_finetuned_dir(finetuned_dir, question=1, app=None):
             results_file = finetuned_result_filename(original_slugs[base_name])
         else:
             display_name = f"{folder} [fine-tuned]"
-            results_file = f"{folder}-ft{cfg['slug_suffix']}"
+            results_file = f"{folder.lower().replace('_', '-').removesuffix('-squad2')}{cfg['slug_suffix']}"
         register_finetuned_model(model_dir, question=question, display_name=display_name,
                                  app=app, results_file=results_file)
         registered[base_name or base_id or folder] = display_name

@@ -10,9 +10,9 @@ from tqdm.asyncio import tqdm
 os.environ.pop("http_proxy", None)
 os.environ.pop("https_proxy", None)
 
+MODEL_TAG = 'nemotron3:33b'
 script_dir = os.path.dirname(os.path.abspath(__file__))
 input_path = os.path.join(script_dir, 'train2.json')
-output_path = os.path.join(script_dir, 'Invalid.json')
 
 # Load dataset
 with open(input_path, 'r') as f:
@@ -36,7 +36,7 @@ async def process_entry(idx, entry, ThinkingDet):
             chunks = [context[i:i+1500] for i in range(0, len(context), 1500)]
             retrieved_context = "\n".join(chunks[:5])
             response = await client.chat(
-                model='nemotron3:33b',
+                model=MODEL_TAG,
                 format= ExtractionResponse.model_json_schema(),
                 messages=[
                     {'role': 'system', 'content': (
@@ -121,14 +121,14 @@ async def main():
                 process_entry(idx, entry, False)
                 for idx, entry in enumerate(dataset)
             ])
-            output_path = os.path.join(script_dir, 'nemotron3_nano_omni_results2_cb_NT.json')
+            output_path = os.path.join(script_dir, f"{MODEL_TAG.replace(':', '-')}_q2_cookbook-nonthinking.json")
             
         elif process == "2": 
             await tqdm.gather(*[
                 process_entry(idx, entry, True)
                 for idx, entry in enumerate(dataset)
             ])
-            output_path = os.path.join(script_dir, 'nemotron3_nano_omni_results2_cb_T.json')
+            output_path = os.path.join(script_dir, f"{MODEL_TAG.replace(':', '-')}_q2_cookbook-thinking.json")
             
         else:
             print("Invalid Selection")

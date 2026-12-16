@@ -80,12 +80,12 @@ MODEL_KEY_TO_NAME = {
 }
 
 MODEL_FILE_SLUGS_Q2 = {
-    "ConfliBERT scr-uncased (SQuAD 2.0)": "ConfliBERT-scr-uncased-squad2_results2.json",
-    "ConfliBERT scr-cased (SQuAD 2.0)": "ConfliBERT-scr-cased-squad2_results2.json",
-    "ConfliBERT cont-uncased (SQuAD 2.0)": "ConfliBERT-cont-uncased-squad2_results2.json",
-    "ConfliBERT cont-cased (SQuAD 2.0)": "ConfliBERT-cont-cased-squad2_results2.json",
-    "BERT Base Cased (SQuAD 2.0)": "BERT-base-cased-squad2_results2.json",
-    "BERT Base Uncased (SQuAD 2.0)": "BERT-base-uncased-squad2_results2.json",
+    "ConfliBERT scr-uncased (SQuAD 2.0)": "conflibert-scr-uncased_q2_original.json",
+    "ConfliBERT scr-cased (SQuAD 2.0)": "conflibert-scr-cased_q2_original.json",
+    "ConfliBERT cont-uncased (SQuAD 2.0)": "conflibert-cont-uncased_q2_original.json",
+    "ConfliBERT cont-cased (SQuAD 2.0)": "conflibert-cont-cased_q2_original.json",
+    "BERT Base Cased (SQuAD 2.0)": "bert-base-cased_q2_original.json",
+    "BERT Base Uncased (SQuAD 2.0)": "bert-base-uncased_q2_original.json",
 }
 
 # Per-model tuned defaults (calibrated via 5-fold CV to maximize Token F1).

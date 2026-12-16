@@ -10,9 +10,9 @@ from tqdm.asyncio import tqdm
 os.environ.pop("http_proxy", None)
 os.environ.pop("https_proxy", None)
 
+MODEL_TAG = 'gemma4:e4b'
 script_dir = os.path.dirname(os.path.abspath(__file__))
 input_path = os.path.join(script_dir, 'train.json')
-output_path = os.path.join(script_dir, 'Invalid.json')
 
 # Load dataset
 with open(input_path, 'r') as f:
@@ -36,7 +36,7 @@ async def process_entry(idx, entry, ThinkingDet, GemmaThinking):
             chunks = [context[i:i+1500] for i in range(0, len(context), 1500)]
             retrieved_context = "\n".join(chunks[:5])
             response = await client.chat(
-                model='gemma4:e4b',
+                model=MODEL_TAG,
                 messages=[
                     {'role': 'system', 'content': (
                         f"{GemmaThinking}"
@@ -105,7 +105,7 @@ async def main():
             process_entry(idx, entry, False, GemmaThinking)
             for idx, entry in enumerate(dataset)
         ])
-        output_path = os.path.join(script_dir, 'gemma4.e4b_results_cb_NT.json')
+        output_path = os.path.join(script_dir, f"{MODEL_TAG.replace(':', '-')}_q1_cookbook-nonthinking.json")
             
     elif process == "2":
         GemmaThinking = '<|think|>'
@@ -113,7 +113,7 @@ async def main():
             process_entry(idx, entry, True, GemmaThinking)
             for idx, entry in enumerate(dataset)
         ])
-        output_path = os.path.join(script_dir, 'gemma4.e4b_results_cb_T.json')
+        output_path = os.path.join(script_dir, f"{MODEL_TAG.replace(':', '-')}_q1_cookbook-thinking.json")
             
     else:
         print("Invalid Selection")

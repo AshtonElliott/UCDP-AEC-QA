@@ -25,7 +25,6 @@ os.environ.pop("https_proxy", None)
 
 script_dir = os.path.dirname(os.path.abspath(__file__))
 input_path = os.path.join(script_dir, 'train.json')
-output_path = os.path.join(script_dir, 'temp.json')
 
 # Load dataset
 with open(input_path, 'r') as f:
@@ -104,7 +103,7 @@ async def main():
         for idx, entry in enumerate(dataset)
     ])
     # Change Output Filename Here
-    output_path = os.path.join(script_dir, 'gemma3.4b_results.json')
+    output_path = os.path.join(script_dir, f"{Model.replace(':', '-')}_q1_raw-nonthinking.json")
         
     # Write ONCE after all entries processed
     print("Writing results...")

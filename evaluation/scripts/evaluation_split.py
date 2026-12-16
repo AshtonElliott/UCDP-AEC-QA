@@ -69,7 +69,8 @@ def evaluation_exclusions(model_files, question):
     for filepath in model_files.values():
         filepath = Path(filepath)
         sidecar = filepath.with_suffix(".evaluation.json")
-        if not sidecar.is_file() and "-ft" not in filepath.stem.lower():
+        name = filepath.stem.lower()
+        if not sidecar.is_file() and not name.endswith("_finetuned"):
             continue
         if not sidecar.is_file():
             raise ValueError(f"Missing evaluation manifest for {filepath.name}. "
