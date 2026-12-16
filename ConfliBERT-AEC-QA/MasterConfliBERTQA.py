@@ -16,7 +16,7 @@ def main():
         command.add_argument("--model", required=True, help="Model ID, comma-separated IDs, or all")
         if action != "evaluate":
             command.add_argument("--checkpoint-root", type=Path, default=script_dir,
-                                 help="Parent directory for finetuned_q1 and finetuned_q2")
+                                 help="Parent directory for checkpoints and original model thresholds")
         if action in ("run", "train"):
             command.add_argument("--epochs", type=int)
             command.add_argument("--lr", type=float)
@@ -26,12 +26,17 @@ def main():
         if action in ("run", "predict"):
             command.add_argument("--alpha", type=float)
             command.add_argument("--tau", type=float)
-        if action in ("predict", "evaluate"):
+        if action in ("run", "tune", "predict", "evaluate"):
             command.add_argument("--original", action="store_true", help="Use original QA models")
         if action in ("run", "evaluate"):
             command.add_argument("--report", action="store_true", help="Update the shared report")
     args = parser.parse_args()
     stages = ("train", "tune", "predict", "evaluate") if args.action == "run" else (args.action,)
+    original = getattr(args, "original", False)
+    if original and args.action == "run":
+        if any(getattr(args, option) is not None for option in ("epochs", "lr", "batch_size")):
+            parser.error("Training options cannot be used with --original")
+        stages = stages[1:]
     if getattr(args, "epochs", None) is not None and args.epochs < 1:
         parser.error("--epochs must be positive")
     if getattr(args, "batch_size", None) is not None and args.batch_size < 1:
@@ -52,16 +57,17 @@ def main():
     if any(key not in app.MODEL_KEY_TO_NAME for app in apps.values() for key in selected):
         parser.error(f"--model must use IDs from {', '.join(keys)}, or all")
     selection = ",".join(selected)
-    original = getattr(args, "original", False)
     checkpoint_root = getattr(args, "checkpoint_root", script_dir).resolve()
     datasets = {q: eval_project_dir / "data" / "groundtruth" / f"ground_truth_q{q}.json" for q in questions}
     for path in datasets.values():
         if not path.is_file():
             parser.error(f"Ground truth file missing: {path}")
 
+    tuned_settings = []
     for stage in stages:
         for q, app in apps.items():
-            checkpoint_dir = checkpoint_root / f"finetuned_q{q}"
+            checkpoint_dir = checkpoint_root / "finetuned_checkpoints" / f"q{q}"
+            original_tuning_dir = checkpoint_root / "original_tuning" / f"q{q}"
             cwd = script_dir
             if stage in ("tune", "predict") and not original:
                 if not checkpoint_dir.is_dir():
@@ -78,11 +84,20 @@ def main():
                     if value is not None:
                         cmd.extend(["--" + option.replace("_", "-"), str(value)])
             elif stage == "tune":
-                cmd = ["tune.py", "--q", str(q), "--model", selection,
-                       "--finetuned-dir", str(checkpoint_dir)]
+                cmd = ["tune.py", "--q", str(q), "--model", selection]
+                if original:
+                    cmd.extend(["--original-tuning-dir", str(original_tuning_dir)])
+                    tuned_settings.extend(original_tuning_dir / f"{key}.json" for key in selected)
+                else:
+                    cmd.extend(["--finetuned-dir", str(checkpoint_dir)])
+                    for key in selected:
+                        name = registered[app.MODEL_KEY_TO_NAME[key]]
+                        tuned_settings.append(Path(app.QA_MODELS[name]) / "tuned_params.json")
             elif stage == "predict":
                 cmd = [QUESTION_CONFIG[q]["module"] + ".py", "--model", selection]
-                if not original:
+                if original:
+                    cmd.extend(["--original-tuning-dir", str(original_tuning_dir)])
+                else:
                     cmd.extend(["--finetuned-dir", str(checkpoint_dir)])
                 for option in ("alpha", "tau"):
                     value = getattr(args, option, None)
@@ -98,6 +113,11 @@ def main():
                 if args.report and q == questions[-1]:
                     cmd.append("--report")
             subprocess.run([sys.executable, *cmd], cwd=cwd, check=True)
+        if stage == "tune":
+            export_cmd = [sys.executable, "export_thresholds.py"]
+            for path in tuned_settings:
+                export_cmd.extend(["--settings", str(path)])
+            subprocess.run(export_cmd, cwd=script_dir, check=True)
 
 
 if __name__ == "__main__":

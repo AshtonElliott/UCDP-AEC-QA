@@ -67,9 +67,19 @@ again. GPU support comes from the project's CUDA-enabled PyTorch dependency.
 Use `--qa-batch-size` with `run`, `tune`, or `predict` to set the maximum number
 of QA windows per inference pass. The default is 8 unless `QA_MAX_BATCH` is set.
 
-Use `predict --original` and `evaluate --original` for the original QA models.
+Use `run --original` to tune the pretrained QA models on the same validation
+split, then predict and evaluate on the same test split. It skips weight training.
+
+```powershell
+uv run --project ..\evaluation python MasterConfliBERTQA.py run --original --q both --model all --report
+```
+
+Use `tune --original`, `predict --original`, or `evaluate --original` to run
+one stage. Prediction uses the saved thresholds when available and falls back
+to the model defaults for models that have yet to be tuned.
 Use `--checkpoint-root` to read or write checkpoints under a different parent
-directory. Run an action with `--help` for its options.
+directory. Fine-tuned checkpoints are stored under `finetuned_checkpoints/q1/` and
+`finetuned_checkpoints/q2/` within that directory. Run an action with `--help` for its options.
 
 The report is written to `../evaluation/evaluation_report.md`, with plots in
 `../evaluation/assets`.
@@ -91,3 +101,10 @@ Then, regardless of which commands you want to use, swap all windows pathing to 
 uv run --project ../evaluation python MasterConfliBERTQA.py run --q both --model 1 --epochs 5 --report
 ```
 
+## Export tuned thresholds
+
+The runner refreshes `../evaluation/extractive_thresholds.csv` after successful
+tuning for pretrained or fine-tuned models. It updates only the rows tuned in
+that run and preserves all other rows. To refresh it manually from saved
+settings, run `python export_thresholds.py` from this folder. Older settings without a saved tuning fingerprint leave
+the `dataset_sha256` column blank.

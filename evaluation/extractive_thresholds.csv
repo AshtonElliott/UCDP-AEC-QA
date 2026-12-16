@@ -1,0 +1,13 @@
+question,model,variant,alpha,tau,validation_hasans_token_f1,validation_noans_accuracy,validation_weighted_score,tuning_objective,dataset_sha256
+1,shreyasmeher/BERT-base-cased-squad2,fine-tuned,0.1,-4.732266426086426,0.5933184210526316,1.0,0.755991052631579,hasans_token_f1_60_no_answer_accuracy_40,
+1,shreyasmeher/BERT-base-uncased-squad2,fine-tuned,0.14,-1.1195011138916016,0.6527421052631579,0.9,0.7516452631578947,hasans_token_f1_60_no_answer_accuracy_40,
+1,shreyasmeher/ConfliBERT-cont-cased-squad2,fine-tuned,0.16,-7.797989130020142,0.56845,1.0,0.74107,hasans_token_f1_60_no_answer_accuracy_40,
+1,shreyasmeher/ConfliBERT-cont-uncased-squad2,fine-tuned,0.06,-3.0013837814331055,0.63575,1.0,0.78145,hasans_token_f1_60_no_answer_accuracy_40,
+1,shreyasmeher/ConfliBERT-scr-cased-squad2,fine-tuned,0.16,-4.526196479797363,0.6117315789473684,1.0,0.767038947368421,hasans_token_f1_60_no_answer_accuracy_40,
+1,shreyasmeher/ConfliBERT-scr-uncased-squad2,fine-tuned,0.16,-4.000568151473999,0.524721052631579,1.0,0.7148326315789474,hasans_token_f1_60_no_answer_accuracy_40,
+2,shreyasmeher/BERT-base-cased-squad2,fine-tuned,0.02,1.5322999954223633,0.3875875,0.8933333333333333,0.5393112499999999,hasans_token_f1_70_no_answer_accuracy_30,
+2,shreyasmeher/BERT-base-uncased-squad2,fine-tuned,0.08,3.178823471069336,0.45289375,0.8133333333333334,0.561025625,hasans_token_f1_70_no_answer_accuracy_30,
+2,shreyasmeher/ConfliBERT-cont-cased-squad2,fine-tuned,0.14,-2.9038050174713135,0.31666875,0.8666666666666667,0.481668125,hasans_token_f1_70_no_answer_accuracy_30,
+2,shreyasmeher/ConfliBERT-cont-uncased-squad2,fine-tuned,0.02,3.223813533782959,0.39779375,0.8133333333333334,0.522455625,hasans_token_f1_70_no_answer_accuracy_30,
+2,shreyasmeher/ConfliBERT-scr-cased-squad2,fine-tuned,0.12,1.4889726638793945,0.42394375,0.72,0.512760625,hasans_token_f1_70_no_answer_accuracy_30,
+2,shreyasmeher/ConfliBERT-scr-uncased-squad2,fine-tuned,0.02,2.107903480529785,0.37623125,0.8133333333333334,0.507361875,hasans_token_f1_70_no_answer_accuracy_30,

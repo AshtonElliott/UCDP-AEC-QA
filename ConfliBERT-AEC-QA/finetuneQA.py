@@ -21,7 +21,7 @@
 #   python finetuneQA.py --q 2 --train-data q2_labels.json --model all
 #
 # With several base models ('all' = 2-7, or a list like '2,3,5') each one is
-# saved to its own subfolder, e.g. finetuned_q1/ConfliBERT-scr-uncased-squad2.
+# saved to its own subfolder, e.g. finetuned_checkpoints/q1/ConfliBERT-scr-uncased-squad2.
 #
 # Afterwards, call register_finetuned_model(<output dir>, question=1|2) before
 # running inference, then re-tune tau/alpha with tune.py: the defaults in the
@@ -403,6 +403,29 @@ def load_tuned_params(model_dir, question):
     return {'tau': float(tau), 'alpha': float(alpha)}
 
 
+def load_original_thresholds(directory, question, model_names, models):
+    from evaluation.scripts.dataset_splits import load_split
+
+    paths = {name: Path(directory) / f"{key}.json" for key, name in model_names.items()}
+    paths = {name: path for name, path in paths.items() if path.is_file()}
+    if not paths:
+        return {}
+    split = load_split(question)
+    expected_ids = sorted(split["val_ids"])
+    thresholds = {}
+    for name, path in paths.items():
+        params = json.loads(path.read_text(encoding="utf-8"))
+        tau, alpha = params.get("tau"), params.get("alpha")
+        if (params.get("question") != question or params.get("model") != models[name]
+                or params.get("dataset_sha256") != split["dataset_sha256"]
+                or params.get("validation_document_ids") != expected_ids
+                or not isinstance(tau, (int, float)) or not math.isfinite(tau)
+                or not isinstance(alpha, (int, float)) or not 0 <= alpha <= 1):
+            raise ValueError(f"{path}: thresholds do not match the active model and split. Rerun tuning.")
+        thresholds[name] = params
+    return thresholds
+
+
 def register_finetuned_model(model_dir, question=1, display_name=None,
                              tau=None, alpha=None, app=None, results_file=None):
     """Make a saved model selectable in appQA (question=1) or appQAQ2 (question=2).
@@ -493,7 +516,7 @@ if __name__ == "__main__":
                              "a QA_MODELS name, a HF model id, or a local path (default: 2). "
                              "Model 1 is TensorFlow-only and not supported.")
     parser.add_argument("--output-dir", default=None,
-                        help="Where to save the model (default: finetuned_q<question>). With "
+                        help="Where to save the model (default: finetuned_checkpoints/q<question>). With "
                              "several base models, each is saved to a subfolder of this directory.")
     parser.add_argument("--epochs", type=int, default=3)
     parser.add_argument("--lr", type=float, default=3e-5)
@@ -505,7 +528,7 @@ if __name__ == "__main__":
 
     app = get_app(cli.q)
     base_models = expand_base_models(app, cli.model)
-    out_root = cli.output_dir or os.path.join(SCRIPT_DIR, f"finetuned_q{cli.q}")
+    out_root = cli.output_dir or os.path.join(SCRIPT_DIR, "finetuned_checkpoints", f"q{cli.q}")
 
     results = {}
     for i, base_model in enumerate(base_models, 1):

@@ -13,6 +13,8 @@ if str(REPO_ROOT) not in sys.path:
 
 from evaluation.scripts.core import EvaluationEngine
 
+TUNING_OBJECTIVE = "hasans_token_f1_70_no_answer_accuracy_30"
+
 
 def select_validation_records(records, info, question):
     if info.get('question') != question:
@@ -92,9 +94,52 @@ def tune_balanced(cache_records, gold_dict, max_answers=0):
     return best
 
 
-def tune_finetuned_models(finetuned_dir, question, model_spec='all', data_path=None):
-    from finetuneQA import get_app, register_finetuned_dir, checkpoint_signature
+def sweep_thresholds(app, question, name, validation):
     from tqdm import tqdm
+
+    gold = {str(row['id']): [a['text'] for a in row.get('answer_labels', [])] for row in validation}
+    if not any(gold.values()) or all(gold.values()):
+        raise ValueError("Validation needs both answerable and no-answer documents; increase the validation sample.")
+    model, tokenizer = app.get_qa_model(name)
+    if model is None or tokenizer is None:
+        raise ValueError(f"Could not load {name}")
+    extract = app.qa_extract_answers if question == 1 else app._qa_extract_spans
+    cache = []
+    for row in tqdm(validation, desc=f"Q{question} validation: {name}"):
+        context = str(row.get('source_article', row.get('context', '')))
+        prompt = (row.get('question', row.get('question1', '')) if question == 1
+                  else row.get('question2', row.get('question', '')))
+        extracted = extract(context, str(prompt), model, tokenizer, return_raw=True)
+        if not isinstance(extracted, tuple) or len(extracted) != 3:
+            raise ValueError(f"No raw candidates returned for validation document {row['id']}")
+        _, null_diff, candidates = extracted
+        cache.append({'id': str(row['id']), 'null_diff': null_diff, 'candidates': candidates})
+    max_answers = app.QA_MAX_ANSWERS
+    return tune_balanced(cache, gold, max_answers=max_answers)
+
+
+def save_params(path, result):
+    temporary = None
+    try:
+        with tempfile.NamedTemporaryFile(mode='w', encoding='utf-8', dir=path.parent,
+                                         suffix='.tmp', delete=False) as f:
+            temporary = Path(f.name)
+            json.dump(result, f, indent=2, allow_nan=False)
+        os.replace(temporary, path)
+    finally:
+        if temporary is not None:
+            temporary.unlink(missing_ok=True)
+
+
+def print_result(question, name, result):
+    print(f"Q{question} {name}: tau={result['tau']:.4f}, alpha={result['alpha']:.2f}; "
+          f"weighted score={result['balanced_score']:.3f}, HasAns F1={result['hasans_token_f1']:.3f}, "
+          f"NoAns accuracy={result['no_answer_accuracy']:.3f}, overall F1={result['overall_token_f1']:.3f}")
+
+
+def tune_finetuned_models(finetuned_dir, question, model_spec='all', data_path=None):
+    from evaluation.scripts.dataset_splits import dataset_fingerprint
+    from finetuneQA import get_app, register_finetuned_dir, checkpoint_signature
     app = get_app(question)
     registered = register_finetuned_dir(str(finetuned_dir), question=question, app=app)
     if model_spec.lower() == 'all':
@@ -111,61 +156,62 @@ def tune_finetuned_models(finetuned_dir, question, model_spec='all', data_path=N
     data_path = Path(data_path) if data_path else REPO_ROOT / 'evaluation/data/groundtruth' / f'ground_truth_q{question}.json'
     with data_path.open(encoding='utf-8') as f:
         records = json.load(f)
+    dataset_sha256 = dataset_fingerprint(records)
     for name in names:
         model_dir = Path(app.QA_MODELS[name])
         signature = checkpoint_signature(model_dir)
         with (model_dir / 'finetune_info.json').open(encoding='utf-8') as f:
             info = json.load(f)
         validation = select_validation_records(records, info, question)
-        gold = {str(row['id']): [a['text'] for a in row.get('answer_labels', [])] for row in validation}
-        if not any(gold.values()) or all(gold.values()):
-            raise ValueError("Validation needs both answerable and no-answer documents; increase the validation sample.")
-        model, tokenizer = app.get_qa_model(name)
-        if model is None or tokenizer is None:
-            raise ValueError(f"Could not load {name}")
-        extract = app.qa_extract_answers if question == 1 else app._qa_extract_spans
-        cache = []
-        for row in tqdm(validation, desc=f"Q{question} validation: {name}"):
-            context = str(row.get('source_article', row.get('context', '')))
-            prompt = (row.get('question', row.get('question1', '')) if question == 1
-                      else row.get('question2', row.get('question', '')))
-            extracted = extract(context, str(prompt), model, tokenizer, return_raw=True)
-            if not isinstance(extracted, tuple) or len(extracted) != 3:
-                raise ValueError(f"No raw candidates returned for validation document {row['id']}")
-            _, null_diff, candidates = extracted
-            cache.append({'id': str(row['id']), 'null_diff': null_diff, 'candidates': candidates})
+        result = sweep_thresholds(app, question, name, validation)
         max_answers = app.QA_MAX_ANSWERS
-        result = tune_balanced(cache, gold, max_answers=max_answers)
+        gold_ids = sorted(str(row['id']) for row in validation)
         if checkpoint_signature(model_dir) != signature:
             raise ValueError("Checkpoint changed during tuning; rerun tuning.")
-        result.update(question=question, objective='hasans_token_f1_70_no_answer_accuracy_30',
-                      validation_document_ids=sorted(gold), checkpoint_signature=signature,
+        result.update(question=question, objective=TUNING_OBJECTIVE,
+                      validation_document_ids=gold_ids, checkpoint_signature=signature,
+                      dataset_sha256=dataset_sha256,
                       max_answers=max_answers)
-        with (model_dir / 'validation_candidates.json').open('w', encoding='utf-8') as f:
-            json.dump({'question': question, 'checkpoint_signature': signature, 'records': cache}, f, indent=2)
-        temporary = None
-        try:
-            with tempfile.NamedTemporaryFile(mode='w', encoding='utf-8', dir=model_dir,
-                                             suffix='.tmp', delete=False) as f:
-                temporary = Path(f.name)
-                json.dump(result, f, indent=2, allow_nan=False)
-            os.replace(temporary, model_dir / 'tuned_params.json')
-        finally:
-            if temporary is not None:
-                temporary.unlink(missing_ok=True)
-        print(f"Q{question} {name}: tau={result['tau']:.4f}, alpha={result['alpha']:.2f}; "
-              f"weighted score={result['balanced_score']:.3f}, HasAns F1={result['hasans_token_f1']:.3f}, "
-              f"NoAns accuracy={result['no_answer_accuracy']:.3f}, overall F1={result['overall_token_f1']:.3f}")
+        save_params(model_dir / 'tuned_params.json', result)
+        print_result(question, name, result)
+
+
+def tune_original_models(output_dir, question, model_spec, data_path=None):
+    from evaluation.scripts.dataset_splits import dataset_path, load_split
+    from finetuneQA import expand_base_models, get_app
+
+    app = get_app(question)
+    path = Path(data_path) if data_path else dataset_path(question)
+    records = json.loads(path.read_text(encoding="utf-8"))
+    split = load_split(question, records)
+    validation_ids = set(split["val_ids"])
+    validation = [row for row in records if str(row["id"]) in validation_ids]
+    output_dir.mkdir(parents=True, exist_ok=True)
+    for key in expand_base_models(app, model_spec):
+        if key not in app.MODEL_KEY_TO_NAME:
+            raise ValueError(f"Unknown original model ID: {key}")
+        name = app.MODEL_KEY_TO_NAME[key]
+        result = sweep_thresholds(app, question, name, validation)
+        result.update(question=question, model=app.QA_MODELS[name], objective=TUNING_OBJECTIVE,
+                      dataset_sha256=split["dataset_sha256"],
+                      validation_document_ids=sorted(validation_ids))
+        save_params(output_dir / f"{key}.json", result)
+        print_result(question, name, result)
 
 
 def main():
     parser = argparse.ArgumentParser(description="Tune alpha and tau on the checkpoint validation split")
     parser.add_argument("--q", type=int, required=True, choices=(1, 2))
-    parser.add_argument("--finetuned-dir", required=True, help="Directory containing fine-tuned checkpoints")
+    mode = parser.add_mutually_exclusive_group(required=True)
+    mode.add_argument("--finetuned-dir", help="Directory containing fine-tuned checkpoints")
+    mode.add_argument("--original-tuning-dir", type=Path, help="Output directory for original model thresholds")
     parser.add_argument("--model", default="all", help="Base model key(s), such as '2' or '2,3'")
     parser.add_argument("--data", help="Ground-truth JSON containing the saved validation documents")
     args = parser.parse_args()
-    tune_finetuned_models(SCRIPT_DIR / args.finetuned_dir, args.q, args.model, args.data)
+    if args.original_tuning_dir is not None:
+        tune_original_models(args.original_tuning_dir, args.q, args.model, args.data)
+    else:
+        tune_finetuned_models(SCRIPT_DIR / args.finetuned_dir, args.q, args.model, args.data)
 
 
 if __name__ == "__main__":

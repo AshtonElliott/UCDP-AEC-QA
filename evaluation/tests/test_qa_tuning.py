@@ -95,9 +95,7 @@ class QATuningTests(unittest.TestCase):
                     tune.tune_finetuned_models(model, question, '2', data)
                 self.assertEqual(set(visited), {'gun in validation article', 'quiet validation article'})
                 params = json.loads((model / 'tuned_params.json').read_text(encoding='utf-8'))
-                cached = json.loads((model / 'validation_candidates.json').read_text(encoding='utf-8'))
                 self.assertEqual(params['validation_document_ids'], ['no', 'yes'])
-                self.assertEqual({row['id'] for row in cached['records']}, {'yes', 'no'})
                 self.assertEqual(params['balanced_score'], 1.)
                 selected = tune.select_validation_records(records, info, question)
                 self.assertEqual({r['id'] for r in selected}, {'yes', 'no'})
@@ -126,18 +124,19 @@ class QATuningTests(unittest.TestCase):
         master = QA_DIR / 'MasterConfliBERTQA.py'
         argv = [str(master), 'run', '--q', '2', '--model', '2',
                 '--epochs', '5', '--tau', '1.5', '--alpha', '.2', '--report']
-        app = SimpleNamespace(MODEL_KEY_TO_NAME={'2': 'base'},
+        app = SimpleNamespace(MODEL_KEY_TO_NAME={'2': 'base'}, QA_MODELS={'fine': str(self.root)},
                               MODEL_FILE_SLUGS_Q2={'base': 'BERT-base-cased-squad2_results2.json'})
         with patch.object(sys, 'argv', argv), patch.object(subprocess, 'run') as run, \
              patch.object(finetuneQA, 'get_app', return_value=app), \
              patch.object(finetuneQA, 'register_finetuned_dir', return_value={'base': 'fine'}), \
              patch.object(Path, 'is_file', return_value=True), patch.object(Path, 'is_dir', return_value=True):
             runpy.run_path(str(master), run_name='__main__')
-        train, tune, predict, evaluate = [call.args[0][1:] for call in run.call_args_list]
-        self.assertEqual([cmd[0] for cmd in (train, tune, predict, evaluate)],
-                         ['finetuneQA.py', 'tune.py', 'appQAQ2.py', 'main.py'])
+        train, tune, export, predict, evaluate = [call.args[0][1:] for call in run.call_args_list]
+        self.assertEqual([cmd[0] for cmd in (train, tune, export, predict, evaluate)],
+                         ['finetuneQA.py', 'tune.py', 'export_thresholds.py', 'appQAQ2.py', 'main.py'])
         self.assertEqual(train[train.index('--epochs') + 1], '5')
         self.assertEqual(tune[tune.index('--model') + 1], '2')
+        self.assertEqual(export[1:], ['--settings', str(self.root / 'tuned_params.json')])
         self.assertEqual(predict[predict.index('--tau') + 1], '1.5')
         self.assertEqual(predict[predict.index('--alpha') + 1], '0.2')
         self.assertEqual(evaluate[evaluate.index('--prediction-file') + 1],

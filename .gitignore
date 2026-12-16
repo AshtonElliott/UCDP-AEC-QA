@@ -32,16 +32,7 @@ temp/
 
 # Evaluation pipeline
 evaluation/data/
-/ConfliBERT AEC QA/finetuned_q1
-/ConfliBERT AEC QA/finetuned_q2
-ConfliBERT AEC QA/ground_truth_q1.json
-ConfliBERT AEC QA/ground_truth_q2.json
-ConfliBERT AEC QA/ground_truth_q1_sample.json
-ConfliBERT AEC QA/ground_truth_q2_sample.json
-/ConfliBERT-AEC-QA/finetuned_q1
-/ConfliBERT-AEC-QA/finetuned_q2
 
-/ConfliBERT-AEC-QA/ground_truth_q1.json
-/ConfliBERT-AEC-QA/ground_truth_q1_sample.json
-/ConfliBERT-AEC-QA/ground_truth_q2.json
-/ConfliBERT-AEC-QA/ground_truth_q2_sample.json
+# ConfliBERT pipeline
+/ConfliBERT-AEC-QA/original_tuning/
+/ConfliBERT-AEC-QA/finetuned_checkpoints/

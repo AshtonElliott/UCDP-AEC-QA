@@ -561,6 +561,7 @@ if __name__ == "__main__":
                         help="Run the fine-tuned models saved by finetuneQA.py in this folder "
                              "instead of the originals (--model then picks which base models)")
 
+    parser.add_argument("--original-tuning-dir", help="Load validation-tuned thresholds for original models")
     args = parser.parse_args()
 
     # Determine models to run (all 7 models)
@@ -596,6 +597,12 @@ if __name__ == "__main__":
 
     print(f"Starting Q2 QA inference (Models: {len(models_to_run)}, label_conf={args.label_conf})")
 
+    original_thresholds = {}
+    if args.original_tuning_dir and (args.alpha is None or args.tau is None):
+        from finetuneQA import load_original_thresholds
+        selected_keys = {key: name for key, name in MODEL_KEY_TO_NAME.items() if name in models_to_run}
+        original_thresholds = load_original_thresholds(args.original_tuning_dir, 2, selected_keys, QA_MODELS)
+
     for model_name in models_to_run:
         slug = MODEL_FILE_SLUGS_Q2[model_name]
         if args.finetuned_dir:
@@ -604,7 +611,7 @@ if __name__ == "__main__":
                      if args.tau is None or args.alpha is None else None)
             tuned = saved or {"tau": QA_NULL_THRESHOLD, "alpha": QA_ANSWER_MIN_RATIO}
         else:
-            tuned = MODEL_TUNED_DEFAULTS_Q2.get(model_name, {"tau": QA_NULL_THRESHOLD, "alpha": QA_ANSWER_MIN_RATIO})
+            tuned = original_thresholds.get(model_name) or MODEL_TUNED_DEFAULTS_Q2.get(model_name, {"tau": QA_NULL_THRESHOLD, "alpha": QA_ANSWER_MIN_RATIO})
         model_tau = args.tau if args.tau is not None else tuned["tau"]
         model_alpha = args.alpha if args.alpha is not None else tuned["alpha"]
 
