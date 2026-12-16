@@ -1,0 +1,138 @@
+{
+  "q1": {
+    "$defs": {
+      "ExtractionQ1": {
+        "properties": {
+          "word": {
+            "title": "Word",
+            "type": "string"
+          },
+          "category": {
+            "const": "Answer",
+            "title": "Category",
+            "type": "string"
+          }
+        },
+        "required": [
+          "word",
+          "category"
+        ],
+        "title": "ExtractionQ1",
+        "type": "object"
+      }
+    },
+    "properties": {
+      "extractions": {
+        "items": {
+          "$ref": "#/$defs/ExtractionQ1"
+        },
+        "title": "Extractions",
+        "type": "array"
+      }
+    },
+    "required": [
+      "extractions"
+    ],
+    "title": "ExtractionResponse",
+    "type": "object"
+  },
+  "q2-with-string": {
+    "$defs": {
+      "ExtractionLabels": {
+        "properties": {
+          "word": {
+            "title": "Word",
+            "type": "string"
+          },
+          "category": {
+            "enum": [
+              "Energy",
+              "Water",
+              "Transportation/Marketing",
+              "Energy/Water",
+              "Health",
+              "Agriculture/Fishing",
+              "Government/Rebel",
+              "Other"
+            ],
+            "title": "Category",
+            "type": "string"
+          }
+        },
+        "required": [
+          "word",
+          "category"
+        ],
+        "title": "ExtractionLabels",
+        "type": "object"
+      }
+    },
+    "properties": {
+      "extractions": {
+        "items": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ExtractionLabels"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        },
+        "title": "Extractions",
+        "type": "array"
+      }
+    },
+    "required": [
+      "extractions"
+    ],
+    "title": "ExtractionResponse",
+    "type": "object"
+  },
+  "q2": {
+    "$defs": {
+      "ExtractionLabels": {
+        "properties": {
+          "word": {
+            "title": "Word",
+            "type": "string"
+          },
+          "category": {
+            "enum": [
+              "Energy",
+              "Water",
+              "Transportation/Marketing",
+              "Energy/Water",
+              "Health",
+              "Agriculture/Fishing",
+              "Government/Rebel",
+              "Other"
+            ],
+            "title": "Category",
+            "type": "string"
+          }
+        },
+        "required": [
+          "word",
+          "category"
+        ],
+        "title": "ExtractionLabels",
+        "type": "object"
+      }
+    },
+    "properties": {
+      "extractions": {
+        "items": {
+          "$ref": "#/$defs/ExtractionLabels"
+        },
+        "title": "Extractions",
+        "type": "array"
+      }
+    },
+    "required": [
+      "extractions"
+    ],
+    "title": "ExtractionResponse",
+    "type": "object"
+  }
+}
