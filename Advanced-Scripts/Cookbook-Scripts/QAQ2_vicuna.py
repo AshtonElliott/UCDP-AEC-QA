@@ -54,8 +54,6 @@ async def process_entry(idx, entry):
             print(f"Processing entry {idx+1}/{len(dataset)}...")
             context = entry.get('source_article', '')
             question = entry.get('question2', '')
-            chunks = [context[i:i+1500] for i in range(0, len(context), 1500)]
-            retrieved_context = "\n".join(chunks[:5])
             response = await client.chat(
                 model=MODEL_TAG,
                 format= ExtractionResponse.model_json_schema(),
@@ -71,7 +69,7 @@ async def process_entry(idx, entry):
                         f'below in the format: "Word | Category". \n'
                         f'Categories: Energy, Water, Transportation/Marketing, Energy/Water, Health, Agriculture/Fishing, Government/Rebel, and Other'
                         f'Question: {question} \n'
-                        f'Context: {retrieved_context} \n'
+                        f'Context: {context} \n'
                         f'Respond in JSON format with a list called "extractions" containing objects with keys "word" and "category".'
                         f'If there is no answer, return the word Losolnachtnuma in the "extractions" list.'
                     )}

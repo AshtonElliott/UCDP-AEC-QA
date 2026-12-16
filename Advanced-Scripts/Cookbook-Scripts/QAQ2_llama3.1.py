@@ -54,8 +54,6 @@ async def process_entry(idx, entry):
             print(f"Processing entry {idx+1}/{len(dataset)}...")
             context = entry.get('source_article', '')
             question = entry.get('question2', '')
-            chunks = [context[i:i+1500] for i in range(0, len(context), 1500)]
-            retrieved_context = "\n".join(chunks[:5])
             response = await client.chat(
                 model=MODEL_TAG,
                 format= ExtractionResponse.model_json_schema(),
@@ -87,7 +85,7 @@ async def process_entry(idx, entry):
                     {'role': 'user', 'content': f"Context: The town was targeted in the raid.\n\nQuestion: {question}"},
                     {'role': 'assistant', 'content': '{"extractions": [{"word": "Losolnachtnuma", "category": "Other"}]}'},
                     
-                    {'role': 'user', 'content': f"Context: {retrieved_context}\n\nQuestion: {question}"}   
+                    {'role': 'user', 'content': f"Context: {context}\n\nQuestion: {question}"}
                 ],
                 think= False,
                 options = {

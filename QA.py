@@ -45,8 +45,6 @@ async def process_entry(idx, entry, Model):
             print(f"Processing entry {idx+1}/{len(dataset)}...")
             context = entry.get('source_article', '')
             question = entry.get('question', '')
-            chunks = [context[i:i+1500] for i in range(0, len(context), 1500)]
-            retrieved_context = "\n".join(chunks[:5])
             response = await client.chat(
                 model=Model,
                 format= ExtractionResponse.model_json_schema(),
@@ -56,6 +54,7 @@ async def process_entry(idx, entry, Model):
                     'Respond in JSON format with a list called "extractions" containing objects with the key "word".'
                     'If there is no answer, return the word Losolnachtnuma in the "extractions" list.'
                     )},
+                    {'role': 'user', 'content': f"Context: {context}\n\nQuestion: {question}"},
                 ]
             )
             prediction = response['message']['content']

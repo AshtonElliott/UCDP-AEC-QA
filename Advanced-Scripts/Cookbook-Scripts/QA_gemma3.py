@@ -34,15 +34,13 @@ async def process_entry(idx, entry):
             print(f"Processing entry {idx+1}/{len(dataset)}...")
             context = entry.get('source_article', '')
             question = entry.get('question', '')
-            chunks = [context[i:i+1500] for i in range(0, len(context), 1500)]
-            retrieved_context = "\n".join(chunks[:5])
             response = await client.chat(
                 model=MODEL_TAG,
                 format= 'json',
                 messages=[
                     {'role': 'system', 'content': ('Act as a document intelligence assistant.')}, 
                     {'role': 'user', 'content': (
-                        f"Context: {retrieved_context}\n\n"
+                        f"Context: {context}\n\n"
                         f"Question: {question}\n\n"  
                         'Identify the words that answer the question. Return only a comma-separated list of words found in the article. There can be more than one answer to the question in the text.'
                         'Respond in JSON format with a list called "extractions" containing objects with the key "word".'
