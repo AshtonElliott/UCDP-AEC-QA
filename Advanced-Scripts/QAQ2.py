@@ -47,6 +47,8 @@ client = ollama.AsyncClient()
 # Creating a function for one single async action
 async def process_entry(idx, entry, ThinkingDet, Model, temp):
     async with sem:
+        for field in ("answer_labels", "model_spans", "no_answer", "error"):
+            entry.pop(field, None)
         try:
             print(f"Processing entry {idx+1}/{len(dataset)}...")
             context = entry.get('source_article', '')
