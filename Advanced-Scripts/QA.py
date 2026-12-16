@@ -71,15 +71,8 @@ async def process_entry(idx, entry, ThinkingDet, Model):
             # Boolean to catch abstaining answers
             safeword = False
             
-            if isinstance(data, dict):
-                extractions = data.get('extractions', [])
-            elif isinstance(data, list):
-                extractions = data
-            else:
-                extractions = []
-            
             spans = []
-            for label in extractions:
+            for label in data.extractions:
                 text = label.word.strip()
                 if text == "Losolnachtnuma":
                     safeword = True
