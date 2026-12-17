@@ -10,12 +10,14 @@ import argparse
 os.environ['TF_ENABLE_ONEDNN_OPTS'] = '0'
 
 import torch
-from qa_inference import handle_error, iter_qa_logits, make_qa_model_loader, masked_softmax, qa_context_mask
+from pathlib import Path
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from evaluation.scripts.timings import record_prediction, test_scope, timed
+
+from qa_inference import QA_MAX_BATCH, handle_error, iter_qa_logits, make_qa_model_loader, masked_softmax, qa_context_mask
 
 import numpy as np
-
-# Import timing script
-from timing_log import record_timing
 
 # ============================================================================
 # CONFIGURATION
@@ -208,61 +210,65 @@ def qa_extract_answers(context, question, qa_model, qa_tokenizer,
 # ============================================================================
 
 def process_json_qa(input_path, output_path=None, model_display_name=None,
-                    tau=QA_NULL_THRESHOLD, alpha=QA_ANSWER_MIN_RATIO):
+                    tau=QA_NULL_THRESHOLD, alpha=QA_ANSWER_MIN_RATIO, test_ids=None):
     """Run QA inference on canonical JSON data."""
     if not model_display_name:
         raise ValueError("model_display_name is required (no default model).")
     from tqdm import tqdm
-    t0 = time.perf_counter()
+    start = time.perf_counter()
     with open(input_path, 'r', encoding='utf-8') as f:
         data = json.load(f)
+    if test_ids is not None:
+        data = [row for row in data if str(row["id"]) in test_ids]
 
-    qa_model, qa_tokenizer = get_qa_model(model_display_name)
-    if qa_model is None or qa_tokenizer is None:
-        return None
-    load_s = time.perf_counter() - t0
+    details = dict(workflow="extractive", model=model_display_name, question=1,
+                   variant="finetuned" if model_display_name.endswith(" [fine-tuned]") else "original")
+    with timed("model_load", **details):
+        qa_model, qa_tokenizer = get_qa_model(model_display_name)
+        if qa_model is None or qa_tokenizer is None:
+            raise RuntimeError(f"Could not load {model_display_name}")
 
-    t1 = time.perf_counter()
     results = []
 
-    for item in tqdm(data, desc=f"QA: {model_display_name}"):
-        context = item.get('source_article', item.get('context', ''))
-        question = item.get('question', item.get('question1', ''))
+    with timed("inference", articles=len(data), batch_size=QA_MAX_BATCH, **details):
+        for item in tqdm(data, desc=f"QA: {model_display_name}"):
+            context = item.get('source_article', item.get('context', ''))
+            question = item.get('question', item.get('question1', ''))
 
-        if not context or not question:
+            if not context or not question:
+                rec = {k: v for k, v in item.items() if k != 'answer_labels'}
+                rec['no_answer'] = "No arms or methods mentioned (Geniune No Answer)"
+                results.append(rec)
+                continue
+
+            try:
+                found = qa_extract_answers(
+                    str(context), str(question), qa_model, qa_tokenizer,
+                    tau=tau, alpha=alpha,
+                )
+            except Exception as e:
+                rec = {k: v for k, v in item.items() if k != 'answer_labels'}
+                rec['error'] = handle_error(e)
+                rec['no_answer'] = "No arms or methods mentioned (Geniune No Answer)"
+                results.append(rec)
+                continue
+
             rec = {k: v for k, v in item.items() if k != 'answer_labels'}
-            rec['no_answer'] = "No arms or methods mentioned (Geniune No Answer)"
+            if found:
+                rec.pop('no_answer', None)
+                rec['answer_labels'] = [
+                    {
+                        'text': a['answer'],
+                        'start': a['start'],
+                        'end': a['end'],
+                        'labels': ['Answer'],
+                    }
+                    for a in found
+                ]
+            else:
+                rec['no_answer'] = "No arms or methods mentioned (Geniune No Answer)"
+                rec.pop('answer_labels', None)
             results.append(rec)
-            continue
-
-        try:
-            found = qa_extract_answers(
-                str(context), str(question), qa_model, qa_tokenizer,
-                tau=tau, alpha=alpha,
-            )
-        except Exception as e:
-            rec = {k: v for k, v in item.items() if k != 'answer_labels'}
-            rec['error'] = handle_error(e)
-            rec['no_answer'] = "No arms or methods mentioned (Geniune No Answer)"
-            results.append(rec)
-            continue
-
-        rec = {k: v for k, v in item.items() if k != 'answer_labels'}
-        if found:
-            rec.pop('no_answer', None)
-            rec['answer_labels'] = [
-                {
-                    'text': a['answer'],
-                    'start': a['start'],
-                    'end': a['end'],
-                    'labels': ['Answer'],
-                }
-                for a in found
-            ]
-        else:
-            rec['no_answer'] = "No arms or methods mentioned (Geniune No Answer)"
-            rec.pop('answer_labels', None)
-        results.append(rec)
 
     if output_path:
         os.makedirs(os.path.dirname(os.path.abspath(output_path)), exist_ok=True)
@@ -270,16 +276,8 @@ def process_json_qa(input_path, output_path=None, model_display_name=None,
             json.dump(results, f, ensure_ascii=False, indent=2)
         print(f"Results saved to: {output_path} ({len(results)} records)")
 
-    infer_s = time.perf_counter() - t1
-    runtime = load_s + infer_s
+    runtime = time.perf_counter() - start
     print(f"Model {model_display_name} finished in {runtime:.1f}s ({runtime / 60:.1f} min)")
-    record_timing(
-        "Q1_inference", model_display_name,
-        load_seconds=round(load_s, 2),
-        inference_seconds=round(infer_s, 2),
-        total_seconds=round(runtime, 2),
-        seconds_per_record=round(infer_s / max(len(results), 1), 3),
-    )
     return output_path
 
 
@@ -304,7 +302,15 @@ if __name__ == "__main__":
                              "instead of the originals (--model then picks which base models)")
 
     parser.add_argument("--original-tuning-dir", help="Load validation-tuned thresholds for original models")
+    parser.add_argument("--test-only", action="store_true", help="Predict the held-out test articles only")
     args = parser.parse_args()
+    split = None
+    test_ids = None
+    if args.test_only:
+        from evaluation.scripts.dataset_splits import load_split
+
+        split = load_split(1)
+        test_ids = set(split["test_ids"])
 
     # Determine models to run (all 7 models)
     if args.model.lower() == "all":
@@ -367,11 +373,21 @@ if __name__ == "__main__":
                                 QA_MODELS[model_name], question=1)
 
         print(f"  -> Model '{model_name}': using tau={model_tau}, alpha={model_alpha}")
-        inference(
-            input_path=default_input,
-            output_path=output_file,
-            model_display_name=model_name,
-            tau=model_tau,
-            alpha=model_alpha,
-        )
+        with timed("prediction", workflow="extractive", model=model_name,
+                   question=1, variant="finetuned" if args.finetuned_dir else "original",
+                   batch_size=QA_MAX_BATCH) as timing:
+            result = inference(
+                input_path=default_input,
+                test_ids=test_ids,
+                output_path=output_file,
+                model_display_name=model_name,
+                tau=model_tau,
+                alpha=model_alpha,
+            )
+            if result is None:
+                raise RuntimeError(f"No predictions were produced for {model_name}")
+            predictions = json.loads(Path(result).read_text(encoding="utf-8"))
+            if any(row.get("error") for row in predictions):
+                timing["status"] = "failed"
+            record_prediction(timing, result, len(predictions), test_scope(split) if split else "")
 

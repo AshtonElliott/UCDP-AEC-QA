@@ -3,6 +3,8 @@ import io
 import sys
 from pathlib import Path
 
+from scripts.timings import RUNTIME_HEADING, runtime_section, timed, timed_run
+
 
 
 BASE_DIR = Path(__file__).resolve().parent
@@ -24,7 +26,11 @@ class MarkdownLogger:
 
     def save(self):
         from scripts.report_generator import merge_report
-        result = merge_report(self.previous_report, self.output.getvalue())
+        previous = self.previous_report.partition(f"\n{RUNTIME_HEADING}\n")[0]
+        result = merge_report(previous, self.output.getvalue())
+        runtime = runtime_section()
+        if runtime:
+            result = result.rstrip() + "\n\n" + runtime
         temporary = self.log_file.with_suffix('.md.tmp')
         try:
             temporary.write_text(result, encoding='utf-8')
@@ -83,22 +89,27 @@ def main():
         options = {'question_filter': args.q, 'model_filter': mode}
         if args.prediction_file:
             options['prediction_files'] = args.prediction_file
-        run_evaluation_pipeline(**options)
-
-    if args.report or args.all:
-        sys.stdout = MarkdownLogger(report_path)
-        from scripts.report_generator import generate_full_report  
-        generate_full_report(previous_report=sys.stdout.previous_report)
+        with timed("evaluation", workflow=mode, question=args.q or ""):
+            run_evaluation_pipeline(**options)
 
     if args.semantic or args.all:
         from scripts.semantic_diagnostic import run_comprehensive_evaluation
         run_comprehensive_evaluation()
 
-    if isinstance(sys.stdout, MarkdownLogger):
-        logger = sys.stdout
-        sys.stdout = logger.terminal
-        logger.save()
+    if args.report or args.all:
+        with timed("report", workflow=mode):
+            logger = MarkdownLogger(report_path)
+            sys.stdout = logger
+            try:
+                from scripts.report_generator import generate_full_report
+                generate_full_report(previous_report=logger.previous_report.partition(
+                    f"\n{RUNTIME_HEADING}\n")[0])
+            finally:
+                sys.stdout = logger.terminal
+            logger.save()
         print(f"\n[Run complete. Output saved directly to {report_path}]")
+
+
 
 if __name__ == "__main__":
     main()
