@@ -1,5 +1,6 @@
 import argparse
 import io
+import re
 import sys
 from pathlib import Path
 
@@ -10,15 +11,39 @@ from scripts.timings import RUNTIME_HEADING, runtime_section, timed, timed_run
 BASE_DIR = Path(__file__).resolve().parent
 RESULTS_DIR = BASE_DIR / 'data' / 'evaluation_results'
 
+def split_runtime(report):
+    before, heading, after = report.partition(f"\n{RUNTIME_HEADING}\n")
+    if not heading:
+        return report, ""
+    boundary = re.search(r"(?m)^(?:#{1,6} |---$)", after)
+    if boundary:
+        return before.rstrip() + "\n\n" + after[boundary.start():], RUNTIME_HEADING + "\n" + after[:boundary.start()]
+    return before.rstrip() + "\n", RUNTIME_HEADING + "\n" + after
+
+
+def insert_runtime(report, runtime):
+    if not runtime:
+        return report
+    from scripts.report_generator import report_tables
+
+    lines, tables = report_tables(report)
+    end = max((end for heading, (_, end, _) in tables.items() if "Leaderboard" in heading),
+              default=len(lines))
+    before = "\n".join(lines[:end]).rstrip()
+    after = "\n".join(lines[end:]).lstrip("\n")
+    result = before + "\n\n" + runtime.rstrip() + "\n"
+    return result + "\n" + after + "\n" if after else result
+
+
 class MarkdownLogger:
     def __init__(self, filename):
         self.terminal = sys.stdout
         self.log_file = Path(filename)
         self.log_file.parent.mkdir(parents=True, exist_ok=True)
         
-        self.previous_report = self.log_file.read_text(encoding='utf-8') if self.log_file.exists() else ''
+        previous = self.log_file.read_text(encoding='utf-8') if self.log_file.exists() else ''
+        self.previous_report, _ = split_runtime(previous)
         self.output = io.StringIO()
-        self.output.write("# LLM Evaluation Report\n")
 
     def write(self, message):
         self.terminal.write(message)
@@ -26,11 +51,8 @@ class MarkdownLogger:
 
     def save(self):
         from scripts.report_generator import merge_report
-        previous = self.previous_report.partition(f"\n{RUNTIME_HEADING}\n")[0]
-        result = merge_report(previous, self.output.getvalue())
-        runtime = runtime_section()
-        if runtime:
-            result = result.rstrip() + "\n\n" + runtime
+        result = merge_report(self.previous_report, self.output.getvalue())
+        result = insert_runtime(result, runtime_section())
         temporary = self.log_file.with_suffix('.md.tmp')
         try:
             temporary.write_text(result, encoding='utf-8')
@@ -102,8 +124,7 @@ def main():
             sys.stdout = logger
             try:
                 from scripts.report_generator import generate_full_report
-                generate_full_report(previous_report=logger.previous_report.partition(
-                    f"\n{RUNTIME_HEADING}\n")[0])
+                generate_full_report(previous_report=logger.previous_report)
             finally:
                 sys.stdout = logger.terminal
             logger.save()

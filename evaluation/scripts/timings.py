@@ -136,6 +136,7 @@ def format_duration(seconds):
 
 def runtime_section():
     from .dataset_splits import SPLITS_PATH
+    from .report_generator import report_model_and_method
 
     if not TIMINGS_PATH.is_file() or not SPLITS_PATH.is_file():
         return ""
@@ -193,9 +194,7 @@ def runtime_section():
             method = f"{row['prompt'].title()} ({thinking})"
         total = (format_duration(elapsed + sum(preparation))
                  if all(seconds is not None for seconds in preparation) else "—")
-        model = row["model"]
-        if row["variant"] == "finetuned":
-            model += " [fine-tuned]"
+        model, method = report_model_and_method(row["model"], method, row["variant"])
         fields = [model, row["question"], method, str(articles),
                   format_duration(elapsed), total, rate]
         if mixed_hardware:
