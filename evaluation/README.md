@@ -10,7 +10,7 @@ To guarantee perfect reproducibility across different machines, this project use
 * Install `uv` globally on your system.
 
 **Initialization:**
-You do not need to manually create a virtual environment or run standard `pip install`. Simply navigate to this folder in your terminal and run:
+You do not need to manually create a virtual environment or run standard `pip install`. From the repository root, run:
 
 ```bash
 uv sync
@@ -27,9 +27,11 @@ The workspace is organized into a modular, production-ready layout:
     evaluation/
     ├── data/                       # 📂 Inputs/Outputs 
     │   ├── completed_grading/      # Human 1-5 evaluation sheets
-    │   ├── evaluation_results/     # Final markdown reports and JSON artifacts
     │   ├── grading_templates/      # Blind pilot sampling matrices
-    │   └── raw_inputs/             # Raw JSON inferences and Ground Truth files
+    │   ├── label_studio_export/    # Raw human annotations
+    │   ├── groundtruth/            # Consensus ground truth and conflict diagnostics
+    │   ├── predictions/            # Model predictions by type and method
+    │   └── evaluation_results/     # Computed metrics and metadata
     ├── scripts/                    # 📂 Core evaluation logic & analytics
     │   ├── blind_sampler.py        # Generates blind grading sheets
     │   ├── calculate_correlation.py# Runs Spearman correlations (Human vs. Metric)
@@ -40,47 +42,44 @@ The workspace is organized into a modular, production-ready layout:
     ├── temp_utility_scripts/       # 📂 Throwaway data generation & parsing tools
     ├── assets/                     # 📂 Output folder for generated PNG charts
     ├── main.py                     # 🚀 Master pipeline execution script
-    ├── pyproject.toml
     └── README.md
 
 ---
 
 ## 3. Data Preparation
 
-Before running the evaluation pipeline, you must populate the `data/raw_inputs/` folder with both the AI predictions and the human ground truth data.
+Before evaluation, place consensus annotations in `data/groundtruth/` and predictions in the appropriate subfolder of `data/predictions/`.
 
 **Step 1: Download the LLM Inferences**
 The AI-generated answers are stored externally due to file size. 
 1. Navigate to our shared Box space.
 2. Download the raw LLM inference JSON files (e.g., `gemma3.4b_results.json`, `llama3.1.8b_results.json`).
-3. Place all of these files directly into the `data/raw_inputs/` directory.
+3. Place generative predictions in `data/predictions/raw_NT/`, `raw_T/`, `cookbook_NT/`, or `cookbook_T/` according to prompting and thinking mode. ConfliBERT writes to `data/predictions/extractive/`.
 
 **Step 2: Build the Ground Truth**
 The pipeline requires a finalized "consensus" ground truth to score the models against.
-1. Download the raw human annotation exports from Label Studio.
-2. Run the consensus generation script to merge conflicting human annotations into a single source of truth. 
-3. **Important:** You must use the `--q` flag to generate the ground truth for each specific question track so they save correctly as `ground_truth_q1.json` and `ground_truth_q2.json`.
+1. Download the raw human annotation exports from Label Studio into `data/label_studio_export/`.
+2. From the repository root, run the consensus script to generate ground truth for both exports. Add `--q 1` or `--q 2` to process just one question.
 
 ```bash
-uv run scripts/consensus.py --q 1
-uv run scripts/consensus.py --q 2
+uv run python evaluation/scripts/consensus.py
 ```
 
-*Make sure the final output files are moved into the `data/raw_inputs/` directory before proceeding.*
+The consensus script writes the final ground truth to `data/groundtruth/`.
 
 ---
 
 ## 4. Running the Master Pipeline
 
-Once your data is prepared, you can generate the full evaluation report and build the visual assets by executing the master script from the root `evaluation` directory:
+Once your data is prepared, you can generate the full evaluation report and build the visual assets by executing the master script from the repository root:
 
 ```bash
-uv run main.py --pipeline
+uv run python evaluation/main.py --pipeline
 ```
 
 **Add-On Modifier Flags:**
 * `--q [1 or 2]` : Filters the pipeline to only evaluate a specific question track. **This flag cannot run alone.** You must pair it with a primary execution flag.
-  * *Example:* `uv run main.py --pipeline --q 2`
+  * *Example:* `uv run python evaluation/main.py --pipeline --q 2`
 
 ---
 
@@ -105,3 +104,16 @@ These metrics rely on exact string matching or word-level overlap.
 Because LLMs naturally paraphrase, lexical metrics often falsely penalize correct reasoning. We use semantic approximations to capture true contextual understanding:
 * **Standard BERTScore:** Uses the `microsoft/deberta-large-mnli` model to calculate cross-contextual semantic similarity, scoring every predicted span against the ground truth to catch valid paraphrasing (e.g., "air raid" vs "airstrike").
 * **Deduped BERTScore:** Removes redundant spans generated within the same document before passing them through DeBERTa, preventing models from artificially inflating their semantic scores via extreme verbosity.
+## Fine-tuned evaluation splits
+
+Evaluation excludes training and validation documents from all compared models
+for each question. Documents are matched by ID and normalized article text.
+When several fine-tuned models are present, their development sets are combined.
+
+Fine-tuning saves this list in `finetune_info.json`. Successful inference writes
+`<prediction stem>.evaluation.json` beside the predictions. Keep both files;
+evaluation rejects missing metadata or a checksum mismatch.
+
+After updating, regenerate predictions from a checkpoint with a saved development
+list and rerun `--pipeline --report`. Scores from a different split are discarded.
+Validation documents are excluded because they were used to select the checkpoint.

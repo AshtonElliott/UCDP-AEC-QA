@@ -1,5 +1,6 @@
 import sys
 import json
+import hashlib
 import re
 import time
 import warnings
@@ -9,7 +10,9 @@ from pathlib import Path
 from scipy.optimize import linear_sum_assignment
 
 
-from scripts.core import EvaluationEngine 
+from scripts.core import EvaluationEngine
+from scripts.evaluation_split import article_hash, development_manifest, evaluation_exclusions, prediction_hash, scope_name
+from scripts.dataset_splits import load_split
 
 warnings.filterwarnings("ignore")
 
@@ -37,25 +40,46 @@ UCDP_EVENT_FIELDS = (
     "location_where_name",
 )
 
-def discover_llm_files(data_dir):
+def discover_llm_files(data_dir, model_filter="all"):
     llm_files_by_question = defaultdict(dict)
     
-    subdirs = ["raw_NT", "raw_T", "cookbook_NT", "cookbook_T"]
-    for subdir in subdirs:
-        dir_path = data_dir / subdir
-        if not dir_path.exists(): continue
-        
-        for filepath in dir_path.glob("*.json"):
-            match = re.search(r"^(.*?)_results(\d*)(_cb)?(_NT|_T)?\.json$", filepath.name, re.IGNORECASE)
-            if match:
-                raw_model_name = match.group(1).replace("_", " ").replace("-", " ").title() 
-                q_num = int(match.group(2)) if match.group(2) else 1 
-                
-                strategy = "cookbook" if "cookbook" in subdir else "raw"
-                thinking = "T" if subdir.endswith("_T") else "NT"
-                
-                llm_files_by_question[q_num][(raw_model_name, strategy, thinking)] = filepath
-                
+    # Check generative LLM files
+    if model_filter in ["generative", "all"]:
+        subdirs = ["raw_NT", "raw_T", "cookbook_NT", "cookbook_T"]
+        for subdir in subdirs:
+            dir_path = data_dir / "predictions" / subdir
+            if not dir_path.exists(): continue
+            
+            for filepath in sorted(dir_path.glob("*.json")):
+                match = re.search(r"^(.*?)_results(\d*)(_cb)?(_NT|_T)?\.json$", filepath.name, re.IGNORECASE)
+                if match:
+                    raw_model_name = match.group(1).replace("_", " ").replace("-", " ").title() 
+                    q_num = int(match.group(2)) if match.group(2) else 1 
+                    
+                    strategy = "cookbook" if "cookbook" in subdir else "raw"
+                    thinking = "T" if subdir.endswith("_T") else "NT"
+                    model_type = "generative"
+                    
+                    llm_files_by_question[q_num][(raw_model_name, strategy, thinking, model_type)] = filepath
+
+    # Check BERT model files
+    if model_filter in ["bert", "all"]:
+        bert_dir = data_dir / "predictions" / "extractive"
+        if bert_dir.exists():
+            for filepath in sorted(bert_dir.glob("*.json")):
+                match = re.search(r"^(BERT|ConfliBERT)[-_](.*?)[-_](squad[12])_results(\d*)\.json$", filepath.name, re.IGNORECASE)
+                if match:
+                    prefix = "ConfliBERT" if "confli" in match.group(1).lower() else "BERT"
+                    variant = match.group(2).lower().replace("_", "-")
+                    canonical_model_name = f"{prefix}-{variant}"
+                    q_num = int(match.group(4)) if match.group(4) else 1
+                    
+                    strategy = "extractive"
+                    thinking = "N/A"
+                    model_type = "bert"
+                    
+                    llm_files_by_question[q_num][(canonical_model_name, strategy, thinking, model_type)] = filepath
+                    
     return llm_files_by_question
 
 def load_ground_truth_map(filepath):
@@ -78,29 +102,64 @@ def load_ground_truth_map(filepath):
         }
     return gt_map
 
-def evaluate_models_globally(model_files, gt_map, q_num):
+def evaluate_models_globally(model_files, gt_map, q_num, exclusions=None, *, require_full_coverage=False):
+    if exclusions is None:
+        exclusions = evaluation_exclusions(model_files, q_num)
+    excluded_ids, excluded_hashes = exclusions
+    evaluation_scope = scope_name(excluded_ids, excluded_hashes)
+    gt_map = {
+        article: entry for article, entry in gt_map.items()
+        if str(entry["event"].get("id")) not in excluded_ids
+        and article_hash(article) not in excluded_hashes
+    }
+    if not gt_map:
+        raise ValueError(f"No unseen evaluation documents remain for Q{q_num}.")
+    print(f"    -> Q{q_num}: {len(gt_map)} eligible documents ({evaluation_scope.split(':')[0]}).",
+          file=sys.stderr)
     master_records = []
     
     bert_queue_std = []
     std_cross_pairs = []
     
-    for (model_name, strategy, thinking), filepath in model_files.items():
-        if not filepath.exists(): continue
+    for key, filepath in model_files.items():
+        if not filepath.exists():
+            if require_full_coverage:
+                raise FileNotFoundError(filepath)
+            continue
+        
+        model_name, strategy, thinking = key[0], key[1], key[2]
+        model_type = key[3] if len(key) > 3 else ("bert" if any(b in model_name.lower() for b in ['bert', 'confli']) else "generative")
         
         try:
             with filepath.open('r', encoding='utf-8') as f: 
                 predictions = json.load(f)
         except (json.JSONDecodeError, ValueError) as e:
+            if require_full_coverage:
+                raise ValueError(f"Invalid predictions in {filepath.name}") from e
             print(f"\n[CRITICAL WARNING] Skipping malformed file {str(filepath)}: {str(e)}", file=sys.stderr)
             continue
             
+        seen_ids = set()
         for pred_entry in predictions:
             article_text = pred_entry.get('source_article', '').strip()
             
             # Rigorous match check - Skip extra inferences that don't belong in the consensus GT set
             if article_text not in gt_map: continue
+            if str(pred_entry.get("id")) in excluded_ids or article_hash(article_text) in excluded_hashes:
+                continue
             
             gt_entry = gt_map[article_text]
+            if require_full_coverage:
+                doc_id = str(gt_entry["event"]["id"])
+                if str(pred_entry.get("id")) != doc_id or doc_id in seen_ids:
+                    raise ValueError(f"{filepath.name}: mismatched or duplicate prediction for test ID {doc_id}.")
+                seen_ids.add(doc_id)
+            if pred_entry.get("error"):
+                doc_id = gt_entry["event"].get("id")
+                raise ValueError(
+                    f"{filepath.name}: inference failed for Q{q_num} test document {doc_id}: "
+                    f"{pred_entry['error']}. Rerun inference before evaluating."
+                )
             gold_spans = gt_entry["answer_labels"]
             pred_spans = pred_entry.get('answer_labels', pred_entry.get('model_spans', [])) 
 
@@ -126,7 +185,8 @@ def evaluate_models_globally(model_files, gt_map, q_num):
             rec_id = len(master_records)
             record = {
                 **gt_entry["event"],
-                "model": model_name, "strategy": strategy, "thinking": thinking, "question": q_num, "article": article_text,
+                "model": model_name, "strategy": strategy, "thinking": thinking, "model_type": model_type, "question": q_num, "article": article_text,
+                "evaluation_scope": evaluation_scope,
                 "has_ans": has_ans, "has_pred": has_pred,
                 "g_texts": g_texts, "p_texts": p_texts,
                 "g_labels": [str(g.get('labels', [])) for g in gold_spans],
@@ -145,9 +205,14 @@ def evaluate_models_globally(model_files, gt_map, q_num):
                 if not t: continue
                 ls = g.get('labels', [])
                 if isinstance(ls, list):
-                    for l in ls: g_tups.add((t, str(l).strip()))
-                elif isinstance(ls, str): g_tups.add((t, ls.strip()))
-                else: g_tups.add((t, "no_label"))
+                    for l in ls:
+                        lbl = str(l).strip()
+                        g_tups.add((t, lbl.title() if lbl.lower() != "no_label" else "no_label"))
+                elif isinstance(ls, str):
+                    lbl = ls.strip()
+                    g_tups.add((t, lbl.title() if lbl.lower() != "no_label" else "no_label"))
+                else:
+                    g_tups.add((t, "no_label"))
                     
             p_tups = set()
             for p in pred_spans:
@@ -155,9 +220,14 @@ def evaluate_models_globally(model_files, gt_map, q_num):
                 if not t: continue
                 ls = p.get('labels', [])
                 if isinstance(ls, list):
-                    for l in ls: p_tups.add((t, str(l).strip()))
-                elif isinstance(ls, str): p_tups.add((t, ls.strip()))
-                else: p_tups.add((t, "no_label"))
+                    for l in ls:
+                        lbl = str(l).strip()
+                        p_tups.add((t, lbl.title() if lbl.lower() != "no_label" else "no_label"))
+                elif isinstance(ls, str):
+                    lbl = ls.strip()
+                    p_tups.add((t, lbl.title() if lbl.lower() != "no_label" else "no_label"))
+                else:
+                    p_tups.add((t, "no_label"))
                     
             cat_stats = defaultdict(lambda: {"TP": 0, "FP": 0, "FN": 0})
             for t, l in g_tups:
@@ -207,6 +277,9 @@ def evaluate_models_globally(model_files, gt_map, q_num):
 
             master_records.append(record)
 
+        if require_full_coverage and len(seen_ids) != len(gt_map):
+            raise ValueError(f"{filepath.name}: scored {len(seen_ids)} of {len(gt_map)} test articles.")
+
     print(f"    -> Pushing batched matrix to GPU...", file=sys.stderr, flush=True)
     global_f1_std = EvaluationEngine.run_global_bertscore_backend([x[0] for x in std_cross_pairs], [x[1] for x in std_cross_pairs]) if std_cross_pairs else []
     
@@ -232,18 +305,41 @@ def evaluate_models_globally(model_files, gt_map, q_num):
             
     return master_records
 
-def run_evaluation_pipeline(question_filter=None):
+def model_result_key(record):
+    return (str(record['question']), record['model'],
+            record.get('strategy', 'raw'), record.get('thinking', 'NT'))
+
+
+def run_evaluation_pipeline(question_filter=None, model_filter="all", prediction_files=None):
     pipeline_start_time = time.time()
-    llm_files = discover_llm_files(DATA_DIR)
+    llm_files = discover_llm_files(DATA_DIR, model_filter=model_filter)
+    if prediction_files is not None:
+        requested = set(prediction_files)
+        llm_files = {
+            q: {key: path for key, path in files.items() if path.name in requested}
+            for q, files in llm_files.items() if question_filter in (None, q)
+        }
+        llm_files = {q: files for q, files in llm_files.items() if files}
+        found = {path.name for files in llm_files.values() for path in files.values()}
+        if missing := requested - found:
+            raise ValueError(f"Missing requested predictions: {', '.join(sorted(missing))}")
     
     RESULTS_DIR.mkdir(parents=True, exist_ok=True)
     (BASE_DIR / "assets").mkdir(parents=True, exist_ok=True)
     
+    artifact_path = RESULTS_DIR / "master_evaluation_artifact.json"
+    meta_path = RESULTS_DIR / "pipeline_metadata.json"
+    existing_records = json.loads(artifact_path.read_text(encoding='utf-8')) if artifact_path.exists() else []
+    metadata = json.loads(meta_path.read_text(encoding='utf-8')) if meta_path.exists() else {}
+    signatures = metadata.get('input_signatures', {})
+    existing_keys = {model_result_key(record) for record in existing_records}
     all_records = []
-    
+    # Keep exclusions consistent across model-type filters.
+    all_model_files = discover_llm_files(DATA_DIR, model_filter="all")
+
     for q_num, model_files in sorted(llm_files.items()):
         if question_filter is not None and q_num != question_filter: continue
-        print(f"\n--- Computing Metrics for Question {q_num} ---", file=sys.stderr)
+        print(f"\n--- Computing Metrics for Question {q_num} (Mode: {model_filter}) ---", file=sys.stderr)
         
         gt_paths = [
             DATA_DIR / 'raw_inputs' / f'ground_truth_q{q_num}.json',
@@ -257,25 +353,67 @@ def run_evaluation_pipeline(question_filter=None):
             print(f"  [ERROR] No ground truth file found for Q{q_num}.", file=sys.stderr)
             continue
             
+        with found_path.open(encoding='utf-8') as f:
+            split_records = json.load(f)
+        split = load_split(q_num, split_records)
+        test_ids = set(split['test_ids'])
         gt_map = load_ground_truth_map(found_path)
+        gt_map = {article: entry for article, entry in gt_map.items()
+                  if str(entry['event'].get('id')) in test_ids}
+        if prediction_files is not None:
+            mapped_ids = {str(entry['event'].get('id')) for entry in gt_map.values()}
+            if mapped_ids != test_ids:
+                raise ValueError(f"Q{q_num}: ground truth matches {len(mapped_ids)} of {len(test_ids)} test IDs.")
         if not gt_map: continue
         
-        all_records.extend(evaluate_models_globally(model_files, gt_map, q_num))
+        exclusion_files = model_files if prediction_files is not None else all_model_files.get(q_num, model_files)
+        exclusions = evaluation_exclusions(exclusion_files, q_num)
+        if exclusions[0] & test_ids:
+            raise ValueError('Evaluation predictions were trained on saved test documents.')
+        development = set(split['train_ids']) | set(split['val_ids'])
+        manifest_docs = [{'id': row['id'], 'context': row.get('source_article', row.get('context', ''))}
+                         for row in split_records if str(row['id']) in development]
+        hashes = set(development_manifest(manifest_docs)['development_article_hashes'])
+        exclusions = (exclusions[0] | development, exclusions[1] | hashes)
+        if prediction_files is not None and any(article_hash(article) in exclusions[1] for article in gt_map):
+            raise ValueError(f"Q{q_num}: a test article matches excluded development text.")
+        scope = scope_name(*exclusions)
+        changed_files, changed_signatures = {}, {}
+        for identity, path in model_files.items():
+            model, strategy, thinking, _ = identity
+            key = (str(q_num), model, strategy, thinking)
+            signature_key = json.dumps(key)
+            signature_inputs = [prediction_hash(path), split['dataset_sha256'], scope,
+                                prediction_files is not None, "reject_inference_errors"]
+            digest = hashlib.sha256(json.dumps(signature_inputs).encode()).hexdigest()
+            if key not in existing_keys or signatures.get(signature_key) != digest:
+                changed_files[identity] = path
+                changed_signatures[key] = digest
+        if changed_files:
+            options = {"require_full_coverage": True} if prediction_files is not None else {}
+            records = evaluate_models_globally(changed_files, gt_map, q_num, exclusions, **options)
+            all_records.extend(records)
+            for key in {model_result_key(record) for record in records}:
+                signatures[json.dumps(key)] = changed_signatures[key]
     
     if not all_records:
-        print("\n[FATAL] Pipeline failed to parse any records. Check your data paths.", file=sys.stderr)
+        print("No new evaluation results; saved model scores are unchanged.", file=sys.stderr)
         return
 
-    artifact_path = RESULTS_DIR / "master_evaluation_artifact.json"
+    updated_keys = {model_result_key(record) for record in all_records}
+    kept_records = [record for record in existing_records if model_result_key(record) not in updated_keys]
+    all_records = kept_records + all_records
+    print(f"Preserved {len(kept_records)} records; updated {len(updated_keys)} model/question results.", file=sys.stderr)
+
     with artifact_path.open("w", encoding="utf-8") as f:
         json.dump(all_records, f, indent=4)
         
     total_time = round(time.time() - pipeline_start_time, 2)
     
     # Save the pipeline execution time to a meta file so the report generator can pull it
-    meta_path = RESULTS_DIR / "pipeline_metadata.json"
+    metadata.update(compute_time_seconds=total_time, input_signatures=signatures)
     with meta_path.open("w", encoding="utf-8") as f:
-        json.dump({"compute_time_seconds": total_time}, f, indent=4)
+        json.dump(metadata, f, indent=4)
         
     print(f"[Compute Complete] GPU Pipeline Execution Time: {total_time} seconds", file=sys.stderr)
 

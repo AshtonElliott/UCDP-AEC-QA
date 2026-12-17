@@ -85,7 +85,7 @@ def build_scalable_consensus_dataset(input_path, output_path):
         for freq_dict in annotator_freqs:
             all_unique_spans.update(freq_dict.keys())
             
-        for span_key in all_unique_spans:
+        for span_key in sorted(all_unique_spans):
             text, labels = span_key
             
             counts = [freq_dict.get(span_key, 0) for freq_dict in annotator_freqs]
