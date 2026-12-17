@@ -14,8 +14,7 @@ Then, navigate to this section of the cloned repo.
 
 In order to use the QA here, your document must be in JSON format. If your files are in JSONL, we have JSONL to json conversion script in the main section of this repo.
 
-Use the shared environment defined in `../evaluation/pyproject.toml` and
-`../evaluation/uv.lock` for training, prediction, and evaluation. Install uv once:
+Use the shared environment defined by `pyproject.toml` and `uv.lock` at the repository root for training, prediction, and evaluation. Install uv once:
 
 ```powershell
 python -m pip install uv
@@ -24,10 +23,10 @@ python -m pip install uv
 ## Dataset splits
 
 Keep the full datasets in `../evaluation/data/groundtruth/ground_truth_q1.json`
-and `ground_truth_q2.json`. From this folder, create or validate the shared split:
+and `ground_truth_q2.json`. From the repository root, create or validate the shared split:
 
 ```powershell
-python -m uv run --project ..\evaluation python TrainingSample.py
+python -m uv run python ConfliBERT-AEC-QA/TrainingSample.py
 ```
 
 `splits.json` stores train, validation and test IDs plus the seed and dataset
@@ -43,10 +42,10 @@ Model 1 is scratch uncased; model 2 is scratch cased.
 
 ## Running ConfliBERT-QA
 
-From the `ConfliBERT-AEC-QA` folder, train, tune, predict, and evaluate:
+From the repository root, train, tune, predict, and evaluate:
 
 ```powershell
-uv run --project ..\evaluation python MasterConfliBERTQA.py run --q both --model all --epochs 5 --report
+uv run python ConfliBERT-AEC-QA/MasterConfliBERTQA.py run --q both --model all --epochs 5 --report
 ```
 
 Use `--q 1` or `--q 2` for a single question, and `--model 1`
@@ -58,8 +57,8 @@ that stage. Pass `--report` to `run` or `evaluate` to update the shared report.
 For example, resume Q1 model 4 after training and tuning:
 
 ```powershell
-uv run --project ..\evaluation python MasterConfliBERTQA.py predict --q 1 --model 4
-uv run --project ..\evaluation python MasterConfliBERTQA.py evaluate --q 1 --model 4 --report
+uv run python ConfliBERT-AEC-QA/MasterConfliBERTQA.py predict --q 1 --model 4
+uv run python ConfliBERT-AEC-QA/MasterConfliBERTQA.py evaluate --q 1 --model 4 --report
 ```
 
 uv selects and synchronizes the project environment once. Every child process
@@ -73,7 +72,7 @@ Use `run --original` to tune the pretrained QA models on the same validation
 split, then predict and evaluate on the same test split. It skips weight training.
 
 ```powershell
-uv run --project ..\evaluation python MasterConfliBERTQA.py run --original --q both --model all --report
+uv run python ConfliBERT-AEC-QA/MasterConfliBERTQA.py run --original --q both --model all --report
 ```
 
 Use `tune --original`, `predict --original`, or `evaluate --original` to run
@@ -97,10 +96,10 @@ After installing uv, you will need to direct the uv cache to the same folder as 
 export UV_CACHE_DIR=$PWD/.uv-cache
 ```
 
-Then, regardless of which commands you want to use, swap all windows pathing to unix pathing like below:
+From the repository root, run:
 
 ```powershell
-uv run --project ../evaluation python MasterConfliBERTQA.py run --q both --model 1 --epochs 5 --report
+uv run python ConfliBERT-AEC-QA/MasterConfliBERTQA.py run --q both --model 1 --epochs 5 --report
 ```
 
 ## Export tuned thresholds
