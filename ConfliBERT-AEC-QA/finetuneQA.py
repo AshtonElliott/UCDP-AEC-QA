@@ -347,6 +347,15 @@ def finetune_qa(train_json, base_model, output_dir, question=1, epochs=3, lr=3e-
     trainer = Trainer(**trainer_kwargs)
     Path(output_dir, 'tuned_params.json').unlink(missing_ok=True)
     trainer.train()
+    state = trainer.state
+    best_epoch = None
+    if state.best_model_checkpoint:
+        best_step = int(Path(state.best_model_checkpoint).name.rsplit("-", 1)[-1])
+        best_epoch = next(
+            (entry["epoch"] for entry in reversed(state.log_history)
+             if entry.get("step") == best_step and "eval_loss" in entry),
+            None,
+        )
 
     os.makedirs(output_dir, exist_ok=True)
     trainer.save_model(output_dir)
@@ -358,6 +367,7 @@ def finetune_qa(train_json, base_model, output_dir, question=1, epochs=3, lr=3e-
         'base_model': base_id,
         'train_data': os.path.abspath(train_json),
         'epochs': epochs, 'learning_rate': lr, 'batch_size': batch_size,
+        'best_epoch': best_epoch, 'best_validation_loss': state.best_metric,
         'grad_accum': grad_accum, 'seed': seed, 'split_seed': split['seed'],
         'dataset_sha256': split['dataset_sha256'],
         'window': app.QA_WINDOW, 'stride': app.QA_STRIDE,
