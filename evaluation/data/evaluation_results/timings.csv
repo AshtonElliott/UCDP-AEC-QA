@@ -88,3 +88,169 @@ evaluation,,1,,58.184488,,NVIDIA RTX 500 Ada Generation Laptop GPU,,,,,,bert,d87
 evaluation,,2,,22.996502,,NVIDIA RTX 500 Ada Generation Laptop GPU,,,,,,bert,d8708f4bd93541a9a052806517db8d56,2026-12-17T15:17:11+00:00,,,,ok
 report,,,,0.496383,,NVIDIA RTX 500 Ada Generation Laptop GPU,,,,,,bert,d8708f4bd93541a9a052806517db8d56,2026-12-17T15:17:34+00:00,,,,ok
 total,,,,2394.809512,,NVIDIA RTX 500 Ada Generation Laptop GPU,,,,,,extractive,d8708f4bd93541a9a052806517db8d56,2026-12-17T14:37:38+00:00,,,,ok
+training,ConfliBERT scr-uncased,1,finetuned,25.936953,96,NVIDIA H200 NVL,5,8,,,,extractive,6c9cab26885e40ebb90baeda0465ead9,2026-12-17T21:17:08+00:00,,,,ok
+training,ConfliBERT scr-cased,1,finetuned,19.668102,96,NVIDIA H200 NVL,5,8,,,,extractive,6c9cab26885e40ebb90baeda0465ead9,2026-12-17T21:17:34+00:00,,,,ok
+training,ConfliBERT cont-uncased,1,finetuned,20.000086,96,NVIDIA H200 NVL,5,8,,,,extractive,6c9cab26885e40ebb90baeda0465ead9,2026-12-17T21:17:54+00:00,,,,ok
+training,ConfliBERT cont-cased,1,finetuned,20.885463,96,NVIDIA H200 NVL,5,8,,,,extractive,6c9cab26885e40ebb90baeda0465ead9,2026-12-17T21:18:14+00:00,,,,ok
+training,BERT Base Cased,1,finetuned,19.854128,96,NVIDIA H200 NVL,5,8,,,,extractive,6c9cab26885e40ebb90baeda0465ead9,2026-12-17T21:18:36+00:00,,,,ok
+training,BERT Base Uncased,1,finetuned,20.288679,96,NVIDIA H200 NVL,5,8,,,,extractive,6c9cab26885e40ebb90baeda0465ead9,2026-12-17T21:18:56+00:00,,,,ok
+train,,1,finetuned,243.304454,,NVIDIA H200 NVL,,,,,,extractive,6c9cab26885e40ebb90baeda0465ead9,2026-12-17T21:15:23+00:00,,,,ok
+training,ConfliBERT scr-uncased,2,finetuned,14.082251,90,NVIDIA H200 NVL,5,8,,,,extractive,6c9cab26885e40ebb90baeda0465ead9,2026-12-17T21:20:23+00:00,,,,ok
+training,ConfliBERT scr-cased,2,finetuned,13.233583,90,NVIDIA H200 NVL,5,8,,,,extractive,6c9cab26885e40ebb90baeda0465ead9,2026-12-17T21:20:38+00:00,,,,ok
+training,ConfliBERT cont-uncased,2,finetuned,16.015730,90,NVIDIA H200 NVL,5,8,,,,extractive,6c9cab26885e40ebb90baeda0465ead9,2026-12-17T21:20:51+00:00,,,,ok
+training,ConfliBERT cont-cased,2,finetuned,14.455180,90,NVIDIA H200 NVL,5,8,,,,extractive,6c9cab26885e40ebb90baeda0465ead9,2026-12-17T21:21:08+00:00,,,,ok
+training,BERT Base Cased,2,finetuned,13.826842,90,NVIDIA H200 NVL,5,8,,,,extractive,6c9cab26885e40ebb90baeda0465ead9,2026-12-17T21:21:22+00:00,,,,ok
+training,BERT Base Uncased,2,finetuned,15.455977,90,NVIDIA H200 NVL,5,8,,,,extractive,6c9cab26885e40ebb90baeda0465ead9,2026-12-17T21:21:37+00:00,,,,ok
+train,,2,finetuned,149.271208,,NVIDIA H200 NVL,,,,,,extractive,6c9cab26885e40ebb90baeda0465ead9,2026-12-17T21:19:26+00:00,,,,ok
+validation_inference,ConfliBERT scr-uncased,1,finetuned,5.404927,95,NVIDIA H200 NVL,,8,,,,extractive,6c9cab26885e40ebb90baeda0465ead9,2026-12-17T21:23:00+00:00,,,,ok
+threshold_sweep,ConfliBERT scr-uncased,1,finetuned,0.108071,95,NVIDIA H200 NVL,,,,,,extractive,6c9cab26885e40ebb90baeda0465ead9,2026-12-17T21:23:06+00:00,,,,ok
+validation_inference,ConfliBERT scr-cased,1,finetuned,4.111034,95,NVIDIA H200 NVL,,8,,,,extractive,6c9cab26885e40ebb90baeda0465ead9,2026-12-17T21:23:06+00:00,,,,ok
+threshold_sweep,ConfliBERT scr-cased,1,finetuned,0.116927,95,NVIDIA H200 NVL,,,,,,extractive,6c9cab26885e40ebb90baeda0465ead9,2026-12-17T21:23:10+00:00,,,,ok
+validation_inference,ConfliBERT cont-uncased,1,finetuned,4.768402,95,NVIDIA H200 NVL,,8,,,,extractive,6c9cab26885e40ebb90baeda0465ead9,2026-12-17T21:23:10+00:00,,,,ok
+threshold_sweep,ConfliBERT cont-uncased,1,finetuned,0.137532,95,NVIDIA H200 NVL,,,,,,extractive,6c9cab26885e40ebb90baeda0465ead9,2026-12-17T21:23:15+00:00,,,,ok
+validation_inference,ConfliBERT cont-cased,1,finetuned,4.911164,95,NVIDIA H200 NVL,,8,,,,extractive,6c9cab26885e40ebb90baeda0465ead9,2026-12-17T21:23:15+00:00,,,,ok
+threshold_sweep,ConfliBERT cont-cased,1,finetuned,0.114755,95,NVIDIA H200 NVL,,,,,,extractive,6c9cab26885e40ebb90baeda0465ead9,2026-12-17T21:23:20+00:00,,,,ok
+validation_inference,BERT Base Cased,1,finetuned,2.580822,95,NVIDIA H200 NVL,,8,,,,extractive,6c9cab26885e40ebb90baeda0465ead9,2026-12-17T21:23:20+00:00,,,,ok
+threshold_sweep,BERT Base Cased,1,finetuned,0.126833,95,NVIDIA H200 NVL,,,,,,extractive,6c9cab26885e40ebb90baeda0465ead9,2026-12-17T21:23:23+00:00,,,,ok
+validation_inference,BERT Base Uncased,1,finetuned,2.300882,95,NVIDIA H200 NVL,,8,,,,extractive,6c9cab26885e40ebb90baeda0465ead9,2026-12-17T21:23:23+00:00,,,,ok
+threshold_sweep,BERT Base Uncased,1,finetuned,0.110721,95,NVIDIA H200 NVL,,,,,,extractive,6c9cab26885e40ebb90baeda0465ead9,2026-12-17T21:23:25+00:00,,,,ok
+tune,,1,finetuned,92.828185,,NVIDIA H200 NVL,,,,,,extractive,6c9cab26885e40ebb90baeda0465ead9,2026-12-17T21:21:55+00:00,,,,ok
+validation_inference,ConfliBERT scr-uncased,2,finetuned,2.547540,91,NVIDIA H200 NVL,,8,,,,extractive,6c9cab26885e40ebb90baeda0465ead9,2026-12-17T21:24:29+00:00,,,,ok
+threshold_sweep,ConfliBERT scr-uncased,2,finetuned,0.032632,91,NVIDIA H200 NVL,,,,,,extractive,6c9cab26885e40ebb90baeda0465ead9,2026-12-17T21:24:31+00:00,,,,ok
+validation_inference,ConfliBERT scr-cased,2,finetuned,1.634728,91,NVIDIA H200 NVL,,8,,,,extractive,6c9cab26885e40ebb90baeda0465ead9,2026-12-17T21:24:31+00:00,,,,ok
+threshold_sweep,ConfliBERT scr-cased,2,finetuned,0.034112,91,NVIDIA H200 NVL,,,,,,extractive,6c9cab26885e40ebb90baeda0465ead9,2026-12-17T21:24:33+00:00,,,,ok
+validation_inference,ConfliBERT cont-uncased,2,finetuned,1.730105,91,NVIDIA H200 NVL,,8,,,,extractive,6c9cab26885e40ebb90baeda0465ead9,2026-12-17T21:24:33+00:00,,,,ok
+threshold_sweep,ConfliBERT cont-uncased,2,finetuned,0.033387,91,NVIDIA H200 NVL,,,,,,extractive,6c9cab26885e40ebb90baeda0465ead9,2026-12-17T21:24:35+00:00,,,,ok
+validation_inference,ConfliBERT cont-cased,2,finetuned,1.874298,91,NVIDIA H200 NVL,,8,,,,extractive,6c9cab26885e40ebb90baeda0465ead9,2026-12-17T21:24:35+00:00,,,,ok
+threshold_sweep,ConfliBERT cont-cased,2,finetuned,0.031104,91,NVIDIA H200 NVL,,,,,,extractive,6c9cab26885e40ebb90baeda0465ead9,2026-12-17T21:24:37+00:00,,,,ok
+validation_inference,BERT Base Cased,2,finetuned,1.712561,91,NVIDIA H200 NVL,,8,,,,extractive,6c9cab26885e40ebb90baeda0465ead9,2026-12-17T21:24:37+00:00,,,,ok
+threshold_sweep,BERT Base Cased,2,finetuned,0.033205,91,NVIDIA H200 NVL,,,,,,extractive,6c9cab26885e40ebb90baeda0465ead9,2026-12-17T21:24:39+00:00,,,,ok
+validation_inference,BERT Base Uncased,2,finetuned,1.612315,91,NVIDIA H200 NVL,,8,,,,extractive,6c9cab26885e40ebb90baeda0465ead9,2026-12-17T21:24:39+00:00,,,,ok
+threshold_sweep,BERT Base Uncased,2,finetuned,0.036182,91,NVIDIA H200 NVL,,,,,,extractive,6c9cab26885e40ebb90baeda0465ead9,2026-12-17T21:24:41+00:00,,,,ok
+tune,,2,finetuned,74.029252,,NVIDIA H200 NVL,,,,,,extractive,6c9cab26885e40ebb90baeda0465ead9,2026-12-17T21:23:28+00:00,,,,ok
+threshold_export,,,,0.495222,,NVIDIA H200 NVL,,,,,,extractive,6c9cab26885e40ebb90baeda0465ead9,2026-12-17T21:24:42+00:00,,,,ok
+model_load,ConfliBERT scr-uncased,1,finetuned,0.633526,,NVIDIA H200 NVL,,,,,,extractive,6c9cab26885e40ebb90baeda0465ead9,2026-12-17T21:25:34+00:00,,,,ok
+inference,ConfliBERT scr-uncased,1,finetuned,12.453347,763,NVIDIA H200 NVL,,8,,,,extractive,6c9cab26885e40ebb90baeda0465ead9,2026-12-17T21:25:34+00:00,,,,ok
+prediction,ConfliBERT scr-uncased,1,finetuned,13.271928,763,NVIDIA H200 NVL,,8,,,,extractive,6c9cab26885e40ebb90baeda0465ead9,2026-12-17T21:25:34+00:00,evaluation/data/predictions/extractive/ConfliBERT-scr-uncased-ft-squad2_results.json,74bff70f6dfadf48ae19eec6754d9c9129b2df356a32631a5bca2d4988563904,1ddbe4933e993803ff1af31bcfd0ff07be06a658fdb94d56b525ff166bc15642,ok
+model_load,ConfliBERT scr-cased,1,finetuned,0.092313,,NVIDIA H200 NVL,,,,,,extractive,6c9cab26885e40ebb90baeda0465ead9,2026-12-17T21:25:47+00:00,,,,ok
+inference,ConfliBERT scr-cased,1,finetuned,12.187273,763,NVIDIA H200 NVL,,8,,,,extractive,6c9cab26885e40ebb90baeda0465ead9,2026-12-17T21:25:47+00:00,,,,ok
+prediction,ConfliBERT scr-cased,1,finetuned,12.441401,763,NVIDIA H200 NVL,,8,,,,extractive,6c9cab26885e40ebb90baeda0465ead9,2026-12-17T21:25:47+00:00,evaluation/data/predictions/extractive/ConfliBERT-scr-cased-ft-squad2_results.json,937b1ffb5347c59f0da470cd27ec82f26978d89de8840974affb07eef8a16cb0,1ddbe4933e993803ff1af31bcfd0ff07be06a658fdb94d56b525ff166bc15642,ok
+model_load,ConfliBERT cont-uncased,1,finetuned,0.361287,,NVIDIA H200 NVL,,,,,,extractive,6c9cab26885e40ebb90baeda0465ead9,2026-12-17T21:26:00+00:00,,,,ok
+inference,ConfliBERT cont-uncased,1,finetuned,12.575123,763,NVIDIA H200 NVL,,8,,,,extractive,6c9cab26885e40ebb90baeda0465ead9,2026-12-17T21:26:00+00:00,,,,ok
+prediction,ConfliBERT cont-uncased,1,finetuned,13.134113,763,NVIDIA H200 NVL,,8,,,,extractive,6c9cab26885e40ebb90baeda0465ead9,2026-12-17T21:26:00+00:00,evaluation/data/predictions/extractive/ConfliBERT-cont-uncased-ft-squad2_results.json,b10b3a66ab83b386c79a528edad79889f549fdd9d54060af3023f6b67be78b8a,1ddbe4933e993803ff1af31bcfd0ff07be06a658fdb94d56b525ff166bc15642,ok
+model_load,ConfliBERT cont-cased,1,finetuned,0.348137,,NVIDIA H200 NVL,,,,,,extractive,6c9cab26885e40ebb90baeda0465ead9,2026-12-17T21:26:13+00:00,,,,ok
+inference,ConfliBERT cont-cased,1,finetuned,12.599058,763,NVIDIA H200 NVL,,8,,,,extractive,6c9cab26885e40ebb90baeda0465ead9,2026-12-17T21:26:13+00:00,,,,ok
+prediction,ConfliBERT cont-cased,1,finetuned,13.144273,763,NVIDIA H200 NVL,,8,,,,extractive,6c9cab26885e40ebb90baeda0465ead9,2026-12-17T21:26:13+00:00,evaluation/data/predictions/extractive/ConfliBERT-cont-cased-ft-squad2_results.json,ff6bed6b084500d89035a5fdf689186c7facfc545fd5a60f011264c7bff35129,1ddbe4933e993803ff1af31bcfd0ff07be06a658fdb94d56b525ff166bc15642,ok
+model_load,BERT Base Cased,1,finetuned,0.340268,,NVIDIA H200 NVL,,,,,,extractive,6c9cab26885e40ebb90baeda0465ead9,2026-12-17T21:26:26+00:00,,,,ok
+inference,BERT Base Cased,1,finetuned,12.593420,763,NVIDIA H200 NVL,,8,,,,extractive,6c9cab26885e40ebb90baeda0465ead9,2026-12-17T21:26:26+00:00,,,,ok
+prediction,BERT Base Cased,1,finetuned,13.084790,763,NVIDIA H200 NVL,,8,,,,extractive,6c9cab26885e40ebb90baeda0465ead9,2026-12-17T21:26:26+00:00,evaluation/data/predictions/extractive/BERT-base-cased-ft-squad2_results.json,a82f6798c18b835496e611b3d9fbe015a25ca07234c011dd334257ee83d4f00e,1ddbe4933e993803ff1af31bcfd0ff07be06a658fdb94d56b525ff166bc15642,ok
+model_load,BERT Base Uncased,1,finetuned,0.334301,,NVIDIA H200 NVL,,,,,,extractive,6c9cab26885e40ebb90baeda0465ead9,2026-12-17T21:26:39+00:00,,,,ok
+inference,BERT Base Uncased,1,finetuned,12.478856,763,NVIDIA H200 NVL,,8,,,,extractive,6c9cab26885e40ebb90baeda0465ead9,2026-12-17T21:26:39+00:00,,,,ok
+prediction,BERT Base Uncased,1,finetuned,12.976100,763,NVIDIA H200 NVL,,8,,,,extractive,6c9cab26885e40ebb90baeda0465ead9,2026-12-17T21:26:39+00:00,evaluation/data/predictions/extractive/BERT-base-uncased-ft-squad2_results.json,290496df452a098c028679123858eae7aa0fc2c6e60f96f6a86fbda4abcebffc,1ddbe4933e993803ff1af31bcfd0ff07be06a658fdb94d56b525ff166bc15642,ok
+predict,,1,finetuned,130.588179,,NVIDIA H200 NVL,,,,,,extractive,6c9cab26885e40ebb90baeda0465ead9,2026-12-17T21:24:43+00:00,,,,ok
+model_load,ConfliBERT scr-uncased,2,finetuned,0.599992,,NVIDIA H200 NVL,,,,,,extractive,6c9cab26885e40ebb90baeda0465ead9,2026-12-17T21:27:43+00:00,,,,ok
+inference,ConfliBERT scr-uncased,2,finetuned,15.884276,725,NVIDIA H200 NVL,,8,,,,extractive,6c9cab26885e40ebb90baeda0465ead9,2026-12-17T21:27:44+00:00,,,,ok
+prediction,ConfliBERT scr-uncased,2,finetuned,16.647529,725,NVIDIA H200 NVL,,8,,,,extractive,6c9cab26885e40ebb90baeda0465ead9,2026-12-17T21:27:43+00:00,evaluation/data/predictions/extractive/ConfliBERT-scr-uncased-ft-squad2_results2.json,1d9ceafe818e32edd0cac969c646454722b01180a55cc9164ca32cf9ad09ac01,b203039cada8e5e852713b61256c03d89418810647773d0380646f1ac911b581,ok
+model_load,ConfliBERT scr-cased,2,finetuned,0.084015,,NVIDIA H200 NVL,,,,,,extractive,6c9cab26885e40ebb90baeda0465ead9,2026-12-17T21:28:00+00:00,,,,ok
+inference,ConfliBERT scr-cased,2,finetuned,10.303052,725,NVIDIA H200 NVL,,8,,,,extractive,6c9cab26885e40ebb90baeda0465ead9,2026-12-17T21:28:00+00:00,,,,ok
+prediction,ConfliBERT scr-cased,2,finetuned,10.529303,725,NVIDIA H200 NVL,,8,,,,extractive,6c9cab26885e40ebb90baeda0465ead9,2026-12-17T21:28:00+00:00,evaluation/data/predictions/extractive/ConfliBERT-scr-cased-ft-squad2_results2.json,fa7a9a39bf79e128f523ff7e8d662a4b96ce1401ef8b192ec11f2a82dc6267a6,b203039cada8e5e852713b61256c03d89418810647773d0380646f1ac911b581,ok
+model_load,ConfliBERT cont-uncased,2,finetuned,0.359873,,NVIDIA H200 NVL,,,,,,extractive,6c9cab26885e40ebb90baeda0465ead9,2026-12-17T21:28:10+00:00,,,,ok
+inference,ConfliBERT cont-uncased,2,finetuned,11.108595,725,NVIDIA H200 NVL,,8,,,,extractive,6c9cab26885e40ebb90baeda0465ead9,2026-12-17T21:28:10+00:00,,,,ok
+prediction,ConfliBERT cont-uncased,2,finetuned,11.625306,725,NVIDIA H200 NVL,,8,,,,extractive,6c9cab26885e40ebb90baeda0465ead9,2026-12-17T21:28:10+00:00,evaluation/data/predictions/extractive/ConfliBERT-cont-uncased-ft-squad2_results2.json,ebdc85b75c81243c65ec4fc7a4040051420ae2d5f36a7cf1388bd889351370b9,b203039cada8e5e852713b61256c03d89418810647773d0380646f1ac911b581,ok
+model_load,ConfliBERT cont-cased,2,finetuned,0.338008,,NVIDIA H200 NVL,,,,,,extractive,6c9cab26885e40ebb90baeda0465ead9,2026-12-17T21:28:22+00:00,,,,ok
+inference,ConfliBERT cont-cased,2,finetuned,11.140824,725,NVIDIA H200 NVL,,8,,,,extractive,6c9cab26885e40ebb90baeda0465ead9,2026-12-17T21:28:22+00:00,,,,ok
+prediction,ConfliBERT cont-cased,2,finetuned,11.606582,725,NVIDIA H200 NVL,,8,,,,extractive,6c9cab26885e40ebb90baeda0465ead9,2026-12-17T21:28:22+00:00,evaluation/data/predictions/extractive/ConfliBERT-cont-cased-ft-squad2_results2.json,1565f4c9c23459f4cb75300ed6a856bc878b24b64cf47db1600bbeb3afa20c32,b203039cada8e5e852713b61256c03d89418810647773d0380646f1ac911b581,ok
+model_load,BERT Base Cased,2,finetuned,0.326260,,NVIDIA H200 NVL,,,,,,extractive,6c9cab26885e40ebb90baeda0465ead9,2026-12-17T21:28:33+00:00,,,,ok
+inference,BERT Base Cased,2,finetuned,10.436987,725,NVIDIA H200 NVL,,8,,,,extractive,6c9cab26885e40ebb90baeda0465ead9,2026-12-17T21:28:34+00:00,,,,ok
+prediction,BERT Base Cased,2,finetuned,10.937058,725,NVIDIA H200 NVL,,8,,,,extractive,6c9cab26885e40ebb90baeda0465ead9,2026-12-17T21:28:33+00:00,evaluation/data/predictions/extractive/BERT-base-cased-ft-squad2_results2.json,43a0ee5bc852ee57ce6c0dc1010e691ef919bd003a42383d94947c92efd8f83f,b203039cada8e5e852713b61256c03d89418810647773d0380646f1ac911b581,ok
+model_load,BERT Base Uncased,2,finetuned,3.244103,,NVIDIA H200 NVL,,,,,,extractive,6c9cab26885e40ebb90baeda0465ead9,2026-12-17T21:28:44+00:00,,,,ok
+inference,BERT Base Uncased,2,finetuned,10.546894,725,NVIDIA H200 NVL,,8,,,,extractive,6c9cab26885e40ebb90baeda0465ead9,2026-12-17T21:28:48+00:00,,,,ok
+prediction,BERT Base Uncased,2,finetuned,13.926229,725,NVIDIA H200 NVL,,8,,,,extractive,6c9cab26885e40ebb90baeda0465ead9,2026-12-17T21:28:44+00:00,evaluation/data/predictions/extractive/BERT-base-uncased-ft-squad2_results2.json,1ee44d93ae2dd7c4c07045a124cbcb2b57359ea5bdb547749d87664949e3eb6d,b203039cada8e5e852713b61256c03d89418810647773d0380646f1ac911b581,ok
+predict,,2,finetuned,126.419692,,NVIDIA H200 NVL,,,,,,extractive,6c9cab26885e40ebb90baeda0465ead9,2026-12-17T21:26:53+00:00,,,,ok
+evaluation,,1,,23.522626,,NVIDIA H200 NVL,,,,,,bert,6c9cab26885e40ebb90baeda0465ead9,2026-12-17T21:29:38+00:00,,,,ok
+evaluation,,2,,22.928773,,NVIDIA H200 NVL,,,,,,bert,6c9cab26885e40ebb90baeda0465ead9,2026-12-17T21:30:40+00:00,,,,ok
+report,,,,5.249359,,NVIDIA H200 NVL,,,,,,bert,6c9cab26885e40ebb90baeda0465ead9,2026-12-17T21:31:03+00:00,,,,ok
+total,,,,1279.706070,,NVIDIA H200 NVL,,,,,,extractive,6c9cab26885e40ebb90baeda0465ead9,2026-12-17T21:09:50+00:00,,,,ok
+training,ConfliBERT scr-uncased,1,finetuned,24.830055,96,NVIDIA H200 NVL,5,8,,,,extractive,1cba8162e9e04d83b65d73062e446781,2026-12-17T21:46:36+00:00,,,,ok
+training,ConfliBERT scr-cased,1,finetuned,22.041694,96,NVIDIA H200 NVL,5,8,,,,extractive,1cba8162e9e04d83b65d73062e446781,2026-12-17T21:47:01+00:00,,,,ok
+training,ConfliBERT cont-uncased,1,finetuned,22.554099,96,NVIDIA H200 NVL,5,8,,,,extractive,1cba8162e9e04d83b65d73062e446781,2026-12-17T21:47:24+00:00,,,,ok
+training,ConfliBERT cont-cased,1,finetuned,20.854391,96,NVIDIA H200 NVL,5,8,,,,extractive,1cba8162e9e04d83b65d73062e446781,2026-12-17T21:47:47+00:00,,,,ok
+training,BERT Base Cased,1,finetuned,24.093316,96,NVIDIA H200 NVL,5,8,,,,extractive,1cba8162e9e04d83b65d73062e446781,2026-12-17T21:48:08+00:00,,,,ok
+training,BERT Base Uncased,1,finetuned,19.149016,96,NVIDIA H200 NVL,5,8,,,,extractive,1cba8162e9e04d83b65d73062e446781,2026-12-17T21:48:32+00:00,,,,ok
+train,,1,finetuned,194.092295,,NVIDIA H200 NVL,,,,,,extractive,1cba8162e9e04d83b65d73062e446781,2026-12-17T21:45:44+00:00,,,,ok
+training,ConfliBERT scr-uncased,2,finetuned,14.988089,90,NVIDIA H200 NVL,5,8,,,,extractive,1cba8162e9e04d83b65d73062e446781,2026-12-17T21:49:51+00:00,,,,ok
+training,ConfliBERT scr-cased,2,finetuned,16.061314,90,NVIDIA H200 NVL,5,8,,,,extractive,1cba8162e9e04d83b65d73062e446781,2026-12-17T21:50:07+00:00,,,,ok
+training,ConfliBERT cont-uncased,2,finetuned,15.056868,90,NVIDIA H200 NVL,5,8,,,,extractive,1cba8162e9e04d83b65d73062e446781,2026-12-17T21:50:23+00:00,,,,ok
+training,ConfliBERT cont-cased,2,finetuned,13.548535,90,NVIDIA H200 NVL,5,8,,,,extractive,1cba8162e9e04d83b65d73062e446781,2026-12-17T21:50:38+00:00,,,,ok
+training,BERT Base Cased,2,finetuned,16.018507,90,NVIDIA H200 NVL,5,8,,,,extractive,1cba8162e9e04d83b65d73062e446781,2026-12-17T21:50:52+00:00,,,,ok
+training,BERT Base Uncased,2,finetuned,13.686667,90,NVIDIA H200 NVL,5,8,,,,extractive,1cba8162e9e04d83b65d73062e446781,2026-12-17T21:51:08+00:00,,,,ok
+train,,2,finetuned,145.747266,,NVIDIA H200 NVL,,,,,,extractive,1cba8162e9e04d83b65d73062e446781,2026-12-17T21:48:58+00:00,,,,ok
+validation_inference,ConfliBERT scr-uncased,1,finetuned,5.567135,95,NVIDIA H200 NVL,,8,,,,extractive,1cba8162e9e04d83b65d73062e446781,2026-12-17T21:52:20+00:00,,,,ok
+threshold_sweep,ConfliBERT scr-uncased,1,finetuned,0.109194,95,NVIDIA H200 NVL,,,,,,extractive,1cba8162e9e04d83b65d73062e446781,2026-12-17T21:52:25+00:00,,,,ok
+validation_inference,ConfliBERT scr-cased,1,finetuned,5.344623,95,NVIDIA H200 NVL,,8,,,,extractive,1cba8162e9e04d83b65d73062e446781,2026-12-17T21:52:25+00:00,,,,ok
+threshold_sweep,ConfliBERT scr-cased,1,finetuned,0.119069,95,NVIDIA H200 NVL,,,,,,extractive,1cba8162e9e04d83b65d73062e446781,2026-12-17T21:52:31+00:00,,,,ok
+validation_inference,ConfliBERT cont-uncased,1,finetuned,4.480899,95,NVIDIA H200 NVL,,8,,,,extractive,1cba8162e9e04d83b65d73062e446781,2026-12-17T21:52:31+00:00,,,,ok
+threshold_sweep,ConfliBERT cont-uncased,1,finetuned,0.135337,95,NVIDIA H200 NVL,,,,,,extractive,1cba8162e9e04d83b65d73062e446781,2026-12-17T21:52:36+00:00,,,,ok
+validation_inference,ConfliBERT cont-cased,1,finetuned,4.717946,95,NVIDIA H200 NVL,,8,,,,extractive,1cba8162e9e04d83b65d73062e446781,2026-12-17T21:52:36+00:00,,,,ok
+threshold_sweep,ConfliBERT cont-cased,1,finetuned,0.118787,95,NVIDIA H200 NVL,,,,,,extractive,1cba8162e9e04d83b65d73062e446781,2026-12-17T21:52:40+00:00,,,,ok
+validation_inference,BERT Base Cased,1,finetuned,4.764187,95,NVIDIA H200 NVL,,8,,,,extractive,1cba8162e9e04d83b65d73062e446781,2026-12-17T21:52:41+00:00,,,,ok
+threshold_sweep,BERT Base Cased,1,finetuned,0.128175,95,NVIDIA H200 NVL,,,,,,extractive,1cba8162e9e04d83b65d73062e446781,2026-12-17T21:52:45+00:00,,,,ok
+validation_inference,BERT Base Uncased,1,finetuned,2.510576,95,NVIDIA H200 NVL,,8,,,,extractive,1cba8162e9e04d83b65d73062e446781,2026-12-17T21:52:46+00:00,,,,ok
+threshold_sweep,BERT Base Uncased,1,finetuned,0.111193,95,NVIDIA H200 NVL,,,,,,extractive,1cba8162e9e04d83b65d73062e446781,2026-12-17T21:52:48+00:00,,,,ok
+tune,,1,finetuned,86.071588,,NVIDIA H200 NVL,,,,,,extractive,1cba8162e9e04d83b65d73062e446781,2026-12-17T21:51:24+00:00,,,,ok
+validation_inference,ConfliBERT scr-uncased,2,finetuned,1.842561,91,NVIDIA H200 NVL,,8,,,,extractive,1cba8162e9e04d83b65d73062e446781,2026-12-17T21:53:41+00:00,,,,ok
+threshold_sweep,ConfliBERT scr-uncased,2,finetuned,0.032989,91,NVIDIA H200 NVL,,,,,,extractive,1cba8162e9e04d83b65d73062e446781,2026-12-17T21:53:43+00:00,,,,ok
+validation_inference,ConfliBERT scr-cased,2,finetuned,1.428875,91,NVIDIA H200 NVL,,8,,,,extractive,1cba8162e9e04d83b65d73062e446781,2026-12-17T21:53:43+00:00,,,,ok
+threshold_sweep,ConfliBERT scr-cased,2,finetuned,0.034268,91,NVIDIA H200 NVL,,,,,,extractive,1cba8162e9e04d83b65d73062e446781,2026-12-17T21:53:45+00:00,,,,ok
+validation_inference,ConfliBERT cont-uncased,2,finetuned,1.820557,91,NVIDIA H200 NVL,,8,,,,extractive,1cba8162e9e04d83b65d73062e446781,2026-12-17T21:53:45+00:00,,,,ok
+threshold_sweep,ConfliBERT cont-uncased,2,finetuned,0.033474,91,NVIDIA H200 NVL,,,,,,extractive,1cba8162e9e04d83b65d73062e446781,2026-12-17T21:53:46+00:00,,,,ok
+validation_inference,ConfliBERT cont-cased,2,finetuned,1.718246,91,NVIDIA H200 NVL,,8,,,,extractive,1cba8162e9e04d83b65d73062e446781,2026-12-17T21:53:47+00:00,,,,ok
+threshold_sweep,ConfliBERT cont-cased,2,finetuned,0.030725,91,NVIDIA H200 NVL,,,,,,extractive,1cba8162e9e04d83b65d73062e446781,2026-12-17T21:53:48+00:00,,,,ok
+validation_inference,BERT Base Cased,2,finetuned,1.819206,91,NVIDIA H200 NVL,,8,,,,extractive,1cba8162e9e04d83b65d73062e446781,2026-12-17T21:53:48+00:00,,,,ok
+threshold_sweep,BERT Base Cased,2,finetuned,0.032735,91,NVIDIA H200 NVL,,,,,,extractive,1cba8162e9e04d83b65d73062e446781,2026-12-17T21:53:50+00:00,,,,ok
+validation_inference,BERT Base Uncased,2,finetuned,1.741787,91,NVIDIA H200 NVL,,8,,,,extractive,1cba8162e9e04d83b65d73062e446781,2026-12-17T21:53:50+00:00,,,,ok
+threshold_sweep,BERT Base Uncased,2,finetuned,0.036616,91,NVIDIA H200 NVL,,,,,,extractive,1cba8162e9e04d83b65d73062e446781,2026-12-17T21:53:52+00:00,,,,ok
+tune,,2,finetuned,63.743278,,NVIDIA H200 NVL,,,,,,extractive,1cba8162e9e04d83b65d73062e446781,2026-12-17T21:52:50+00:00,,,,ok
+threshold_export,,,,0.450946,,NVIDIA H200 NVL,,,,,,extractive,1cba8162e9e04d83b65d73062e446781,2026-12-17T21:53:54+00:00,,,,ok
+model_load,ConfliBERT scr-uncased,1,finetuned,0.584617,,NVIDIA H200 NVL,,,,,,extractive,1cba8162e9e04d83b65d73062e446781,2026-12-17T21:54:45+00:00,,,,ok
+inference,ConfliBERT scr-uncased,1,finetuned,12.495539,763,NVIDIA H200 NVL,,8,,,,extractive,1cba8162e9e04d83b65d73062e446781,2026-12-17T21:54:45+00:00,,,,ok
+prediction,ConfliBERT scr-uncased,1,finetuned,13.265305,763,NVIDIA H200 NVL,,8,,,,extractive,1cba8162e9e04d83b65d73062e446781,2026-12-17T21:54:45+00:00,evaluation/data/predictions/extractive/ConfliBERT-scr-uncased-ft-squad2_results.json,d4ab49e08bead05a8ef6e7ed61bae24e21939986cfdb321f46159fbd4cbf8051,1ddbe4933e993803ff1af31bcfd0ff07be06a658fdb94d56b525ff166bc15642,ok
+model_load,ConfliBERT scr-cased,1,finetuned,0.087771,,NVIDIA H200 NVL,,,,,,extractive,1cba8162e9e04d83b65d73062e446781,2026-12-17T21:54:58+00:00,,,,ok
+inference,ConfliBERT scr-cased,1,finetuned,12.462929,763,NVIDIA H200 NVL,,8,,,,extractive,1cba8162e9e04d83b65d73062e446781,2026-12-17T21:54:58+00:00,,,,ok
+prediction,ConfliBERT scr-cased,1,finetuned,12.714919,763,NVIDIA H200 NVL,,8,,,,extractive,1cba8162e9e04d83b65d73062e446781,2026-12-17T21:54:58+00:00,evaluation/data/predictions/extractive/ConfliBERT-scr-cased-ft-squad2_results.json,3346a7001d802a484a692c46cb6336d695f43fe0cafb2323656f3eff25d36b49,1ddbe4933e993803ff1af31bcfd0ff07be06a658fdb94d56b525ff166bc15642,ok
+model_load,ConfliBERT cont-uncased,1,finetuned,0.366447,,NVIDIA H200 NVL,,,,,,extractive,1cba8162e9e04d83b65d73062e446781,2026-12-17T21:55:11+00:00,,,,ok
+inference,ConfliBERT cont-uncased,1,finetuned,12.688375,763,NVIDIA H200 NVL,,8,,,,extractive,1cba8162e9e04d83b65d73062e446781,2026-12-17T21:55:11+00:00,,,,ok
+prediction,ConfliBERT cont-uncased,1,finetuned,13.226204,763,NVIDIA H200 NVL,,8,,,,extractive,1cba8162e9e04d83b65d73062e446781,2026-12-17T21:55:11+00:00,evaluation/data/predictions/extractive/ConfliBERT-cont-uncased-ft-squad2_results.json,2b3e0cf79d04598fe65218cbb711e457cec274d347a25438f95a468a1034c836,1ddbe4933e993803ff1af31bcfd0ff07be06a658fdb94d56b525ff166bc15642,ok
+model_load,ConfliBERT cont-cased,1,finetuned,0.348526,,NVIDIA H200 NVL,,,,,,extractive,1cba8162e9e04d83b65d73062e446781,2026-12-17T21:55:24+00:00,,,,ok
+inference,ConfliBERT cont-cased,1,finetuned,12.849104,763,NVIDIA H200 NVL,,8,,,,extractive,1cba8162e9e04d83b65d73062e446781,2026-12-17T21:55:24+00:00,,,,ok
+prediction,ConfliBERT cont-cased,1,finetuned,13.372713,763,NVIDIA H200 NVL,,8,,,,extractive,1cba8162e9e04d83b65d73062e446781,2026-12-17T21:55:24+00:00,evaluation/data/predictions/extractive/ConfliBERT-cont-cased-ft-squad2_results.json,52b77924fe9fab3e3f7bdbe40bb0534ef60867a1d4ea9fcb8592eeced081cf49,1ddbe4933e993803ff1af31bcfd0ff07be06a658fdb94d56b525ff166bc15642,ok
+model_load,BERT Base Cased,1,finetuned,0.345766,,NVIDIA H200 NVL,,,,,,extractive,1cba8162e9e04d83b65d73062e446781,2026-12-17T21:55:38+00:00,,,,ok
+inference,BERT Base Cased,1,finetuned,12.686433,763,NVIDIA H200 NVL,,8,,,,extractive,1cba8162e9e04d83b65d73062e446781,2026-12-17T21:55:38+00:00,,,,ok
+prediction,BERT Base Cased,1,finetuned,13.213677,763,NVIDIA H200 NVL,,8,,,,extractive,1cba8162e9e04d83b65d73062e446781,2026-12-17T21:55:38+00:00,evaluation/data/predictions/extractive/BERT-base-cased-ft-squad2_results.json,ff3cb6ddc0a2d836ff9ab5ad11ef2ef1b4413d5ffdd39be0d08005a6ac1081bd,1ddbe4933e993803ff1af31bcfd0ff07be06a658fdb94d56b525ff166bc15642,ok
+model_load,BERT Base Uncased,1,finetuned,0.313057,,NVIDIA H200 NVL,,,,,,extractive,1cba8162e9e04d83b65d73062e446781,2026-12-17T21:55:51+00:00,,,,ok
+inference,BERT Base Uncased,1,finetuned,12.637122,763,NVIDIA H200 NVL,,8,,,,extractive,1cba8162e9e04d83b65d73062e446781,2026-12-17T21:55:51+00:00,,,,ok
+prediction,BERT Base Uncased,1,finetuned,13.353410,763,NVIDIA H200 NVL,,8,,,,extractive,1cba8162e9e04d83b65d73062e446781,2026-12-17T21:55:51+00:00,evaluation/data/predictions/extractive/BERT-base-uncased-ft-squad2_results.json,e4f773f314236bac4a3b52c6c9cae05292a0125ce1654f128bf8239c4247317a,1ddbe4933e993803ff1af31bcfd0ff07be06a658fdb94d56b525ff166bc15642,ok
+predict,,1,finetuned,131.341188,,NVIDIA H200 NVL,,,,,,extractive,1cba8162e9e04d83b65d73062e446781,2026-12-17T21:53:54+00:00,,,,ok
+model_load,ConfliBERT scr-uncased,2,finetuned,0.551506,,NVIDIA H200 NVL,,,,,,extractive,1cba8162e9e04d83b65d73062e446781,2026-12-17T21:56:52+00:00,,,,ok
+inference,ConfliBERT scr-uncased,2,finetuned,13.869751,725,NVIDIA H200 NVL,,8,,,,extractive,1cba8162e9e04d83b65d73062e446781,2026-12-17T21:56:53+00:00,,,,ok
+prediction,ConfliBERT scr-uncased,2,finetuned,14.584400,725,NVIDIA H200 NVL,,8,,,,extractive,1cba8162e9e04d83b65d73062e446781,2026-12-17T21:56:52+00:00,evaluation/data/predictions/extractive/ConfliBERT-scr-uncased-ft-squad2_results2.json,4b2cfeca77df46f81bc7e740628d9783f5b1eb05d9597e1e64c6592732465e76,b203039cada8e5e852713b61256c03d89418810647773d0380646f1ac911b581,ok
+model_load,ConfliBERT scr-cased,2,finetuned,0.083027,,NVIDIA H200 NVL,,,,,,extractive,1cba8162e9e04d83b65d73062e446781,2026-12-17T21:57:07+00:00,,,,ok
+inference,ConfliBERT scr-cased,2,finetuned,10.434654,725,NVIDIA H200 NVL,,8,,,,extractive,1cba8162e9e04d83b65d73062e446781,2026-12-17T21:57:07+00:00,,,,ok
+prediction,ConfliBERT scr-cased,2,finetuned,10.665130,725,NVIDIA H200 NVL,,8,,,,extractive,1cba8162e9e04d83b65d73062e446781,2026-12-17T21:57:07+00:00,evaluation/data/predictions/extractive/ConfliBERT-scr-cased-ft-squad2_results2.json,fa7a9a39bf79e128f523ff7e8d662a4b96ce1401ef8b192ec11f2a82dc6267a6,b203039cada8e5e852713b61256c03d89418810647773d0380646f1ac911b581,ok
+model_load,ConfliBERT cont-uncased,2,finetuned,0.358388,,NVIDIA H200 NVL,,,,,,extractive,1cba8162e9e04d83b65d73062e446781,2026-12-17T21:57:18+00:00,,,,ok
+inference,ConfliBERT cont-uncased,2,finetuned,11.290070,725,NVIDIA H200 NVL,,8,,,,extractive,1cba8162e9e04d83b65d73062e446781,2026-12-17T21:57:18+00:00,,,,ok
+prediction,ConfliBERT cont-uncased,2,finetuned,11.798766,725,NVIDIA H200 NVL,,8,,,,extractive,1cba8162e9e04d83b65d73062e446781,2026-12-17T21:57:18+00:00,evaluation/data/predictions/extractive/ConfliBERT-cont-uncased-ft-squad2_results2.json,bcab732804ad018c6a97c0370d8df3d6802112395b9de8267cebb3bffec80455,b203039cada8e5e852713b61256c03d89418810647773d0380646f1ac911b581,ok
+model_load,ConfliBERT cont-cased,2,finetuned,0.339656,,NVIDIA H200 NVL,,,,,,extractive,1cba8162e9e04d83b65d73062e446781,2026-12-17T21:57:29+00:00,,,,ok
+inference,ConfliBERT cont-cased,2,finetuned,10.662101,725,NVIDIA H200 NVL,,8,,,,extractive,1cba8162e9e04d83b65d73062e446781,2026-12-17T21:57:30+00:00,,,,ok
+prediction,ConfliBERT cont-cased,2,finetuned,11.141510,725,NVIDIA H200 NVL,,8,,,,extractive,1cba8162e9e04d83b65d73062e446781,2026-12-17T21:57:29+00:00,evaluation/data/predictions/extractive/ConfliBERT-cont-cased-ft-squad2_results2.json,5c918644c1849359e297925760e4cbaf7fdb2aba3d78f067a5996785c03a2e20,b203039cada8e5e852713b61256c03d89418810647773d0380646f1ac911b581,ok
+model_load,BERT Base Cased,2,finetuned,0.357531,,NVIDIA H200 NVL,,,,,,extractive,1cba8162e9e04d83b65d73062e446781,2026-12-17T21:57:41+00:00,,,,ok
+inference,BERT Base Cased,2,finetuned,10.570675,725,NVIDIA H200 NVL,,8,,,,extractive,1cba8162e9e04d83b65d73062e446781,2026-12-17T21:57:41+00:00,,,,ok
+prediction,BERT Base Cased,2,finetuned,11.064434,725,NVIDIA H200 NVL,,8,,,,extractive,1cba8162e9e04d83b65d73062e446781,2026-12-17T21:57:41+00:00,evaluation/data/predictions/extractive/BERT-base-cased-ft-squad2_results2.json,324e76aab6be9555aba16c7ed29cc3f9b2efd7d3456995da1e55dc4fe70f90bd,b203039cada8e5e852713b61256c03d89418810647773d0380646f1ac911b581,ok
+model_load,BERT Base Uncased,2,finetuned,0.338695,,NVIDIA H200 NVL,,,,,,extractive,1cba8162e9e04d83b65d73062e446781,2026-12-17T21:57:52+00:00,,,,ok
+inference,BERT Base Uncased,2,finetuned,10.741937,725,NVIDIA H200 NVL,,8,,,,extractive,1cba8162e9e04d83b65d73062e446781,2026-12-17T21:57:52+00:00,,,,ok
+prediction,BERT Base Uncased,2,finetuned,11.222451,725,NVIDIA H200 NVL,,8,,,,extractive,1cba8162e9e04d83b65d73062e446781,2026-12-17T21:57:52+00:00,evaluation/data/predictions/extractive/BERT-base-uncased-ft-squad2_results2.json,1ee44d93ae2dd7c4c07045a124cbcb2b57359ea5bdb547749d87664949e3eb6d,b203039cada8e5e852713b61256c03d89418810647773d0380646f1ac911b581,ok
+predict,,2,finetuned,118.813469,,NVIDIA H200 NVL,,,,,,extractive,1cba8162e9e04d83b65d73062e446781,2026-12-17T21:56:05+00:00,,,,ok
+evaluation,,1,,26.680124,,NVIDIA H200 NVL,,,,,,bert,1cba8162e9e04d83b65d73062e446781,2026-12-17T21:58:46+00:00,,,,ok
+evaluation,,2,,23.757953,,NVIDIA H200 NVL,,,,,,bert,1cba8162e9e04d83b65d73062e446781,2026-12-17T21:59:52+00:00,,,,ok
+report,,,,3.150144,,NVIDIA H200 NVL,,,,,,bert,1cba8162e9e04d83b65d73062e446781,2026-12-17T22:00:16+00:00,,,,ok
+total,,,,1051.313957,,NVIDIA H200 NVL,,,,,,extractive,1cba8162e9e04d83b65d73062e446781,2026-12-17T21:42:49+00:00,,,,ok

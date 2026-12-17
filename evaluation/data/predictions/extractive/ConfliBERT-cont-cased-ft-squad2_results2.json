@@ -18,7 +18,16 @@
     "location_adm2_name": "Zinjibār district",
     "location_root_name": "Yemen (North Yemen)",
     "location_where_name": "Zinjibār town",
-    "no_answer": "No Damage Detected"
+    "answer_labels": [
+      {
+        "text": "military equipment",
+        "start": 756,
+        "end": 774,
+        "labels": [
+          "Transportation/Marketing"
+        ]
+      }
+    ]
   },
   {
     "id": 100636,
@@ -39,7 +48,16 @@
     "location_adm2_name": "Guadalupe municipality",
     "location_root_name": "Mexico",
     "location_where_name": "",
-    "no_answer": "No Damage Detected"
+    "answer_labels": [
+      {
+        "text": ".",
+        "start": 1844,
+        "end": 1845,
+        "labels": [
+          "Other"
+        ]
+      }
+    ]
   },
   {
     "id": 205167,
@@ -141,7 +159,16 @@
     "location_adm2_name": "Derik district",
     "location_root_name": "Turkey",
     "location_where_name": "Derik town",
-    "no_answer": "No Damage Detected"
+    "answer_labels": [
+      {
+        "text": "government building",
+        "start": 286,
+        "end": 305,
+        "labels": [
+          "Government/Rebel"
+        ]
+      }
+    ]
   },
   {
     "id": 233419,
@@ -225,7 +252,16 @@
     "location_adm2_name": "Thepha district",
     "location_root_name": "Thailand",
     "location_where_name": "",
-    "no_answer": "No Damage Detected"
+    "answer_labels": [
+      {
+        "text": "vehicles",
+        "start": 196,
+        "end": 204,
+        "labels": [
+          "Transportation/Marketing"
+        ]
+      }
+    ]
   },
   {
     "id": 412640,
@@ -267,7 +303,16 @@
     "location_adm2_name": "Markaz as Suwayda district",
     "location_root_name": "Syria",
     "location_where_name": "Al Thaala town",
-    "no_answer": "No Damage Detected"
+    "answer_labels": [
+      {
+        "text": "positions",
+        "start": 321,
+        "end": 330,
+        "labels": [
+          "Government/Rebel"
+        ]
+      }
+    ]
   },
   {
     "id": 237995,
@@ -351,7 +396,16 @@
     "location_adm2_name": "",
     "location_root_name": "Philippines",
     "location_where_name": "Liguasan Marsh",
-    "no_answer": "No Damage Detected"
+    "answer_labels": [
+      {
+        "text": "camps",
+        "start": 328,
+        "end": 333,
+        "labels": [
+          "Government/Rebel"
+        ]
+      }
+    ]
   },
   {
     "id": 332249,
@@ -435,7 +489,16 @@
     "location_adm2_name": "Orakzai agency",
     "location_root_name": "Pakistan",
     "location_where_name": "Upper tehsil",
-    "no_answer": "No Damage Detected"
+    "answer_labels": [
+      {
+        "text": "madrasa",
+        "start": 223,
+        "end": 230,
+        "labels": [
+          "Other"
+        ]
+      }
+    ]
   },
   {
     "id": 207477,
@@ -479,19 +542,11 @@
     "location_where_name": "Pad Gam Pora village",
     "answer_labels": [
       {
-        "text": ".\nOn March 9, two Lashkar-e-Taiba (LeT) militants were killed in an encounter at Padgampora. A civilian was also killed in the incident.",
-        "start": 2029,
-        "end": 2165,
+        "text": "security picket",
+        "start": 367,
+        "end": 382,
         "labels": [
-          "Transportation/Marketing"
-        ]
-      },
-      {
-        "text": ".\nThe police have also seized a hand grenade and some ammunition, Pani said.",
-        "start": 1753,
-        "end": 1829,
-        "labels": [
-          "Transportation/Marketing"
+          "Government/Rebel"
         ]
       }
     ]
@@ -629,7 +684,16 @@
     "location_adm2_name": "Al Mukallā district",
     "location_root_name": "Yemen (North Yemen)",
     "location_where_name": "Al Mukallā town",
-    "no_answer": "No Damage Detected"
+    "answer_labels": [
+      {
+        "text": "army headquarters in the city and held some of its garrison hostage for several days before being overrun in fighting that left at least 10 people dead.\nIn February 2012, a suicide bomber blew up a vehicle outside the presidential palace",
+        "start": 576,
+        "end": 813,
+        "labels": [
+          "Government/Rebel"
+        ]
+      }
+    ]
   },
   {
     "id": 188372,
@@ -650,7 +714,16 @@
     "location_adm2_name": "North Waziristan",
     "location_root_name": "Pakistan",
     "location_where_name": "Tappi town",
-    "no_answer": "No Damage Detected"
+    "answer_labels": [
+      {
+        "text": "house",
+        "start": 320,
+        "end": 325,
+        "labels": [
+          "Other"
+        ]
+      }
+    ]
   },
   {
     "id": 226425,
@@ -808,65 +881,9 @@
     "location_where_name": "Şan‘ā’ city",
     "answer_labels": [
       {
-        "text": "market",
-        "start": 689,
-        "end": 695,
-        "labels": [
-          "Transportation/Marketing"
-        ]
-      },
-      {
-        "text": "trash container",
+        "text": "trash container exploded near a market",
         "start": 657,
-        "end": 672,
-        "labels": [
-          "Transportation/Marketing"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 177,
-        "end": 178,
-        "labels": [
-          "Transportation/Marketing"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 620,
-        "end": 621,
-        "labels": [
-          "Transportation/Marketing"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 1037,
-        "end": 1038,
-        "labels": [
-          "Other"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 318,
-        "end": 319,
-        "labels": [
-          "Transportation/Marketing"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 744,
-        "end": 745,
-        "labels": [
-          "Transportation/Marketing"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 469,
-        "end": 470,
+        "end": 695,
         "labels": [
           "Transportation/Marketing"
         ]
@@ -892,7 +909,16 @@
     "location_adm2_name": "Damascus district",
     "location_root_name": "Syria",
     "location_where_name": "Damascus city",
-    "no_answer": "No Damage Detected"
+    "answer_labels": [
+      {
+        "text": "doors",
+        "start": 1031,
+        "end": 1036,
+        "labels": [
+          "Other"
+        ]
+      }
+    ]
   },
   {
     "id": 203011,
@@ -964,7 +990,16 @@
     "location_adm2_name": "Markaz Idlib district",
     "location_root_name": "Syria",
     "location_where_name": "Sheikh Idris village",
-    "no_answer": "No Damage Detected"
+    "answer_labels": [
+      {
+        "text": "HQs",
+        "start": 103,
+        "end": 106,
+        "labels": [
+          "Other"
+        ]
+      }
+    ]
   },
   {
     "id": 235151,
@@ -1048,7 +1083,16 @@
     "location_adm2_name": "Victoria municipality",
     "location_root_name": "Mexico",
     "location_where_name": "Ciudad Victoria town",
-    "no_answer": "No Damage Detected"
+    "answer_labels": [
+      {
+        "text": "business",
+        "start": 78,
+        "end": 86,
+        "labels": [
+          "Other"
+        ]
+      }
+    ]
   },
   {
     "id": 68266,
@@ -1099,7 +1143,16 @@
     "location_adm2_name": "Snizhne City municipality",
     "location_root_name": "Ukraine",
     "location_where_name": "Snizhne town",
-    "no_answer": "No Damage Detected"
+    "answer_labels": [
+      {
+        "text": "tanks",
+        "start": 686,
+        "end": 691,
+        "labels": [
+          "Other"
+        ]
+      }
+    ]
   },
   {
     "id": 205776,
@@ -1141,7 +1194,16 @@
     "location_adm2_name": "Aḩwar district",
     "location_root_name": "Yemen (North Yemen)",
     "location_where_name": "Aḩwar town",
-    "no_answer": "No Damage Detected"
+    "answer_labels": [
+      {
+        "text": "government buildings",
+        "start": 419,
+        "end": 439,
+        "labels": [
+          "Government/Rebel"
+        ]
+      }
+    ]
   },
   {
     "id": 213630,
@@ -1162,7 +1224,16 @@
     "location_adm2_name": "Şenkaya district",
     "location_root_name": "Turkey",
     "location_where_name": "",
-    "no_answer": "No Damage Detected"
+    "answer_labels": [
+      {
+        "text": "bases",
+        "start": 1354,
+        "end": 1359,
+        "labels": [
+          "Government/Rebel"
+        ]
+      }
+    ]
   },
   {
     "id": 271720,
@@ -1225,16 +1296,7 @@
     "location_adm2_name": "",
     "location_root_name": "Syria",
     "location_where_name": "",
-    "answer_labels": [
-      {
-        "text": ".",
-        "start": 5379,
-        "end": 5380,
-        "labels": [
-          "Other"
-        ]
-      }
-    ]
+    "no_answer": "No Damage Detected"
   },
   {
     "id": 47074,
@@ -1257,19 +1319,11 @@
     "location_where_name": "Homs town",
     "answer_labels": [
       {
-        "text": ".",
-        "start": 3651,
-        "end": 3652,
+        "text": "bridge",
+        "start": 1612,
+        "end": 1618,
         "labels": [
-          "Energy"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 3587,
-        "end": 3588,
-        "labels": [
-          "Energy"
+          "Transportation/Marketing"
         ]
       }
     ]
@@ -1365,7 +1419,16 @@
     "location_adm2_name": "Qaḑā’ ad Dawr",
     "location_root_name": "Iraq",
     "location_where_name": "Ad Dawr town",
-    "no_answer": "No Damage Detected"
+    "answer_labels": [
+      {
+        "text": "police station",
+        "start": 470,
+        "end": 484,
+        "labels": [
+          "Government/Rebel"
+        ]
+      }
+    ]
   },
   {
     "id": 251744,
@@ -1407,7 +1470,16 @@
     "location_adm2_name": "Ar Rastan district",
     "location_root_name": "Syria",
     "location_where_name": "Zafaraniya town",
-    "no_answer": "No Damage Detected"
+    "answer_labels": [
+      {
+        "text": "hospital",
+        "start": 2477,
+        "end": 2485,
+        "labels": [
+          "Health"
+        ]
+      }
+    ]
   },
   {
     "id": 274306,
@@ -1505,30 +1577,6 @@
         "text": "marble factories",
         "start": 477,
         "end": 493,
-        "labels": [
-          "Health"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 149,
-        "end": 150,
-        "labels": [
-          "Health"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 300,
-        "end": 301,
-        "labels": [
-          "Health"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 449,
-        "end": 450,
         "labels": [
           "Health"
         ]
@@ -1667,46 +1715,6 @@
         "labels": [
           "Other"
         ]
-      },
-      {
-        "text": ".",
-        "start": 1012,
-        "end": 1013,
-        "labels": [
-          "Other"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 332,
-        "end": 333,
-        "labels": [
-          "Other"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 186,
-        "end": 187,
-        "labels": [
-          "Other"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 438,
-        "end": 439,
-        "labels": [
-          "Other"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 1877,
-        "end": 1878,
-        "labels": [
-          "Other"
-        ]
       }
     ]
   },
@@ -1729,7 +1737,16 @@
     "location_adm2_name": "Khwaja Ghar district",
     "location_root_name": "Afghanistan",
     "location_where_name": "",
-    "no_answer": "No Damage Detected"
+    "answer_labels": [
+      {
+        "text": "house",
+        "start": 679,
+        "end": 684,
+        "labels": [
+          "Other"
+        ]
+      }
+    ]
   },
   {
     "id": 231077,
@@ -1794,8 +1811,8 @@
     "location_where_name": "Saraqib town",
     "answer_labels": [
       {
-        "text": "bulldozers",
-        "start": 382,
+        "text": "excavators belonging to Turkish forces on Afis frontline axis in rural Idlib, destroying two bulldozers",
+        "start": 289,
         "end": 392,
         "labels": [
           "Other"
@@ -1843,7 +1860,16 @@
     "location_adm2_name": "Nertiti district",
     "location_root_name": "Sudan",
     "location_where_name": "Thur area",
-    "no_answer": "No Damage Detected"
+    "answer_labels": [
+      {
+        "text": "military truck and two Land Cruisers",
+        "start": 711,
+        "end": 747,
+        "labels": [
+          "Government/Rebel"
+        ]
+      }
+    ]
   },
   {
     "id": 142475,
@@ -1885,7 +1911,16 @@
     "location_adm2_name": "Pachir Wa Agam district",
     "location_root_name": "Afghanistan",
     "location_where_name": "",
-    "no_answer": "No Damage Detected"
+    "answer_labels": [
+      {
+        "text": "hideouts",
+        "start": 1493,
+        "end": 1501,
+        "labels": [
+          "Other"
+        ]
+      }
+    ]
   },
   {
     "id": 195975,
@@ -1929,38 +1964,6 @@
     "location_where_name": "Al Fallūjah town",
     "answer_labels": [
       {
-        "text": ".",
-        "start": 942,
-        "end": 943,
-        "labels": [
-          "Other"
-        ]
-      },
-      {
-        "text": ".000 people, is suffering from a shortage of food, medicine and fuel.\n\"We are feeding our newborn babies animal [cow] milk,\" said Um Hussein, 59, a resident of Fallujah.",
-        "start": 167,
-        "end": 336,
-        "labels": [
-          "Other"
-        ]
-      },
-      {
-        "text": ". No food and no medicine is being brought into Fallujah. We have been suffering for a long time now, and no one is showing any mercy towards the families,\" she told Al Jazeera.",
-        "start": 356,
-        "end": 533,
-        "labels": [
-          "Other"
-        ]
-      },
-      {
-        "text": ".\nThe city's population, estimated between 80.",
-        "start": 111,
-        "end": 157,
-        "labels": [
-          "Other"
-        ]
-      },
-      {
         "text": "warehouses",
         "start": 3386,
         "end": 3396,
@@ -1972,102 +1975,6 @@
         "text": "camps",
         "start": 1769,
         "end": 1774,
-        "labels": [
-          "Government/Rebel"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 2514,
-        "end": 2515,
-        "labels": [
-          "Health"
-        ]
-      },
-      {
-        "text": ".\nIn January 2014, Fallujah was the first Iraqi city to fall to ISIL.",
-        "start": 1882,
-        "end": 1951,
-        "labels": [
-          "Government/Rebel"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 1803,
-        "end": 1804,
-        "labels": [
-          "Government/Rebel"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 2046,
-        "end": 2047,
-        "labels": [
-          "Other"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 2163,
-        "end": 2164,
-        "labels": [
-          "Health"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 3721,
-        "end": 3722,
-        "labels": [
-          "Other"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 5037,
-        "end": 5038,
-        "labels": [
-          "Other"
-        ]
-      },
-      {
-        "text": ".\nISIL fighters succeeded in taking a number of trucks loaded with wheat and managed to get them inside Falluja.",
-        "start": 3441,
-        "end": 3553,
-        "labels": [
-          "Transportation/Marketing"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 4462,
-        "end": 4463,
-        "labels": [
-          "Government/Rebel"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 4632,
-        "end": 4633,
-        "labels": [
-          "Government/Rebel"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 5151,
-        "end": 5152,
-        "labels": [
-          "Other"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 4241,
-        "end": 4242,
         "labels": [
           "Government/Rebel"
         ]
@@ -2114,7 +2021,16 @@
     "location_adm2_name": "",
     "location_root_name": "Yemen (North Yemen)",
     "location_where_name": "Aden town",
-    "no_answer": "No Damage Detected"
+    "answer_labels": [
+      {
+        "text": "checkpoint",
+        "start": 380,
+        "end": 390,
+        "labels": [
+          "Government/Rebel"
+        ]
+      }
+    ]
   },
   {
     "id": 265823,
@@ -2198,7 +2114,16 @@
     "location_adm2_name": "Al Qutayfah district",
     "location_root_name": "Syria",
     "location_where_name": "Raheiba town",
-    "no_answer": "No Damage Detected"
+    "answer_labels": [
+      {
+        "text": "vegetables",
+        "start": 742,
+        "end": 752,
+        "labels": [
+          "Other"
+        ]
+      }
+    ]
   },
   {
     "id": 458696,
@@ -2257,30 +2182,6 @@
         "labels": [
           "Other"
         ]
-      },
-      {
-        "text": ".",
-        "start": 4089,
-        "end": 4090,
-        "labels": [
-          "Other"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 3611,
-        "end": 3612,
-        "labels": [
-          "Other"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 3528,
-        "end": 3529,
-        "labels": [
-          "Other"
-        ]
       }
     ]
   },
@@ -2310,38 +2211,6 @@
         "end": 774,
         "labels": [
           "Government/Rebel"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 127,
-        "end": 128,
-        "labels": [
-          "Other"
-        ]
-      },
-      {
-        "text": ". However, the Russian warplanes launched their airstrikes on civilians.”\nThe dead were later named.\nThe Syrian Network said four young men were injured in the attack – but made no mention of fatalities.",
-        "start": 1001,
-        "end": 1204,
-        "labels": [
-          "Government/Rebel"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 722,
-        "end": 723,
-        "labels": [
-          "Government/Rebel"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 355,
-        "end": 356,
-        "labels": [
-          "Other"
         ]
       }
     ]
@@ -2386,56 +2255,7 @@
     "location_adm2_name": "Markaz Rif Dimashq district",
     "location_root_name": "Syria",
     "location_where_name": "Ein Terma suburb",
-    "answer_labels": [
-      {
-        "text": ".",
-        "start": 2419,
-        "end": 2420,
-        "labels": [
-          "Government/Rebel"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 2118,
-        "end": 2119,
-        "labels": [
-          "Government/Rebel"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 2005,
-        "end": 2006,
-        "labels": [
-          "Government/Rebel"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 337,
-        "end": 338,
-        "labels": [
-          "Other"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 247,
-        "end": 248,
-        "labels": [
-          "Other"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 631,
-        "end": 632,
-        "labels": [
-          "Transportation/Marketing"
-        ]
-      }
-    ]
+    "no_answer": "No Damage Detected"
   },
   {
     "id": 254030,
@@ -2530,33 +2350,9 @@
     "location_where_name": "",
     "answer_labels": [
       {
-        "text": ".\nAliyev said on Twitter that Azerbaijan had taken control of eight villages in the Fizuli and Khojavend regions, and Foreign Minister Jeyhun Bayramov said Azeri forces had destroyed Armenian missile systems",
-        "start": 3403,
+        "text": "missile systems",
+        "start": 3595,
         "end": 3610,
-        "labels": [
-          "Other"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 289,
-        "end": 290,
-        "labels": [
-          "Energy"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 412,
-        "end": 413,
-        "labels": [
-          "Energy"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 3758,
-        "end": 3759,
         "labels": [
           "Other"
         ]
@@ -2612,7 +2408,16 @@
     "location_adm2_name": "North Waziristan",
     "location_root_name": "Pakistan",
     "location_where_name": "Shawal Area",
-    "no_answer": "No Damage Detected"
+    "answer_labels": [
+      {
+        "text": "checkpost",
+        "start": 748,
+        "end": 757,
+        "labels": [
+          "Government/Rebel"
+        ]
+      }
+    ]
   },
   {
     "id": 246725,
@@ -2641,22 +2446,6 @@
         "labels": [
           "Other"
         ]
-      },
-      {
-        "text": ".",
-        "start": 585,
-        "end": 586,
-        "labels": [
-          "Other"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 190,
-        "end": 191,
-        "labels": [
-          "Other"
-        ]
       }
     ]
   },
@@ -2681,105 +2470,9 @@
     "location_where_name": "Tall ‘Afar town",
     "answer_labels": [
       {
-        "text": ".",
-        "start": 1930,
-        "end": 1931,
-        "labels": [
-          "Other"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 1668,
-        "end": 1669,
-        "labels": [
-          "Other"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 1792,
-        "end": 1793,
-        "labels": [
-          "Other"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 2604,
-        "end": 2605,
-        "labels": [
-          "Other"
-        ]
-      },
-      {
         "text": "command and control structures",
         "start": 3521,
         "end": 3551,
-        "labels": [
-          "Other"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 282,
-        "end": 283,
-        "labels": [
-          "Other"
-        ]
-      },
-      {
-        "text": ".\nTal Afar had become the next target of the U.",
-        "start": 234,
-        "end": 281,
-        "labels": [
-          "Other"
-        ]
-      },
-      {
-        "text": ". However, the militants still control areas on both sides of the Syrian-Iraqi border.",
-        "start": 728,
-        "end": 814,
-        "labels": [
-          "Other"
-        ]
-      },
-      {
-        "text": ".\nU.S.",
-        "start": 3747,
-        "end": 3753,
-        "labels": [
-          "Other"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 3379,
-        "end": 3380,
-        "labels": [
-          "Government/Rebel"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 3693,
-        "end": 3694,
-        "labels": [
-          "Other"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 4374,
-        "end": 4375,
-        "labels": [
-          "Other"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 3565,
-        "end": 3566,
         "labels": [
           "Other"
         ]
@@ -2826,7 +2519,24 @@
     "location_adm2_name": "",
     "location_root_name": "Yemen (North Yemen)",
     "location_where_name": "",
-    "no_answer": "No Damage Detected"
+    "answer_labels": [
+      {
+        "text": "security checkpoint",
+        "start": 2266,
+        "end": 2285,
+        "labels": [
+          "Government/Rebel"
+        ]
+      },
+      {
+        "text": "mosque",
+        "start": 5032,
+        "end": 5038,
+        "labels": [
+          "Other"
+        ]
+      }
+    ]
   },
   {
     "id": 373103,
@@ -2847,7 +2557,16 @@
     "location_adm2_name": "Afrin district",
     "location_root_name": "Syria",
     "location_where_name": "Baee village",
-    "no_answer": "No Damage Detected"
+    "answer_labels": [
+      {
+        "text": "vehicle",
+        "start": 1246,
+        "end": 1253,
+        "labels": [
+          "Other"
+        ]
+      }
+    ]
   },
   {
     "id": 151840,
@@ -2868,7 +2587,16 @@
     "location_adm2_name": "North Waziristan",
     "location_root_name": "Pakistan",
     "location_where_name": "Shawal Area",
-    "no_answer": "No Damage Detected"
+    "answer_labels": [
+      {
+        "text": "hotel",
+        "start": 722,
+        "end": 727,
+        "labels": [
+          "Other"
+        ]
+      }
+    ]
   },
   {
     "id": 196258,
@@ -2931,7 +2659,24 @@
     "location_adm2_name": "Al Bab district",
     "location_root_name": "Syria",
     "location_where_name": "Al Bab town",
-    "no_answer": "No Damage Detected"
+    "answer_labels": [
+      {
+        "text": "car",
+        "start": 3924,
+        "end": 3927,
+        "labels": [
+          "Other"
+        ]
+      },
+      {
+        "text": "motorcycle",
+        "start": 4290,
+        "end": 4300,
+        "labels": [
+          "Other"
+        ]
+      }
+    ]
   },
   {
     "id": 319350,
@@ -3005,22 +2750,6 @@
     "location_where_name": "Al Fallūjah town",
     "answer_labels": [
       {
-        "text": ".",
-        "start": 264,
-        "end": 265,
-        "labels": [
-          "Other"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 1134,
-        "end": 1135,
-        "labels": [
-          "Government/Rebel"
-        ]
-      },
-      {
         "text": "hospital",
         "start": 3706,
         "end": 3714,
@@ -3070,32 +2799,7 @@
     "location_adm2_name": "Tadmur district",
     "location_root_name": "Syria",
     "location_where_name": "As Sukhnah town",
-    "answer_labels": [
-      {
-        "text": ".",
-        "start": 2626,
-        "end": 2627,
-        "labels": [
-          "Other"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 2121,
-        "end": 2122,
-        "labels": [
-          "Other"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 409,
-        "end": 410,
-        "labels": [
-          "Other"
-        ]
-      }
-    ]
+    "no_answer": "No Damage Detected"
   },
   {
     "id": 276556,
@@ -3127,10 +2831,10 @@
       },
       {
         "text": ".",
-        "start": 589,
-        "end": 590,
+        "start": 4358,
+        "end": 4359,
         "labels": [
-          "Government/Rebel"
+          "Transportation/Marketing"
         ]
       }
     ]
@@ -3156,32 +2860,8 @@
     "location_where_name": "Baghdād city",
     "answer_labels": [
       {
-        "text": ".",
-        "start": 667,
-        "end": 668,
-        "labels": [
-          "Other"
-        ]
-      },
-      {
-        "text": ".\nThe former US military base is home to some 3,000 members of Iran's main opposition group, the People's Mujahedeen Organisation of Iran.",
-        "start": 1712,
-        "end": 1850,
-        "labels": [
-          "Government/Rebel"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 2210,
-        "end": 2211,
-        "labels": [
-          "Government/Rebel"
-        ]
-      },
-      {
-        "text": ".\nAuthorities blamed infighting within the PMOI for the deaths while the opposition group claimed Iraqi forces entered the camp, killed 52 of its members and set fire to the group's property and goods",
-        "start": 2312,
+        "text": "property and goods",
+        "start": 2494,
         "end": 2512,
         "labels": [
           "Government/Rebel"
@@ -3229,7 +2909,24 @@
     "location_adm2_name": "Maarat al-Numaan district",
     "location_root_name": "Syria",
     "location_where_name": "Khan Shaykhun town",
-    "no_answer": "No Damage Detected"
+    "answer_labels": [
+      {
+        "text": "car",
+        "start": 257,
+        "end": 260,
+        "labels": [
+          "Other"
+        ]
+      },
+      {
+        "text": "car",
+        "start": 617,
+        "end": 620,
+        "labels": [
+          "Transportation/Marketing"
+        ]
+      }
+    ]
   },
   {
     "id": 236027,
@@ -3251,6 +2948,14 @@
     "location_root_name": "Pakistan",
     "location_where_name": "Rajgal village",
     "answer_labels": [
+      {
+        "text": "hideouts",
+        "start": 132,
+        "end": 140,
+        "labels": [
+          "Other"
+        ]
+      },
       {
         "text": "hideouts",
         "start": 428,
@@ -3288,38 +2993,6 @@
         "labels": [
           "Other"
         ]
-      },
-      {
-        "text": ".",
-        "start": 220,
-        "end": 221,
-        "labels": [
-          "Government/Rebel"
-        ]
-      },
-      {
-        "text": ".\nThe raid comes two weeks after US President Donald Trump's administration reportedly gave the CIA new powers to conduct drone strikes against extremist targets in the Middle East.",
-        "start": 564,
-        "end": 745,
-        "labels": [
-          "Other"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 1119,
-        "end": 1120,
-        "labels": [
-          "Other"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 427,
-        "end": 428,
-        "labels": [
-          "Other"
-        ]
       }
     ]
   },
@@ -3342,7 +3015,16 @@
     "location_adm2_name": "Mayo-Sava department",
     "location_root_name": "Cameroon",
     "location_where_name": "Mora town",
-    "no_answer": "No Damage Detected"
+    "answer_labels": [
+      {
+        "text": "villages",
+        "start": 1663,
+        "end": 1671,
+        "labels": [
+          "Other"
+        ]
+      }
+    ]
   },
   {
     "id": 241576,
@@ -3363,7 +3045,16 @@
     "location_adm2_name": "Bossaso district",
     "location_root_name": "Somalia",
     "location_where_name": "Af Urur town",
-    "no_answer": "No Damage Detected"
+    "answer_labels": [
+      {
+        "text": "market",
+        "start": 440,
+        "end": 446,
+        "labels": [
+          "Transportation/Marketing"
+        ]
+      }
+    ]
   },
   {
     "id": 242638,
@@ -3407,27 +3098,11 @@
     "location_where_name": "Ar Raqqah town",
     "answer_labels": [
       {
-        "text": "bridge",
-        "start": 1887,
-        "end": 1893,
-        "labels": [
-          "Transportation/Marketing"
-        ]
-      },
-      {
-        "text": ". In its monthly civilian casualty report, the following was noted: “During a Coalition strike that destroyed six ISIS-held buildings and damaged an ISIS fueling station",
-        "start": 290,
-        "end": 459,
+        "text": "buildings",
+        "start": 414,
+        "end": 423,
         "labels": [
           "Government/Rebel"
-        ]
-      },
-      {
-        "text": "weapons storage area",
-        "start": 1851,
-        "end": 1871,
-        "labels": [
-          "Transportation/Marketing"
         ]
       }
     ]
@@ -3456,14 +3131,6 @@
         "text": "sawmill",
         "start": 483,
         "end": 490,
-        "labels": [
-          "Health"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 294,
-        "end": 295,
         "labels": [
           "Health"
         ]
@@ -3521,49 +3188,17 @@
     "location_where_name": "Mets Masrik town",
     "answer_labels": [
       {
-        "text": "drones and armoured vehicles",
-        "start": 2594,
+        "text": "helicopters and destroying drones and armoured vehicles",
+        "start": 2567,
         "end": 2622,
         "labels": [
           "Government/Rebel"
         ]
       },
       {
-        "text": ".\nIt also claimed earlier this week that a Turkish F-16 flying in support of Baku's forces had downed an Armenian SU-25 warplane",
-        "start": 4045,
+        "text": "warplane",
+        "start": 4165,
         "end": 4173,
-        "labels": [
-          "Other"
-        ]
-      },
-      {
-        "text": ".\n\"France's response is to ask Turkey for an explanation on this point,\" he said.",
-        "start": 222,
-        "end": 303,
-        "labels": [
-          "Other"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 150,
-        "end": 151,
-        "labels": [
-          "Other"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 445,
-        "end": 446,
-        "labels": [
-          "Other"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 846,
-        "end": 847,
         "labels": [
           "Other"
         ]
@@ -3652,7 +3287,16 @@
     "location_adm2_name": "Jalalabad district",
     "location_root_name": "Afghanistan",
     "location_where_name": "Jalalabad town",
-    "no_answer": "No Damage Detected"
+    "answer_labels": [
+      {
+        "text": "police vehicle",
+        "start": 655,
+        "end": 669,
+        "labels": [
+          "Transportation/Marketing"
+        ]
+      }
+    ]
   },
   {
     "id": 264560,
@@ -3820,7 +3464,16 @@
     "location_adm2_name": "Khogyani district",
     "location_root_name": "Afghanistan",
     "location_where_name": "",
-    "no_answer": "No Damage Detected"
+    "answer_labels": [
+      {
+        "text": "check post",
+        "start": 733,
+        "end": 743,
+        "labels": [
+          "Other"
+        ]
+      }
+    ]
   },
   {
     "id": 323846,
@@ -3862,7 +3515,16 @@
     "location_adm2_name": "Al Bab district",
     "location_root_name": "Syria",
     "location_where_name": "Al Bab town",
-    "no_answer": "No Damage Detected"
+    "answer_labels": [
+      {
+        "text": "vehicle",
+        "start": 357,
+        "end": 364,
+        "labels": [
+          "Other"
+        ]
+      }
+    ]
   },
   {
     "id": 382296,
@@ -3883,7 +3545,16 @@
     "location_adm2_name": "Al Maḩfid district",
     "location_root_name": "Yemen (North Yemen)",
     "location_where_name": "",
-    "no_answer": "No Damage Detected"
+    "answer_labels": [
+      {
+        "text": "home",
+        "start": 629,
+        "end": 633,
+        "labels": [
+          "Government/Rebel"
+        ]
+      }
+    ]
   },
   {
     "id": 48518,
@@ -3905,22 +3576,6 @@
     "location_root_name": "Nigeria",
     "location_where_name": "Sambisa forest",
     "answer_labels": [
-      {
-        "text": ".",
-        "start": 7529,
-        "end": 7530,
-        "labels": [
-          "Other"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 7229,
-        "end": 7230,
-        "labels": [
-          "Other"
-        ]
-      },
       {
         "text": "police stations",
         "start": 2059,
@@ -3950,104 +3605,7 @@
     "location_adm2_name": "",
     "location_root_name": "Egypt",
     "location_where_name": "Cairo city",
-    "answer_labels": [
-      {
-        "text": ". At least six people were killed.",
-        "start": 242,
-        "end": 276,
-        "labels": [
-          "Other"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 1538,
-        "end": 1539,
-        "labels": [
-          "Other"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 3826,
-        "end": 3827,
-        "labels": [
-          "Transportation/Marketing"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 4725,
-        "end": 4726,
-        "labels": [
-          "Other"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 4478,
-        "end": 4479,
-        "labels": [
-          "Transportation/Marketing"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 4072,
-        "end": 4073,
-        "labels": [
-          "Transportation/Marketing"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 3584,
-        "end": 3585,
-        "labels": [
-          "Transportation/Marketing"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 2858,
-        "end": 2859,
-        "labels": [
-          "Transportation/Marketing"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 2158,
-        "end": 2159,
-        "labels": [
-          "Government/Rebel"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 2561,
-        "end": 2562,
-        "labels": [
-          "Other"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 3391,
-        "end": 3392,
-        "labels": [
-          "Other"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 2682,
-        "end": 2683,
-        "labels": [
-          "Other"
-        ]
-      }
-    ]
+    "no_answer": "No Damage Detected"
   },
   {
     "id": 205086,
@@ -4194,7 +3752,16 @@
     "location_adm2_name": "Cotabato City municipality",
     "location_root_name": "Philippines",
     "location_where_name": "Cotabato City town",
-    "no_answer": "No Damage Detected"
+    "answer_labels": [
+      {
+        "text": "department store",
+        "start": 1146,
+        "end": 1162,
+        "labels": [
+          "Government/Rebel"
+        ]
+      }
+    ]
   },
   {
     "id": 229993,
@@ -4236,7 +3803,16 @@
     "location_adm2_name": "Damascus district",
     "location_root_name": "Syria",
     "location_where_name": "Damascus city",
-    "no_answer": "No Damage Detected"
+    "answer_labels": [
+      {
+        "text": "bus",
+        "start": 572,
+        "end": 575,
+        "labels": [
+          "Transportation/Marketing"
+        ]
+      }
+    ]
   },
   {
     "id": 284771,
@@ -4401,7 +3977,16 @@
     "location_adm2_name": "Gadchiroli district",
     "location_root_name": "India",
     "location_where_name": "Bhamaragad village",
-    "no_answer": "No Damage Detected"
+    "answer_labels": [
+      {
+        "text": "vehicle",
+        "start": 666,
+        "end": 673,
+        "labels": [
+          "Other"
+        ]
+      }
+    ]
   },
   {
     "id": 248848,
@@ -4464,24 +4049,7 @@
     "location_adm2_name": "Muhradah district",
     "location_root_name": "Syria",
     "location_where_name": "Hamamiyat village",
-    "answer_labels": [
-      {
-        "text": ".",
-        "start": 3911,
-        "end": 3912,
-        "labels": [
-          "Other"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 1692,
-        "end": 1693,
-        "labels": [
-          "Other"
-        ]
-      }
-    ]
+    "no_answer": "No Damage Detected"
   },
   {
     "id": 235875,
@@ -4565,7 +4133,16 @@
     "location_adm2_name": "Jisr ash Shughur district",
     "location_root_name": "Syria",
     "location_where_name": "Darkush town",
-    "no_answer": "No Damage Detected"
+    "answer_labels": [
+      {
+        "text": "car",
+        "start": 203,
+        "end": 206,
+        "labels": [
+          "Health"
+        ]
+      }
+    ]
   },
   {
     "id": 253115,
@@ -4712,7 +4289,16 @@
     "location_adm2_name": "Albu Kamal district",
     "location_root_name": "Syria",
     "location_where_name": "Al Bahrah village",
-    "no_answer": "No Damage Detected"
+    "answer_labels": [
+      {
+        "text": "vehicle",
+        "start": 2361,
+        "end": 2368,
+        "labels": [
+          "Other"
+        ]
+      }
+    ]
   },
   {
     "id": 282333,
@@ -4733,7 +4319,24 @@
     "location_adm2_name": "Al Bab district",
     "location_root_name": "Syria",
     "location_where_name": "Al Bab town",
-    "no_answer": "No Damage Detected"
+    "answer_labels": [
+      {
+        "text": "car",
+        "start": 432,
+        "end": 435,
+        "labels": [
+          "Transportation/Marketing"
+        ]
+      },
+      {
+        "text": "Cultural Center",
+        "start": 6768,
+        "end": 6783,
+        "labels": [
+          "Other"
+        ]
+      }
+    ]
   },
   {
     "id": 284627,
@@ -4798,9 +4401,9 @@
     "location_where_name": "Tiyas military Airbase (T4)",
     "answer_labels": [
       {
-        "text": "ammunition depot of Iranian militias and a building under construction",
+        "text": "ammunition depot",
         "start": 418,
-        "end": 488,
+        "end": 434,
         "labels": [
           "Government/Rebel"
         ]
@@ -4828,11 +4431,11 @@
     "location_where_name": "Abugrein town",
     "answer_labels": [
       {
-        "text": "tarmac and buildings",
-        "start": 433,
-        "end": 453,
+        "text": "oilfields",
+        "start": 1773,
+        "end": 1782,
         "labels": [
-          "Transportation/Marketing"
+          "Energy"
         ]
       }
     ]
@@ -4906,22 +4509,6 @@
         "labels": [
           "Government/Rebel"
         ]
-      },
-      {
-        "text": ".\nArmy spokesman Sawarmi Khaled Saad told AFP his troops had “liberated” Dandor.",
-        "start": 1946,
-        "end": 2026,
-        "labels": [
-          "Government/Rebel"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 3122,
-        "end": 3123,
-        "labels": [
-          "Other"
-        ]
       }
     ]
   },
@@ -4974,7 +4561,16 @@
     "location_adm2_name": "Rueso district",
     "location_root_name": "Thailand",
     "location_where_name": "",
-    "no_answer": "No Damage Detected"
+    "answer_labels": [
+      {
+        "text": "mosque",
+        "start": 1270,
+        "end": 1276,
+        "labels": [
+          "Transportation/Marketing"
+        ]
+      }
+    ]
   },
   {
     "id": 162544,
@@ -5046,7 +4642,16 @@
     "location_adm2_name": "Pusht Rod district",
     "location_root_name": "Afghanistan",
     "location_where_name": "",
-    "no_answer": "No Damage Detected"
+    "answer_labels": [
+      {
+        "text": "tank",
+        "start": 593,
+        "end": 597,
+        "labels": [
+          "Other"
+        ]
+      }
+    ]
   },
   {
     "id": 198438,
@@ -5164,14 +4769,6 @@
         "labels": [
           "Government/Rebel"
         ]
-      },
-      {
-        "text": "bridges",
-        "start": 3735,
-        "end": 3742,
-        "labels": [
-          "Transportation/Marketing"
-        ]
       }
     ]
   },
@@ -5194,7 +4791,16 @@
     "location_adm2_name": "Qoryoley district",
     "location_root_name": "Somalia",
     "location_where_name": "Qoryoley town",
-    "no_answer": "No Damage Detected"
+    "answer_labels": [
+      {
+        "text": "army base",
+        "start": 130,
+        "end": 139,
+        "labels": [
+          "Government/Rebel"
+        ]
+      }
+    ]
   },
   {
     "id": 251543,
@@ -5278,7 +4884,16 @@
     "location_adm2_name": "Mintaqat Markaz Hamah district",
     "location_root_name": "Syria",
     "location_where_name": "Jinan village",
-    "no_answer": "No Damage Detected"
+    "answer_labels": [
+      {
+        "text": "vehicle",
+        "start": 731,
+        "end": 738,
+        "labels": [
+          "Other"
+        ]
+      }
+    ]
   },
   {
     "id": 233759,
@@ -5344,10 +4959,10 @@
     "answer_labels": [
       {
         "text": "hideouts",
-        "start": 783,
-        "end": 791,
+        "start": 573,
+        "end": 581,
         "labels": [
-          "Government/Rebel"
+          "Other"
         ]
       }
     ]
@@ -5527,7 +5142,16 @@
     "location_adm2_name": "Markaz as Suwayda district",
     "location_root_name": "Syria",
     "location_where_name": "As Suwayda town",
-    "no_answer": "No Damage Detected"
+    "answer_labels": [
+      {
+        "text": ",",
+        "start": 355,
+        "end": 356,
+        "labels": [
+          "Government/Rebel"
+        ]
+      }
+    ]
   },
   {
     "id": 276647,
@@ -5551,8 +5175,24 @@
     "answer_labels": [
       {
         "text": ".",
+        "start": 5433,
+        "end": 5434,
+        "labels": [
+          "Other"
+        ]
+      },
+      {
+        "text": ".",
         "start": 5519,
         "end": 5520,
+        "labels": [
+          "Other"
+        ]
+      },
+      {
+        "text": ".",
+        "start": 4663,
+        "end": 4664,
         "labels": [
           "Other"
         ]
@@ -5586,7 +5226,16 @@
     "location_adm2_name": "Mawab municipality",
     "location_root_name": "Philippines",
     "location_where_name": "Malinawon village",
-    "no_answer": "No Damage Detected"
+    "answer_labels": [
+      {
+        "text": "militia detachment",
+        "start": 1085,
+        "end": 1103,
+        "labels": [
+          "Other"
+        ]
+      }
+    ]
   },
   {
     "id": 65951,
@@ -5628,7 +5277,16 @@
     "location_adm2_name": "Deir ez Zor district",
     "location_root_name": "Syria",
     "location_where_name": "Deir ez Zor town",
-    "no_answer": "No Damage Detected"
+    "answer_labels": [
+      {
+        "text": "positions",
+        "start": 408,
+        "end": 417,
+        "labels": [
+          "Transportation/Marketing"
+        ]
+      }
+    ]
   },
   {
     "id": 224887,
@@ -5649,7 +5307,16 @@
     "location_adm2_name": "Harim district",
     "location_root_name": "Syria",
     "location_where_name": "Kafr Takharim town",
-    "no_answer": "No Damage Detected"
+    "answer_labels": [
+      {
+        "text": "equipment and devices",
+        "start": 550,
+        "end": 571,
+        "labels": [
+          "Health"
+        ]
+      }
+    ]
   },
   {
     "id": 229023,
@@ -5671,22 +5338,6 @@
     "location_root_name": "Myanmar (Burma)",
     "location_where_name": "Kyaukme township",
     "answer_labels": [
-      {
-        "text": ".",
-        "start": 1099,
-        "end": 1100,
-        "labels": [
-          "Other"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 959,
-        "end": 960,
-        "labels": [
-          "Other"
-        ]
-      },
       {
         "text": "base",
         "start": 1592,
@@ -5769,9 +5420,17 @@
     "location_where_name": "",
     "answer_labels": [
       {
-        "text": "strongholds of the militants with war equipment",
-        "start": 484,
+        "text": "war equipment",
+        "start": 518,
         "end": 531,
+        "labels": [
+          "Other"
+        ]
+      },
+      {
+        "text": "strongholds",
+        "start": 484,
+        "end": 495,
         "labels": [
           "Other"
         ]
@@ -5818,7 +5477,16 @@
     "location_adm2_name": "Jisr ash Shughur district",
     "location_root_name": "Syria",
     "location_where_name": "Badama town",
-    "no_answer": "No Damage Detected"
+    "answer_labels": [
+      {
+        "text": "agricultural land",
+        "start": 508,
+        "end": 525,
+        "labels": [
+          "Agriculture/Fishing"
+        ]
+      }
+    ]
   },
   {
     "id": 404087,
@@ -5870,9 +5538,9 @@
         ]
       },
       {
-        "text": "hur",
-        "start": 216,
-        "end": 219,
+        "text": "vehicle",
+        "start": 154,
+        "end": 161,
         "labels": [
           "Transportation/Marketing"
         ]
@@ -5900,9 +5568,9 @@
     "location_where_name": "Gharanij village",
     "answer_labels": [
       {
-        "text": ".",
-        "start": 3830,
-        "end": 3831,
+        "text": "vehicle",
+        "start": 3940,
+        "end": 3947,
         "labels": [
           "Other"
         ]
@@ -5911,22 +5579,6 @@
         "text": "motorcycle",
         "start": 1362,
         "end": 1372,
-        "labels": [
-          "Other"
-        ]
-      },
-      {
-        "text": "ton",
-        "start": 3972,
-        "end": 3975,
-        "labels": [
-          "Other"
-        ]
-      },
-      {
-        "text": "vehicle",
-        "start": 3940,
-        "end": 3947,
         "labels": [
           "Other"
         ]
@@ -6141,16 +5793,7 @@
     "location_adm2_name": "Tijuana municipality",
     "location_root_name": "Mexico",
     "location_where_name": "Tijuana town",
-    "answer_labels": [
-      {
-        "text": ".",
-        "start": 8006,
-        "end": 8007,
-        "labels": [
-          "Other"
-        ]
-      }
-    ]
+    "no_answer": "No Damage Detected"
   },
   {
     "id": 245822,
@@ -6171,7 +5814,16 @@
     "location_adm2_name": "Duma district",
     "location_root_name": "Syria",
     "location_where_name": "Hawsh ad Dawahirah village",
-    "no_answer": "No Damage Detected"
+    "answer_labels": [
+      {
+        "text": "armored vehicles",
+        "start": 137,
+        "end": 153,
+        "labels": [
+          "Government/Rebel"
+        ]
+      }
+    ]
   },
   {
     "id": 313295,
@@ -6192,24 +5844,7 @@
     "location_adm2_name": "",
     "location_root_name": "Mexico",
     "location_where_name": "",
-    "answer_labels": [
-      {
-        "text": ".",
-        "start": 1483,
-        "end": 1484,
-        "labels": [
-          "Other"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 2080,
-        "end": 2081,
-        "labels": [
-          "Other"
-        ]
-      }
-    ]
+    "no_answer": "No Damage Detected"
   },
   {
     "id": 193242,
@@ -6232,67 +5867,11 @@
     "location_where_name": "Gamboru town",
     "answer_labels": [
       {
-        "text": ".",
-        "start": 3557,
-        "end": 3558,
+        "text": "base",
+        "start": 4167,
+        "end": 4171,
         "labels": [
           "Government/Rebel"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 3967,
-        "end": 3968,
-        "labels": [
-          "Government/Rebel"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 4074,
-        "end": 4075,
-        "labels": [
-          "Government/Rebel"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 3194,
-        "end": 3195,
-        "labels": [
-          "Other"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 2111,
-        "end": 2112,
-        "labels": [
-          "Government/Rebel"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 2001,
-        "end": 2002,
-        "labels": [
-          "Government/Rebel"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 2742,
-        "end": 2743,
-        "labels": [
-          "Other"
-        ]
-      },
-      {
-        "text": "houses destroyed, shops gutted and trucks",
-        "start": 1573,
-        "end": 1614,
-        "labels": [
-          "Transportation/Marketing"
         ]
       }
     ]
@@ -6316,7 +5895,16 @@
     "location_adm2_name": "Bala Buluk district",
     "location_root_name": "Afghanistan",
     "location_where_name": "",
-    "no_answer": "No Damage Detected"
+    "answer_labels": [
+      {
+        "text": "bunkers",
+        "start": 313,
+        "end": 320,
+        "labels": [
+          "Government/Rebel"
+        ]
+      }
+    ]
   },
   {
     "id": 247301,
@@ -6358,7 +5946,16 @@
     "location_adm2_name": "Albu Kamal district",
     "location_root_name": "Syria",
     "location_where_name": "",
-    "no_answer": "No Damage Detected"
+    "answer_labels": [
+      {
+        "text": ".",
+        "start": 2347,
+        "end": 2348,
+        "labels": [
+          "Other"
+        ]
+      }
+    ]
   },
   {
     "id": 256571,
@@ -6379,7 +5976,16 @@
     "location_adm2_name": "Damascus district",
     "location_root_name": "Syria",
     "location_where_name": "Damascus city",
-    "no_answer": "No Damage Detected"
+    "answer_labels": [
+      {
+        "text": ".",
+        "start": 2417,
+        "end": 2418,
+        "labels": [
+          "Government/Rebel"
+        ]
+      }
+    ]
   },
   {
     "id": 280301,
@@ -6466,22 +6072,6 @@
     "answer_labels": [
       {
         "text": ".",
-        "start": 2336,
-        "end": 2337,
-        "labels": [
-          "Government/Rebel"
-        ]
-      },
-      {
-        "text": ".\nBut it has shown an ability to replenish its forces from the impoverished Muslim populace based in the south of the largely Catholic Philippines.",
-        "start": 1962,
-        "end": 2109,
-        "labels": [
-          "Government/Rebel"
-        ]
-      },
-      {
-        "text": ".",
         "start": 2225,
         "end": 2226,
         "labels": [
@@ -6489,35 +6079,19 @@
         ]
       },
       {
-        "text": ".",
-        "start": 428,
-        "end": 429,
+        "text": ".\nThe military says the Abu Sayyaf has only a few hundred gunmen.\nBut it has shown an ability to replenish its forces from the impoverished Muslim populace based in the south of the largely Catholic Philippines.",
+        "start": 1898,
+        "end": 2109,
         "labels": [
-          "Other"
+          "Government/Rebel"
         ]
       },
       {
         "text": ".",
-        "start": 194,
-        "end": 195,
+        "start": 2336,
+        "end": 2337,
         "labels": [
-          "Other"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 1505,
-        "end": 1506,
-        "labels": [
-          "Other"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 797,
-        "end": 798,
-        "labels": [
-          "Other"
+          "Government/Rebel"
         ]
       }
     ]
@@ -6541,7 +6115,16 @@
     "location_adm2_name": "Bau district",
     "location_root_name": "Sudan",
     "location_where_name": "Kilgu village",
-    "no_answer": "No Damage Detected"
+    "answer_labels": [
+      {
+        "text": "tanks",
+        "start": 256,
+        "end": 261,
+        "labels": [
+          "Other"
+        ]
+      }
+    ]
   },
   {
     "id": 229552,
@@ -6646,7 +6229,24 @@
     "location_adm2_name": "",
     "location_root_name": "Syria",
     "location_where_name": "",
-    "no_answer": "No Damage Detected"
+    "answer_labels": [
+      {
+        "text": "and",
+        "start": 373,
+        "end": 376,
+        "labels": [
+          "Other"
+        ]
+      },
+      {
+        "text": ",",
+        "start": 371,
+        "end": 372,
+        "labels": [
+          "Other"
+        ]
+      }
+    ]
   },
   {
     "id": 339024,
@@ -6667,7 +6267,16 @@
     "location_adm2_name": "Izra district",
     "location_root_name": "Syria",
     "location_where_name": "Nawa town",
-    "no_answer": "No Damage Detected"
+    "answer_labels": [
+      {
+        "text": "vehicles",
+        "start": 519,
+        "end": 527,
+        "labels": [
+          "Other"
+        ]
+      }
+    ]
   },
   {
     "id": 413042,
@@ -6690,8 +6299,8 @@
     "location_where_name": "Al Hajar Al Aswad suburb",
     "answer_labels": [
       {
-        "text": "buildings and shops",
-        "start": 483,
+        "text": "shops",
+        "start": 497,
         "end": 502,
         "labels": [
           "Transportation/Marketing"
@@ -6762,9 +6371,9 @@
     "location_where_name": "Sariirle village",
     "answer_labels": [
       {
-        "text": ".\nThe strike marked a shift in US strategy in Somalia which had previously focused on targeted killings of a small number of Shebab fighters with suspected direct links to Al-Qaeda, rather than mass attacks on foot soldiers.",
-        "start": 1841,
-        "end": 2065,
+        "text": "military camp",
+        "start": 546,
+        "end": 559,
         "labels": [
           "Government/Rebel"
         ]
@@ -6925,7 +6534,16 @@
     "location_adm2_name": "Sialkot district",
     "location_root_name": "Pakistan",
     "location_where_name": "IB in Sialkot district",
-    "no_answer": "No Damage Detected"
+    "answer_labels": [
+      {
+        "text": "army center",
+        "start": 385,
+        "end": 396,
+        "labels": [
+          "Government/Rebel"
+        ]
+      }
+    ]
   },
   {
     "id": 140629,
@@ -6969,73 +6587,9 @@
     "location_where_name": "Beka'ot settlement",
     "answer_labels": [
       {
-        "text": ".",
-        "start": 3632,
-        "end": 3633,
-        "labels": [
-          "Other"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 3807,
-        "end": 3808,
-        "labels": [
-          "Other"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 3423,
-        "end": 3424,
-        "labels": [
-          "Other"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 3479,
-        "end": 3480,
-        "labels": [
-          "Other"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 410,
-        "end": 411,
-        "labels": [
-          "Government/Rebel"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 664,
-        "end": 665,
-        "labels": [
-          "Other"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 247,
-        "end": 248,
-        "labels": [
-          "Government/Rebel"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 830,
-        "end": 831,
-        "labels": [
-          "Other"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 1424,
-        "end": 1425,
+        "text": "living room table",
+        "start": 4023,
+        "end": 4040,
         "labels": [
           "Other"
         ]
@@ -7061,7 +6615,16 @@
     "location_adm2_name": "",
     "location_root_name": "Syria",
     "location_where_name": "",
-    "no_answer": "No Damage Detected"
+    "answer_labels": [
+      {
+        "text": "market",
+        "start": 848,
+        "end": 854,
+        "labels": [
+          "Transportation/Marketing"
+        ]
+      }
+    ]
   },
   {
     "id": 216230,
@@ -7087,14 +6650,6 @@
         "text": "sniper position, an ISIL tunnel",
         "start": 725,
         "end": 756,
-        "labels": [
-          "Other"
-        ]
-      },
-      {
-        "text": "heavy machine guns, an ISIL RPG system",
-        "start": 767,
-        "end": 805,
         "labels": [
           "Other"
         ]
@@ -7171,7 +6726,16 @@
     "location_adm2_name": "Tadmur district",
     "location_root_name": "Syria",
     "location_where_name": "At Tanf village",
-    "no_answer": "No Damage Detected"
+    "answer_labels": [
+      {
+        "text": "car",
+        "start": 2302,
+        "end": 2305,
+        "labels": [
+          "Other"
+        ]
+      }
+    ]
   },
   {
     "id": 203745,
@@ -7202,17 +6766,9 @@
         ]
       },
       {
-        "text": ".",
-        "start": 1808,
-        "end": 1809,
-        "labels": [
-          "Government/Rebel"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 1627,
-        "end": 1628,
+        "text": "patrol base",
+        "start": 378,
+        "end": 389,
         "labels": [
           "Government/Rebel"
         ]
@@ -7238,7 +6794,16 @@
     "location_adm2_name": "Qaḑā’ Sāmarrā’",
     "location_root_name": "Iraq",
     "location_where_name": "Sāmarrā’ town",
-    "no_answer": "No Damage Detected"
+    "answer_labels": [
+      {
+        "text": "building",
+        "start": 846,
+        "end": 854,
+        "labels": [
+          "Other"
+        ]
+      }
+    ]
   },
   {
     "id": 217460,
@@ -7259,7 +6824,24 @@
     "location_adm2_name": "Jabal Saman district",
     "location_root_name": "Syria",
     "location_where_name": "Aleppo town",
-    "no_answer": "No Damage Detected"
+    "answer_labels": [
+      {
+        "text": "school",
+        "start": 236,
+        "end": 242,
+        "labels": [
+          "Government/Rebel"
+        ]
+      },
+      {
+        "text": "school",
+        "start": 28,
+        "end": 34,
+        "labels": [
+          "Government/Rebel"
+        ]
+      }
+    ]
   },
   {
     "id": 238510,
@@ -7354,83 +6936,11 @@
     "location_where_name": "Gandhinagar town",
     "answer_labels": [
       {
-        "text": ". All three terrorists involved in the attack were shot dead in an overnight operation that began after the police evacuated all hostages successfully.\nEach time, the tactics used were near-identical to those seen in Mumbai.",
-        "start": 3447,
-        "end": 3671,
-        "labels": [
-          "Other"
-        ]
-      },
-      {
-        "text": "New Standard Hotel",
-        "start": 3400,
+        "text": "Hotel",
+        "start": 3413,
         "end": 3418,
         "labels": [
           "Other"
-        ]
-      },
-      {
-        "text": ".\nIn 2001, the Jaish-e-Mohammad staged another spectacular fidayeen attack at the Jammu and Kashmir Legislative Assembly —a dry run, many experts believe, for the storming of Parliament House in New Delhi later that year.",
-        "start": 896,
-        "end": 1117,
-        "labels": [
-          "Government/Rebel"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 621,
-        "end": 622,
-        "labels": [
-          "Government/Rebel"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 405,
-        "end": 406,
-        "labels": [
-          "Government/Rebel"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 2644,
-        "end": 2645,
-        "labels": [
-          "Other"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 1991,
-        "end": 1992,
-        "labels": [
-          "Other"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 1796,
-        "end": 1797,
-        "labels": [
-          "Other"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 1961,
-        "end": 1962,
-        "labels": [
-          "Other"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 3116,
-        "end": 3117,
-        "labels": [
-          "Government/Rebel"
         ]
       }
     ]
@@ -7455,30 +6965,6 @@
     "location_root_name": "Syria",
     "location_where_name": "Homs town",
     "answer_labels": [
-      {
-        "text": ".",
-        "start": 4035,
-        "end": 4036,
-        "labels": [
-          "Transportation/Marketing"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 4245,
-        "end": 4246,
-        "labels": [
-          "Transportation/Marketing"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 3831,
-        "end": 3832,
-        "labels": [
-          "Transportation/Marketing"
-        ]
-      },
       {
         "text": "shops",
         "start": 1254,
@@ -7742,7 +7228,16 @@
     "location_adm2_name": "Jhal Magsi district",
     "location_root_name": "Pakistan",
     "location_where_name": "",
-    "no_answer": "No Damage Detected"
+    "answer_labels": [
+      {
+        "text": "house",
+        "start": 736,
+        "end": 741,
+        "labels": [
+          "Health"
+        ]
+      }
+    ]
   },
   {
     "id": 204284,
@@ -8023,54 +7518,6 @@
         "labels": [
           "Transportation/Marketing"
         ]
-      },
-      {
-        "text": ".\nThe Saudi-led coalition says it has carried out more than 2,000 strikes since the start of the campaign, gaining complete control of Yemeni airspace and knocking out rebel infrastructure",
-        "start": 1913,
-        "end": 2101,
-        "labels": [
-          "Government/Rebel"
-        ]
-      },
-      {
-        "text": ".\nHuthi also slammed as \"unfair\" a UN resolution imposing an arms embargo on the rebels and demanding that they return to their highland stronghold.",
-        "start": 3775,
-        "end": 3923,
-        "labels": [
-          "Other"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 3659,
-        "end": 3660,
-        "labels": [
-          "Other"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 4358,
-        "end": 4359,
-        "labels": [
-          "Other"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 2101,
-        "end": 2102,
-        "labels": [
-          "Government/Rebel"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 2235,
-        "end": 2236,
-        "labels": [
-          "Government/Rebel"
-        ]
       }
     ]
   },
@@ -8207,24 +7654,7 @@
     "location_adm2_name": "Albu Kamal district",
     "location_root_name": "Syria",
     "location_where_name": "Baghuz Fawqani village",
-    "answer_labels": [
-      {
-        "text": ".",
-        "start": 8229,
-        "end": 8230,
-        "labels": [
-          "Agriculture/Fishing"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 2147,
-        "end": 2148,
-        "labels": [
-          "Agriculture/Fishing"
-        ]
-      }
-    ]
+    "no_answer": "No Damage Detected"
   },
   {
     "id": 155376,
@@ -8245,7 +7675,16 @@
     "location_adm2_name": "Grozny municipality",
     "location_root_name": "Russia (Soviet Union)",
     "location_where_name": "Grozny town",
-    "no_answer": "No Damage Detected"
+    "answer_labels": [
+      {
+        "text": "house",
+        "start": 593,
+        "end": 598,
+        "labels": [
+          "Government/Rebel"
+        ]
+      }
+    ]
   },
   {
     "id": 205701,
@@ -8371,7 +7810,16 @@
     "location_adm2_name": "Dayr Hafir district",
     "location_root_name": "Syria",
     "location_where_name": "Kuweires military airbase",
-    "no_answer": "No Damage Detected"
+    "answer_labels": [
+      {
+        "text": "apartments",
+        "start": 485,
+        "end": 495,
+        "labels": [
+          "Other"
+        ]
+      }
+    ]
   },
   {
     "id": 143280,
@@ -8539,7 +7987,16 @@
     "location_adm2_name": "Maarat al-Numaan district",
     "location_root_name": "Syria",
     "location_where_name": "Ard az Zurzur village",
-    "no_answer": "No Damage Detected"
+    "answer_labels": [
+      {
+        "text": "villages",
+        "start": 3502,
+        "end": 3510,
+        "labels": [
+          "Other"
+        ]
+      }
+    ]
   },
   {
     "id": 257233,
@@ -8652,78 +8109,6 @@
         "labels": [
           "Transportation/Marketing"
         ]
-      },
-      {
-        "text": ".",
-        "start": 144,
-        "end": 145,
-        "labels": [
-          "Transportation/Marketing"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 1023,
-        "end": 1024,
-        "labels": [
-          "Transportation/Marketing"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 1149,
-        "end": 1150,
-        "labels": [
-          "Transportation/Marketing"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 213,
-        "end": 214,
-        "labels": [
-          "Transportation/Marketing"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 591,
-        "end": 592,
-        "labels": [
-          "Other"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 334,
-        "end": 335,
-        "labels": [
-          "Transportation/Marketing"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 922,
-        "end": 923,
-        "labels": [
-          "Transportation/Marketing"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 432,
-        "end": 433,
-        "labels": [
-          "Other"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 1081,
-        "end": 1082,
-        "labels": [
-          "Transportation/Marketing"
-        ]
       }
     ]
   },
@@ -8748,43 +8133,11 @@
     "location_where_name": "New Delhi city",
     "answer_labels": [
       {
-        "text": ".",
-        "start": 309,
-        "end": 310,
-        "labels": [
-          "Other"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 179,
-        "end": 180,
-        "labels": [
-          "Other"
-        ]
-      },
-      {
-        "text": ". No violence took place,” he told Al Jazeera.",
-        "start": 5089,
-        "end": 5135,
-        "labels": [
-          "Health"
-        ]
-      },
-      {
         "text": "houses, shops and mosques",
         "start": 3661,
         "end": 3686,
         "labels": [
           "Transportation/Marketing"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 2020,
-        "end": 2021,
-        "labels": [
-          "Other"
         ]
       }
     ]
@@ -8955,7 +8308,24 @@
     "location_adm2_name": "Gwoza lga",
     "location_root_name": "Nigeria",
     "location_where_name": "Gwoza town",
-    "no_answer": "No Damage Detected"
+    "answer_labels": [
+      {
+        "text": "structures",
+        "start": 546,
+        "end": 556,
+        "labels": [
+          "Other"
+        ]
+      },
+      {
+        "text": "Buildings",
+        "start": 162,
+        "end": 171,
+        "labels": [
+          "Other"
+        ]
+      }
+    ]
   },
   {
     "id": 264527,
@@ -8978,19 +8348,19 @@
     "location_where_name": "Jabal at Turkuman",
     "answer_labels": [
       {
-        "text": ".",
-        "start": 2760,
-        "end": 2761,
+        "text": ",",
+        "start": 3865,
+        "end": 3866,
         "labels": [
           "Other"
         ]
       },
       {
-        "text": "property of citizens, infrastructure, and military headquarters",
-        "start": 908,
-        "end": 971,
+        "text": ".",
+        "start": 2760,
+        "end": 2761,
         "labels": [
-          "Government/Rebel"
+          "Other"
         ]
       }
     ]
@@ -9014,24 +8384,7 @@
     "location_adm2_name": "Las Navas municipality",
     "location_root_name": "Philippines",
     "location_where_name": "Caputoan village",
-    "answer_labels": [
-      {
-        "text": ".",
-        "start": 1956,
-        "end": 1957,
-        "labels": [
-          "Other"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 1772,
-        "end": 1773,
-        "labels": [
-          "Other"
-        ]
-      }
-    ]
+    "no_answer": "No Damage Detected"
   },
   {
     "id": 313815,
@@ -9081,14 +8434,6 @@
         "labels": [
           "Other"
         ]
-      },
-      {
-        "text": "schools, hospitals and wedding parties",
-        "start": 2533,
-        "end": 2571,
-        "labels": [
-          "Other"
-        ]
       }
     ]
   },
@@ -9119,14 +8464,6 @@
         "labels": [
           "Government/Rebel"
         ]
-      },
-      {
-        "text": ". \"He was killed during a gunfight with South Korean troops,\" a Defense Ministry spokesman said. Later, a ministry official said the dead infiltrator was wearing a South Korean military uniform.",
-        "start": 206,
-        "end": 400,
-        "labels": [
-          "Government/Rebel"
-        ]
       }
     ]
   },
@@ -9150,30 +8487,6 @@
     "location_root_name": "Libya",
     "location_where_name": "Benghazi town",
     "answer_labels": [
-      {
-        "text": ".",
-        "start": 2274,
-        "end": 2275,
-        "labels": [
-          "Other"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 1929,
-        "end": 1930,
-        "labels": [
-          "Other"
-        ]
-      },
-      {
-        "text": "navy ship",
-        "start": 36,
-        "end": 45,
-        "labels": [
-          "Transportation/Marketing"
-        ]
-      },
       {
         "text": "buildings",
         "start": 1576,
@@ -9245,7 +8558,16 @@
     "location_adm2_name": "Tājī district",
     "location_root_name": "Iraq",
     "location_where_name": "Camp Tājī",
-    "no_answer": "No Damage Detected"
+    "answer_labels": [
+      {
+        "text": "tent",
+        "start": 115,
+        "end": 119,
+        "labels": [
+          "Other"
+        ]
+      }
+    ]
   },
   {
     "id": 269922,
@@ -9308,7 +8630,24 @@
     "location_adm2_name": "Idemili North lga",
     "location_root_name": "Nigeria",
     "location_where_name": "Nkpor village",
-    "no_answer": "No Damage Detected"
+    "answer_labels": [
+      {
+        "text": "houses and beer parlours",
+        "start": 3467,
+        "end": 3491,
+        "labels": [
+          "Transportation/Marketing"
+        ]
+      },
+      {
+        "text": "beer parlour",
+        "start": 763,
+        "end": 775,
+        "labels": [
+          "Transportation/Marketing"
+        ]
+      }
+    ]
   },
   {
     "id": 353292,
@@ -9434,40 +8773,7 @@
     "location_adm2_name": "Kupwara district",
     "location_root_name": "India",
     "location_where_name": "Machil sector",
-    "answer_labels": [
-      {
-        "text": ".\nThe GOC said that Zakir Musa group has been given much attention but its strength is not more than 8-10 people. “I think Zakir Musa phenomenon hasn’t caught that much of attraction as it appears to be.",
-        "start": 3697,
-        "end": 3900,
-        "labels": [
-          "Government/Rebel"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 2194,
-        "end": 2195,
-        "labels": [
-          "Other"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 1996,
-        "end": 1997,
-        "labels": [
-          "Other"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 1895,
-        "end": 1896,
-        "labels": [
-          "Other"
-        ]
-      }
-    ]
+    "no_answer": "No Damage Detected"
   },
   {
     "id": 257561,
@@ -9520,30 +8826,6 @@
     "location_where_name": "Misrata town",
     "answer_labels": [
       {
-        "text": ".",
-        "start": 1951,
-        "end": 1952,
-        "labels": [
-          "Other"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 2086,
-        "end": 2087,
-        "labels": [
-          "Other"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 1856,
-        "end": 1857,
-        "labels": [
-          "Other"
-        ]
-      },
-      {
         "text": "ambulance",
         "start": 1290,
         "end": 1299,
@@ -9572,7 +8854,16 @@
     "location_adm2_name": "Arghandab district (Kandahar)",
     "location_root_name": "Afghanistan",
     "location_where_name": "",
-    "no_answer": "No Damage Detected"
+    "answer_labels": [
+      {
+        "text": "security check posts",
+        "start": 2081,
+        "end": 2101,
+        "labels": [
+          "Government/Rebel"
+        ]
+      }
+    ]
   },
   {
     "id": 231220,
@@ -9656,7 +8947,16 @@
     "location_adm2_name": "Al Hasakah district",
     "location_root_name": "Syria",
     "location_where_name": "Thaljah village",
-    "no_answer": "No Damage Detected"
+    "answer_labels": [
+      {
+        "text": "car",
+        "start": 383,
+        "end": 386,
+        "labels": [
+          "Other"
+        ]
+      }
+    ]
   },
   {
     "id": 323238,
@@ -9698,7 +8998,24 @@
     "location_adm2_name": "As Suqaylibiyah district",
     "location_root_name": "Syria",
     "location_where_name": "Ankawi village",
-    "no_answer": "No Damage Detected"
+    "answer_labels": [
+      {
+        "text": "military vehicle",
+        "start": 366,
+        "end": 382,
+        "labels": [
+          "Other"
+        ]
+      },
+      {
+        "text": "military vehicle",
+        "start": 122,
+        "end": 138,
+        "labels": [
+          "Other"
+        ]
+      }
+    ]
   },
   {
     "id": 364455,
@@ -9779,7 +9096,24 @@
     "location_adm2_name": "Mogadishu district",
     "location_root_name": "Somalia",
     "location_where_name": "Mogadishu city",
-    "no_answer": "No Damage Detected"
+    "answer_labels": [
+      {
+        "text": "car",
+        "start": 346,
+        "end": 349,
+        "labels": [
+          "Government/Rebel"
+        ]
+      },
+      {
+        "text": "vehicle",
+        "start": 213,
+        "end": 220,
+        "labels": [
+          "Government/Rebel"
+        ]
+      }
+    ]
   },
   {
     "id": 247716,
@@ -9842,7 +9176,16 @@
     "location_adm2_name": "Ath Thawrah district",
     "location_root_name": "Syria",
     "location_where_name": "Tabqa town",
-    "no_answer": "No Damage Detected"
+    "answer_labels": [
+      {
+        "text": "school",
+        "start": 533,
+        "end": 539,
+        "labels": [
+          "Government/Rebel"
+        ]
+      }
+    ]
   },
   {
     "id": 336836,
@@ -9863,7 +9206,16 @@
     "location_adm2_name": "Tall Abyad district",
     "location_root_name": "Syria",
     "location_where_name": "Tall Abyad town",
-    "no_answer": "No Damage Detected"
+    "answer_labels": [
+      {
+        "text": "grain",
+        "start": 637,
+        "end": 642,
+        "labels": [
+          "Other"
+        ]
+      }
+    ]
   },
   {
     "id": 342202,
@@ -9905,7 +9257,16 @@
     "location_adm2_name": "Al Hasakah district",
     "location_root_name": "Syria",
     "location_where_name": "Tall Tamr town",
-    "no_answer": "No Damage Detected"
+    "answer_labels": [
+      {
+        "text": "military positions",
+        "start": 643,
+        "end": 661,
+        "labels": [
+          "Other"
+        ]
+      }
+    ]
   },
   {
     "id": 45984,
@@ -9931,30 +9292,6 @@
         "text": "strong room",
         "start": 1897,
         "end": 1908,
-        "labels": [
-          "Transportation/Marketing"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 2221,
-        "end": 2222,
-        "labels": [
-          "Transportation/Marketing"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 1711,
-        "end": 1712,
-        "labels": [
-          "Other"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 1941,
-        "end": 1942,
         "labels": [
           "Transportation/Marketing"
         ]
@@ -10012,19 +9349,11 @@
     "location_where_name": "Al Karmah town",
     "answer_labels": [
       {
-        "text": ".",
-        "start": 3623,
-        "end": 3624,
+        "text": "cars",
+        "start": 1869,
+        "end": 1873,
         "labels": [
           "Other"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 3816,
-        "end": 3817,
-        "labels": [
-          "Government/Rebel"
         ]
       }
     ]
@@ -10150,7 +9479,16 @@
     "location_adm2_name": "Al Bab district",
     "location_root_name": "Syria",
     "location_where_name": "Sab Wiran village",
-    "no_answer": "No Damage Detected"
+    "answer_labels": [
+      {
+        "text": "home",
+        "start": 75,
+        "end": 79,
+        "labels": [
+          "Other"
+        ]
+      }
+    ]
   },
   {
     "id": 279790,
@@ -10201,7 +9539,16 @@
     "location_adm2_name": "Say’ūn district",
     "location_root_name": "Yemen (North Yemen)",
     "location_where_name": "Say’ūn town",
-    "no_answer": "No Damage Detected"
+    "answer_labels": [
+      {
+        "text": "vehicle",
+        "start": 410,
+        "end": 417,
+        "labels": [
+          "Government/Rebel"
+        ]
+      }
+    ]
   },
   {
     "id": 201141,
@@ -10308,8 +9655,8 @@
     "location_where_name": "As Sukhnah town",
     "answer_labels": [
       {
-        "text": "‘Souq Al Khamis’ market",
-        "start": 105,
+        "text": "market",
+        "start": 122,
         "end": 128,
         "labels": [
           "Transportation/Marketing"
@@ -10387,7 +9734,16 @@
     "location_adm2_name": "Jabal Saman district",
     "location_root_name": "Syria",
     "location_where_name": "Aleppo town",
-    "no_answer": "No Damage Detected"
+    "answer_labels": [
+      {
+        "text": "vehicles",
+        "start": 308,
+        "end": 316,
+        "labels": [
+          "Government/Rebel"
+        ]
+      }
+    ]
   },
   {
     "id": 216525,
@@ -10415,54 +9771,6 @@
         "end": 405,
         "labels": [
           "Other"
-        ]
-      },
-      {
-        "text": "agricultural lands",
-        "start": 4202,
-        "end": 4220,
-        "labels": [
-          "Agriculture/Fishing"
-        ]
-      },
-      {
-        "text": ". We also collected bomb remnants… Later, Russian warplanes targeted the region with rockets thought to be vacuum rockets and targeted the olive presser, the nearby square and the bakery",
-        "start": 3688,
-        "end": 3874,
-        "labels": [
-          "Transportation/Marketing"
-        ]
-      },
-      {
-        "text": "bakery",
-        "start": 2067,
-        "end": 2073,
-        "labels": [
-          "Transportation/Marketing"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 4070,
-        "end": 4071,
-        "labels": [
-          "Other"
-        ]
-      },
-      {
-        "text": "ambulance",
-        "start": 4049,
-        "end": 4058,
-        "labels": [
-          "Health"
-        ]
-      },
-      {
-        "text": "olive pressing facility",
-        "start": 338,
-        "end": 361,
-        "labels": [
-          "Agriculture/Fishing"
         ]
       }
     ]
@@ -10507,7 +9815,16 @@
     "location_adm2_name": "Jabal Saman district",
     "location_root_name": "Syria",
     "location_where_name": "Aleppo town",
-    "no_answer": "No Damage Detected"
+    "answer_labels": [
+      {
+        "text": "vehicle",
+        "start": 873,
+        "end": 880,
+        "labels": [
+          "Other"
+        ]
+      }
+    ]
   },
   {
     "id": 251282,
@@ -10528,7 +9845,24 @@
     "location_adm2_name": "Al Hasakah district",
     "location_root_name": "Syria",
     "location_where_name": "Baaija village",
-    "no_answer": "No Damage Detected"
+    "answer_labels": [
+      {
+        "text": "headquarters",
+        "start": 55,
+        "end": 67,
+        "labels": [
+          "Government/Rebel"
+        ]
+      },
+      {
+        "text": ".",
+        "start": 2122,
+        "end": 2123,
+        "labels": [
+          "Government/Rebel"
+        ]
+      }
+    ]
   },
   {
     "id": 304570,
@@ -10549,16 +9883,7 @@
     "location_adm2_name": "Muhradah district",
     "location_root_name": "Syria",
     "location_where_name": "Jubeen town",
-    "answer_labels": [
-      {
-        "text": ".",
-        "start": 3902,
-        "end": 3903,
-        "labels": [
-          "Other"
-        ]
-      }
-    ]
+    "no_answer": "No Damage Detected"
   },
   {
     "id": 313190,
@@ -10579,7 +9904,16 @@
     "location_adm2_name": "",
     "location_root_name": "Yemen (North Yemen)",
     "location_where_name": "",
-    "no_answer": "No Damage Detected"
+    "answer_labels": [
+      {
+        "text": ".",
+        "start": 3026,
+        "end": 3027,
+        "labels": [
+          "Other"
+        ]
+      }
+    ]
   },
   {
     "id": 45876,
@@ -10684,24 +10018,7 @@
     "location_adm2_name": "Beni territory",
     "location_root_name": "DR Congo (Zaire)",
     "location_where_name": "",
-    "answer_labels": [
-      {
-        "text": ".",
-        "start": 5192,
-        "end": 5193,
-        "labels": [
-          "Health"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 5585,
-        "end": 5586,
-        "labels": [
-          "Transportation/Marketing"
-        ]
-      }
-    ]
+    "no_answer": "No Damage Detected"
   },
   {
     "id": 354135,
@@ -10722,7 +10039,16 @@
     "location_adm2_name": "Gassol lga",
     "location_root_name": "Nigeria",
     "location_where_name": "Kwararfa town",
-    "no_answer": "No Damage Detected"
+    "answer_labels": [
+      {
+        "text": "houses",
+        "start": 37,
+        "end": 43,
+        "labels": [
+          "Other"
+        ]
+      }
+    ]
   },
   {
     "id": 51526,
@@ -10766,91 +10092,11 @@
     "location_where_name": "",
     "answer_labels": [
       {
-        "text": ".\nIssara became the 179th teacher killed since the current wave of insurgency flared a decade ago.",
-        "start": 319,
-        "end": 417,
-        "labels": [
-          "Other"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 1021,
-        "end": 1022,
-        "labels": [
-          "Transportation/Marketing"
-        ]
-      },
-      {
         "text": "public schools",
         "start": 2115,
         "end": 2129,
         "labels": [
           "Government/Rebel"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 3694,
-        "end": 3695,
-        "labels": [
-          "Government/Rebel"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 3575,
-        "end": 3576,
-        "labels": [
-          "Government/Rebel"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 4640,
-        "end": 4641,
-        "labels": [
-          "Other"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 3381,
-        "end": 3382,
-        "labels": [
-          "Government/Rebel"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 2496,
-        "end": 2497,
-        "labels": [
-          "Other"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 1816,
-        "end": 1817,
-        "labels": [
-          "Other"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 2025,
-        "end": 2026,
-        "labels": [
-          "Government/Rebel"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 3116,
-        "end": 3117,
-        "labels": [
-          "Transportation/Marketing"
         ]
       }
     ]
@@ -10895,7 +10141,16 @@
     "location_adm2_name": "Dawlatabad district (Faryab)",
     "location_root_name": "Afghanistan",
     "location_where_name": "Torat Atta village (Tor Dana)",
-    "no_answer": "No Damage Detected"
+    "answer_labels": [
+      {
+        "text": "houses",
+        "start": 463,
+        "end": 469,
+        "labels": [
+          "Other"
+        ]
+      }
+    ]
   },
   {
     "id": 244937,
@@ -11021,7 +10276,16 @@
     "location_adm2_name": "Al Haffah district",
     "location_root_name": "Syria",
     "location_where_name": "Jabal al Akrad mountain",
-    "no_answer": "No Damage Detected"
+    "answer_labels": [
+      {
+        "text": ".",
+        "start": 1675,
+        "end": 1676,
+        "labels": [
+          "Other"
+        ]
+      }
+    ]
   },
   {
     "id": 317921,
@@ -11063,7 +10327,16 @@
     "location_adm2_name": "Ar Raqqah district",
     "location_root_name": "Syria",
     "location_where_name": "Ghanim al Ali (Rabyeh) town",
-    "no_answer": "No Damage Detected"
+    "answer_labels": [
+      {
+        "text": "housing blocks where civilian families live in Al-Mestaha area near Ma’daan Atiq in Al-Raqqah countryside. The attackers kidnapped seven civilians, including one woman, after setting fire to their houses",
+        "start": 927,
+        "end": 1130,
+        "labels": [
+          "Other"
+        ]
+      }
+    ]
   },
   {
     "id": 209734,
@@ -11149,9 +10422,9 @@
     "location_where_name": "Hpon Nyo Leik village",
     "answer_labels": [
       {
-        "text": ".",
-        "start": 338,
-        "end": 339,
+        "text": "trenches",
+        "start": 4748,
+        "end": 4756,
         "labels": [
           "Other"
         ]
@@ -11177,7 +10450,16 @@
     "location_adm2_name": "Ar Raqqah district",
     "location_root_name": "Syria",
     "location_where_name": "Ar Raqqah town",
-    "no_answer": "No Damage Detected"
+    "answer_labels": [
+      {
+        "text": "economy",
+        "start": 2572,
+        "end": 2579,
+        "labels": [
+          "Other"
+        ]
+      }
+    ]
   },
   {
     "id": 359878,
@@ -11269,70 +10551,6 @@
         "labels": [
           "Government/Rebel"
         ]
-      },
-      {
-        "text": ".",
-        "start": 7108,
-        "end": 7109,
-        "labels": [
-          "Government/Rebel"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 7293,
-        "end": 7294,
-        "labels": [
-          "Government/Rebel"
-        ]
-      },
-      {
-        "text": ".\nA score of people injured in the blasts are still in hospital, one of them in serious condition.",
-        "start": 1737,
-        "end": 1835,
-        "labels": [
-          "Health"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 2083,
-        "end": 2084,
-        "labels": [
-          "Health"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 574,
-        "end": 575,
-        "labels": [
-          "Other"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 1088,
-        "end": 1089,
-        "labels": [
-          "Government/Rebel"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 362,
-        "end": 363,
-        "labels": [
-          "Other"
-        ]
-      },
-      {
-        "text": "police headquarters and the police training school",
-        "start": 5428,
-        "end": 5478,
-        "labels": [
-          "Government/Rebel"
-        ]
       }
     ]
   },
@@ -11397,7 +10615,16 @@
     "location_adm2_name": "Markaz Daraa district",
     "location_root_name": "Syria",
     "location_where_name": "Ibtaa town",
-    "no_answer": "No Damage Detected"
+    "answer_labels": [
+      {
+        "text": "vehicle",
+        "start": 312,
+        "end": 319,
+        "labels": [
+          "Other"
+        ]
+      }
+    ]
   },
   {
     "id": 233846,
@@ -11441,35 +10668,11 @@
     "location_where_name": "Damascus city",
     "answer_labels": [
       {
-        "text": "settlements",
-        "start": 4432,
-        "end": 4443,
+        "text": ".",
+        "start": 4525,
+        "end": 4526,
         "labels": [
           "Other"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 2436,
-        "end": 2437,
-        "labels": [
-          "Government/Rebel"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 1968,
-        "end": 1969,
-        "labels": [
-          "Other"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 896,
-        "end": 897,
-        "labels": [
-          "Government/Rebel"
         ]
       }
     ]
@@ -11514,7 +10717,24 @@
     "location_adm2_name": "Markaz Idlib district",
     "location_root_name": "Syria",
     "location_where_name": "Al Mastumah town",
-    "no_answer": "No Damage Detected"
+    "answer_labels": [
+      {
+        "text": "agricultural equipment",
+        "start": 960,
+        "end": 982,
+        "labels": [
+          "Other"
+        ]
+      },
+      {
+        "text": "civilian car in the town’s farmlands",
+        "start": 652,
+        "end": 688,
+        "labels": [
+          "Agriculture/Fishing"
+        ]
+      }
+    ]
   },
   {
     "id": 226095,
@@ -11535,24 +10755,7 @@
     "location_adm2_name": "Kokrajhar district",
     "location_root_name": "India",
     "location_where_name": "Jharbari village",
-    "answer_labels": [
-      {
-        "text": ".",
-        "start": 1483,
-        "end": 1484,
-        "labels": [
-          "Other"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 226,
-        "end": 227,
-        "labels": [
-          "Government/Rebel"
-        ]
-      }
-    ]
+    "no_answer": "No Damage Detected"
   },
   {
     "id": 239437,
@@ -11611,54 +10814,6 @@
         "labels": [
           "Other"
         ]
-      },
-      {
-        "text": ".",
-        "start": 828,
-        "end": 829,
-        "labels": [
-          "Health"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 175,
-        "end": 176,
-        "labels": [
-          "Other"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 376,
-        "end": 377,
-        "labels": [
-          "Other"
-        ]
-      },
-      {
-        "text": ".\nThe insurgents are also retreating in Syria, mainly in the face of U.S.-backed Kurdish-led forces.",
-        "start": 2609,
-        "end": 2709,
-        "labels": [
-          "Government/Rebel"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 1999,
-        "end": 2000,
-        "labels": [
-          "Other"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 3218,
-        "end": 3219,
-        "labels": [
-          "Other"
-        ]
       }
     ]
   },
@@ -11702,40 +10857,7 @@
     "location_adm2_name": "Bassa lga",
     "location_root_name": "Nigeria",
     "location_where_name": "Rukuba road in Bassa LGA",
-    "answer_labels": [
-      {
-        "text": ".",
-        "start": 1784,
-        "end": 1785,
-        "labels": [
-          "Other"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 1857,
-        "end": 1858,
-        "labels": [
-          "Other"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 1636,
-        "end": 1637,
-        "labels": [
-          "Other"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 1978,
-        "end": 1979,
-        "labels": [
-          "Other"
-        ]
-      }
-    ]
+    "no_answer": "No Damage Detected"
   },
   {
     "id": 67205,
@@ -11819,7 +10941,16 @@
     "location_adm2_name": "Al Nabk district",
     "location_root_name": "Syria",
     "location_where_name": "Qarah town",
-    "no_answer": "No Damage Detected"
+    "answer_labels": [
+      {
+        "text": "Hezbollah positions",
+        "start": 506,
+        "end": 525,
+        "labels": [
+          "Transportation/Marketing"
+        ]
+      }
+    ]
   },
   {
     "id": 251511,
@@ -12110,7 +11241,16 @@
     "location_adm2_name": "Ghazni district",
     "location_root_name": "Afghanistan",
     "location_where_name": "Ghazni town",
-    "no_answer": "No Damage Detected"
+    "answer_labels": [
+      {
+        "text": "van",
+        "start": 292,
+        "end": 295,
+        "labels": [
+          "Government/Rebel"
+        ]
+      }
+    ]
   },
   {
     "id": 157359,
@@ -12133,9 +11273,33 @@
     "location_where_name": "Kunlong town",
     "answer_labels": [
       {
+        "text": "trucks",
+        "start": 265,
+        "end": 271,
+        "labels": [
+          "Other"
+        ]
+      },
+      {
         "text": ".",
         "start": 2081,
         "end": 2082,
+        "labels": [
+          "Other"
+        ]
+      },
+      {
+        "text": ".",
+        "start": 2180,
+        "end": 2181,
+        "labels": [
+          "Other"
+        ]
+      },
+      {
+        "text": ".",
+        "start": 1928,
+        "end": 1929,
         "labels": [
           "Other"
         ]
@@ -12265,113 +11429,17 @@
     "location_where_name": "",
     "answer_labels": [
       {
+        "text": "house",
+        "start": 4109,
+        "end": 4114,
+        "labels": [
+          "Other"
+        ]
+      },
+      {
         "text": "shops",
         "start": 3247,
         "end": 3252,
-        "labels": [
-          "Transportation/Marketing"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 3556,
-        "end": 3557,
-        "labels": [
-          "Transportation/Marketing"
-        ]
-      },
-      {
-        "text": ". One security official said five were killed.",
-        "start": 3391,
-        "end": 3437,
-        "labels": [
-          "Transportation/Marketing"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 3315,
-        "end": 3316,
-        "labels": [
-          "Transportation/Marketing"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 4087,
-        "end": 4088,
-        "labels": [
-          "Other"
-        ]
-      },
-      {
-        "text": "gates of the house",
-        "start": 3158,
-        "end": 3176,
-        "labels": [
-          "Transportation/Marketing"
-        ]
-      },
-      {
-        "text": "school",
-        "start": 47,
-        "end": 53,
-        "labels": [
-          "Government/Rebel"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 2007,
-        "end": 2008,
-        "labels": [
-          "Other"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 901,
-        "end": 902,
-        "labels": [
-          "Other"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 101,
-        "end": 102,
-        "labels": [
-          "Other"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 377,
-        "end": 378,
-        "labels": [
-          "Transportation/Marketing"
-        ]
-      },
-      {
-        "text": "shop",
-        "start": 1647,
-        "end": 1651,
-        "labels": [
-          "Transportation/Marketing"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 1873,
-        "end": 1874,
-        "labels": [
-          "Other"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 2317,
-        "end": 2318,
         "labels": [
           "Transportation/Marketing"
         ]
@@ -12502,7 +11570,16 @@
     "location_adm2_name": "Afrin district",
     "location_root_name": "Syria",
     "location_where_name": "Afrin town",
-    "no_answer": "No Damage Detected"
+    "answer_labels": [
+      {
+        "text": "–",
+        "start": 239,
+        "end": 240,
+        "labels": [
+          "Other"
+        ]
+      }
+    ]
   },
   {
     "id": 287929,
@@ -12544,7 +11621,16 @@
     "location_adm2_name": "Ghaziabad district",
     "location_root_name": "Afghanistan",
     "location_where_name": "",
-    "no_answer": "No Damage Detected"
+    "answer_labels": [
+      {
+        "text": "roads",
+        "start": 770,
+        "end": 775,
+        "labels": [
+          "Transportation/Marketing"
+        ]
+      }
+    ]
   },
   {
     "id": 303841,
@@ -12567,11 +11653,19 @@
     "location_where_name": "Road between Aleppo and Al Bab",
     "answer_labels": [
       {
-        "text": ".",
-        "start": 8136,
-        "end": 8137,
+        "text": "house",
+        "start": 2215,
+        "end": 2220,
         "labels": [
-          "Transportation/Marketing"
+          "Government/Rebel"
+        ]
+      },
+      {
+        "text": "house",
+        "start": 7655,
+        "end": 7660,
+        "labels": [
+          "Other"
         ]
       }
     ]
@@ -12667,7 +11761,16 @@
     "location_adm2_name": "Tumaco municipality",
     "location_root_name": "Colombia",
     "location_where_name": "San Andrés de Tumaco town",
-    "no_answer": "No Damage Detected"
+    "answer_labels": [
+      {
+        "text": "Highway",
+        "start": 1099,
+        "end": 1106,
+        "labels": [
+          "Transportation/Marketing"
+        ]
+      }
+    ]
   },
   {
     "id": 183676,
@@ -12690,8 +11793,16 @@
     "location_where_name": "Ciudad Juárez town",
     "answer_labels": [
       {
-        "text": ".",
-        "start": 3573,
+        "text": "mall",
+        "start": 542,
+        "end": 546,
+        "labels": [
+          "Other"
+        ]
+      },
+      {
+        "text": ".\nMore than 6,400 people have been killed since 2008 when drug cartels began fighting a bloody war. Nearly 2,200 murders have occurred this year. Friday started out deadly at a bar.",
+        "start": 3393,
         "end": 3574,
         "labels": [
           "Other"
@@ -12699,10 +11810,26 @@
       },
       {
         "text": ".",
-        "start": 3491,
-        "end": 3492,
+        "start": 3696,
+        "end": 3697,
         "labels": [
-          "Other"
+          "Health"
+        ]
+      },
+      {
+        "text": ".",
+        "start": 3655,
+        "end": 3656,
+        "labels": [
+          "Health"
+        ]
+      },
+      {
+        "text": "cars",
+        "start": 1115,
+        "end": 1119,
+        "labels": [
+          "Health"
         ]
       }
     ]
@@ -12789,7 +11916,16 @@
     "location_adm2_name": "Mintaqat Azaz district",
     "location_root_name": "Syria",
     "location_where_name": "Kafr Ghan town",
-    "no_answer": "No Damage Detected"
+    "answer_labels": [
+      {
+        "text": "vehicle",
+        "start": 302,
+        "end": 309,
+        "labels": [
+          "Other"
+        ]
+      }
+    ]
   },
   {
     "id": 243083,
@@ -12810,7 +11946,16 @@
     "location_adm2_name": "Jabal Saman district",
     "location_root_name": "Syria",
     "location_where_name": "Aleppo town",
-    "no_answer": "No Damage Detected"
+    "answer_labels": [
+      {
+        "text": "school",
+        "start": 322,
+        "end": 328,
+        "labels": [
+          "Government/Rebel"
+        ]
+      }
+    ]
   },
   {
     "id": 244004,
@@ -12852,24 +11997,7 @@
     "location_adm2_name": "Monclova municipality",
     "location_root_name": "Mexico",
     "location_where_name": "Posada del Sol village",
-    "answer_labels": [
-      {
-        "text": ". One other victim had been identified, but the name was not disclosed.",
-        "start": 1988,
-        "end": 2059,
-        "labels": [
-          "Other"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 1882,
-        "end": 1883,
-        "labels": [
-          "Other"
-        ]
-      }
-    ]
+    "no_answer": "No Damage Detected"
   },
   {
     "id": 205690,
@@ -12971,7 +12099,16 @@
     "location_adm2_name": "Markaz Daraa district",
     "location_root_name": "Syria",
     "location_where_name": "Dael town",
-    "no_answer": "No Damage Detected"
+    "answer_labels": [
+      {
+        "text": "car",
+        "start": 278,
+        "end": 281,
+        "labels": [
+          "Other"
+        ]
+      }
+    ]
   },
   {
     "id": 255814,
@@ -13115,24 +12252,7 @@
     "location_adm2_name": "Duma district",
     "location_root_name": "Syria",
     "location_where_name": "Duma town",
-    "answer_labels": [
-      {
-        "text": ".",
-        "start": 5944,
-        "end": 5945,
-        "labels": [
-          "Government/Rebel"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 2818,
-        "end": 2819,
-        "labels": [
-          "Other"
-        ]
-      }
-    ]
+    "no_answer": "No Damage Detected"
   },
   {
     "id": 301690,
@@ -13153,7 +12273,24 @@
     "location_adm2_name": "Damascus district",
     "location_root_name": "Syria",
     "location_where_name": "Damascus city",
-    "no_answer": "No Damage Detected"
+    "answer_labels": [
+      {
+        "text": "home",
+        "start": 2749,
+        "end": 2753,
+        "labels": [
+          "Other"
+        ]
+      },
+      {
+        "text": "building",
+        "start": 55,
+        "end": 63,
+        "labels": [
+          "Other"
+        ]
+      }
+    ]
   },
   {
     "id": 231299,
@@ -13195,7 +12332,16 @@
     "location_adm2_name": "Al Bab district",
     "location_root_name": "Syria",
     "location_where_name": "Ash Shaykh Nasir village",
-    "no_answer": "No Damage Detected"
+    "answer_labels": [
+      {
+        "text": "sites",
+        "start": 663,
+        "end": 668,
+        "labels": [
+          "Other"
+        ]
+      }
+    ]
   },
   {
     "id": 256745,
@@ -13279,7 +12425,16 @@
     "location_adm2_name": "Mogadishu district",
     "location_root_name": "Somalia",
     "location_where_name": "Mogadishu city",
-    "no_answer": "No Damage Detected"
+    "answer_labels": [
+      {
+        "text": "vehicle",
+        "start": 123,
+        "end": 130,
+        "labels": [
+          "Other"
+        ]
+      }
+    ]
   },
   {
     "id": 260696,
@@ -13363,7 +12518,16 @@
     "location_adm2_name": "",
     "location_root_name": "Syria",
     "location_where_name": "",
-    "no_answer": "No Damage Detected"
+    "answer_labels": [
+      {
+        "text": "refugee camp",
+        "start": 94,
+        "end": 106,
+        "labels": [
+          "Government/Rebel"
+        ]
+      }
+    ]
   },
   {
     "id": 238122,
@@ -13455,30 +12619,6 @@
         "labels": [
           "Government/Rebel"
         ]
-      },
-      {
-        "text": ".\nFirefighters put out the blaze and found five bodies on the back seat.\nGunmen opened fire early Sunday on a family, killing a pregnant woman and wounding two other people, police said.",
-        "start": 383,
-        "end": 569,
-        "labels": [
-          "Government/Rebel"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 701,
-        "end": 702,
-        "labels": [
-          "Other"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 225,
-        "end": 226,
-        "labels": [
-          "Government/Rebel"
-        ]
       }
     ]
   },
@@ -13501,7 +12641,16 @@
     "location_adm2_name": "Marka district",
     "location_root_name": "Somalia",
     "location_where_name": "Gendershe village",
-    "no_answer": "No Damage Detected"
+    "answer_labels": [
+      {
+        "text": "military base",
+        "start": 1997,
+        "end": 2010,
+        "labels": [
+          "Government/Rebel"
+        ]
+      }
+    ]
   },
   {
     "id": 336276,
@@ -13624,7 +12773,16 @@
     "location_adm2_name": "Deir ez Zor district",
     "location_root_name": "Syria",
     "location_where_name": "Tabiyah Jazeerah town",
-    "no_answer": "No Damage Detected"
+    "answer_labels": [
+      {
+        "text": "residential areas",
+        "start": 101,
+        "end": 118,
+        "labels": [
+          "Other"
+        ]
+      }
+    ]
   },
   {
     "id": 68215,
@@ -13738,7 +12896,16 @@
     "location_adm2_name": "Kyaukme district",
     "location_root_name": "Myanmar (Burma)",
     "location_where_name": "Namtu township",
-    "no_answer": "No Damage Detected"
+    "answer_labels": [
+      {
+        "text": "house",
+        "start": 1613,
+        "end": 1618,
+        "labels": [
+          "Other"
+        ]
+      }
+    ]
   },
   {
     "id": 204646,
@@ -13759,7 +12926,16 @@
     "location_adm2_name": "",
     "location_root_name": "Yemen (North Yemen)",
     "location_where_name": "",
-    "no_answer": "No Damage Detected"
+    "answer_labels": [
+      {
+        "text": "military bases aligned with the group in the capital Sanaa on Tuesday.\nResidents of Yemen’s far northern province of al-Jawf said five suspected al Qaeda members were killed in a suspected American drone strike on two cars",
+        "start": 1100,
+        "end": 1322,
+        "labels": [
+          "Government/Rebel"
+        ]
+      }
+    ]
   },
   {
     "id": 239534,
@@ -13803,17 +12979,17 @@
     "location_where_name": "IS enclave",
     "answer_labels": [
       {
-        "text": ".",
-        "start": 2919,
-        "end": 2920,
+        "text": "towns",
+        "start": 712,
+        "end": 717,
         "labels": [
           "Other"
         ]
       },
       {
-        "text": "towns",
-        "start": 712,
-        "end": 717,
+        "text": ".",
+        "start": 1030,
+        "end": 1031,
         "labels": [
           "Other"
         ]
@@ -13839,7 +13015,16 @@
     "location_adm2_name": "Jabal Saman district",
     "location_root_name": "Syria",
     "location_where_name": "Aleppo town",
-    "no_answer": "No Damage Detected"
+    "answer_labels": [
+      {
+        "text": "car",
+        "start": 3595,
+        "end": 3598,
+        "labels": [
+          "Government/Rebel"
+        ]
+      }
+    ]
   },
   {
     "id": 154519,
@@ -13860,7 +13045,16 @@
     "location_adm2_name": "North Waziristan",
     "location_root_name": "Pakistan",
     "location_where_name": "",
-    "no_answer": "No Damage Detected"
+    "answer_labels": [
+      {
+        "text": "hideouts",
+        "start": 702,
+        "end": 710,
+        "labels": [
+          "Other"
+        ]
+      }
+    ]
   },
   {
     "id": 227380,
@@ -13883,9 +13077,9 @@
     "location_where_name": "Harasta town",
     "answer_labels": [
       {
-        "text": "tank for regime forces in the area. Aerial bombardment targeted Huraira wastelands",
+        "text": "tank",
         "start": 165,
-        "end": 247,
+        "end": 169,
         "labels": [
           "Other"
         ]
@@ -13919,30 +13113,6 @@
         "labels": [
           "Transportation/Marketing"
         ]
-      },
-      {
-        "text": ".",
-        "start": 1548,
-        "end": 1549,
-        "labels": [
-          "Government/Rebel"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 227,
-        "end": 228,
-        "labels": [
-          "Transportation/Marketing"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 987,
-        "end": 988,
-        "labels": [
-          "Transportation/Marketing"
-        ]
       }
     ]
   },
@@ -13967,8 +13137,8 @@
     "location_where_name": "As Suwar town/Sur town",
     "answer_labels": [
       {
-        "text": "staging area",
-        "start": 1404,
+        "text": "headquarters and an ISIS staging area",
+        "start": 1379,
         "end": 1416,
         "labels": [
           "Government/Rebel"
@@ -14058,7 +13228,24 @@
     "location_adm2_name": "South Waziristan",
     "location_root_name": "Pakistan",
     "location_where_name": "Ladha town",
-    "no_answer": "No Damage Detected"
+    "answer_labels": [
+      {
+        "text": "hideouts",
+        "start": 1308,
+        "end": 1316,
+        "labels": [
+          "Government/Rebel"
+        ]
+      },
+      {
+        "text": "security check posts",
+        "start": 635,
+        "end": 655,
+        "labels": [
+          "Government/Rebel"
+        ]
+      }
+    ]
   },
   {
     "id": 128871,
@@ -14079,7 +13266,16 @@
     "location_adm2_name": "Makurdi lga",
     "location_root_name": "Nigeria",
     "location_where_name": "Adeke village",
-    "no_answer": "No Damage Detected"
+    "answer_labels": [
+      {
+        "text": "cows",
+        "start": 522,
+        "end": 526,
+        "labels": [
+          "Other"
+        ]
+      }
+    ]
   },
   {
     "id": 235765,
@@ -14100,7 +13296,16 @@
     "location_adm2_name": "Tall Abyad district",
     "location_root_name": "Syria",
     "location_where_name": "Mushayrifah village",
-    "no_answer": "No Damage Detected"
+    "answer_labels": [
+      {
+        "text": "property",
+        "start": 826,
+        "end": 834,
+        "labels": [
+          "Other"
+        ]
+      }
+    ]
   },
   {
     "id": 262128,
@@ -14131,17 +13336,17 @@
         ]
       },
       {
-        "text": "vehicles and machines",
-        "start": 2755,
-        "end": 2776,
+        "text": ".",
+        "start": 1285,
+        "end": 1286,
         "labels": [
           "Other"
         ]
       },
       {
-        "text": "ken",
-        "start": 2426,
-        "end": 2429,
+        "text": "vehicles and machines",
+        "start": 2755,
+        "end": 2776,
         "labels": [
           "Other"
         ]
@@ -14190,11 +13395,11 @@
     "location_where_name": "",
     "answer_labels": [
       {
-        "text": ".",
-        "start": 1475,
-        "end": 1476,
+        "text": "military camp",
+        "start": 1925,
+        "end": 1938,
         "labels": [
-          "Other"
+          "Government/Rebel"
         ]
       }
     ]
@@ -14302,7 +13507,16 @@
     "location_adm2_name": "Al Mayadin district",
     "location_root_name": "Syria",
     "location_where_name": "Al Mayadin town",
-    "no_answer": "No Damage Detected"
+    "answer_labels": [
+      {
+        "text": "houses",
+        "start": 343,
+        "end": 349,
+        "labels": [
+          "Other"
+        ]
+      }
+    ]
   },
   {
     "id": 233972,
@@ -14365,7 +13579,16 @@
     "location_adm2_name": "Maiduguri lga",
     "location_root_name": "Nigeria",
     "location_where_name": "Maiduguri town",
-    "no_answer": "No Damage Detected"
+    "answer_labels": [
+      {
+        "text": "arms cache",
+        "start": 841,
+        "end": 851,
+        "labels": [
+          "Other"
+        ]
+      }
+    ]
   },
   {
     "id": 197864,
@@ -14393,14 +13616,6 @@
         "end": 529,
         "labels": [
           "Agriculture/Fishing"
-        ]
-      },
-      {
-        "text": "telecom masts",
-        "start": 895,
-        "end": 908,
-        "labels": [
-          "Other"
         ]
       }
     ]
@@ -14468,91 +13683,27 @@
     "location_where_name": "Aden town",
     "answer_labels": [
       {
-        "text": ".",
-        "start": 3682,
-        "end": 3683,
+        "text": "positions",
+        "start": 1179,
+        "end": 1188,
+        "labels": [
+          "Transportation/Marketing"
+        ]
+      },
+      {
+        "text": "rocket base",
+        "start": 3574,
+        "end": 3585,
         "labels": [
           "Government/Rebel"
         ]
       },
       {
-        "text": ".",
-        "start": 3791,
-        "end": 3792,
+        "text": "base",
+        "start": 3848,
+        "end": 3852,
         "labels": [
           "Government/Rebel"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 4594,
-        "end": 4595,
-        "labels": [
-          "Government/Rebel"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 350,
-        "end": 351,
-        "labels": [
-          "Other"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 381,
-        "end": 382,
-        "labels": [
-          "Other"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 379,
-        "end": 380,
-        "labels": [
-          "Other"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 575,
-        "end": 576,
-        "labels": [
-          "Other"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 2000,
-        "end": 2001,
-        "labels": [
-          "Other"
-        ]
-      },
-      {
-        "text": ".S. State Department spokesman Jeff Rathke.",
-        "start": 1813,
-        "end": 1856,
-        "labels": [
-          "Other"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 2107,
-        "end": 2108,
-        "labels": [
-          "Other"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 2702,
-        "end": 2703,
-        "labels": [
-          "Other"
         ]
       }
     ]
@@ -14599,24 +13750,16 @@
     "location_where_name": "137th Brigade army base",
     "answer_labels": [
       {
-        "text": ".\nReliable sources confirmed to the Syrian Observatory for Human Rights that the “Islamic State” organization started its attack by exploding 4 booby trapped vehicles",
-        "start": 4233,
+        "text": "vehicles",
+        "start": 4391,
         "end": 4399,
         "labels": [
-          "Government/Rebel"
+          "Other"
         ]
       },
       {
-        "text": ".",
-        "start": 1198,
-        "end": 1199,
-        "labels": [
-          "Transportation/Marketing"
-        ]
-      },
-      {
-        "text": ". The SOHR observed intensive shelling by the regime forces and warplanes on areas of clashes in conjunction with an exchange of targeting. ISIS, on the other hand, blew up at least 6 booby-trapped cars",
-        "start": 2154,
+        "text": "cars",
+        "start": 2352,
         "end": 2356,
         "labels": [
           "Other"
@@ -14717,14 +13860,6 @@
     "location_where_name": "Kircinga village",
     "answer_labels": [
       {
-        "text": "banks (and) shops",
-        "start": 1815,
-        "end": 1832,
-        "labels": [
-          "Transportation/Marketing"
-        ]
-      },
-      {
         "text": "houses",
         "start": 1260,
         "end": 1266,
@@ -14733,35 +13868,11 @@
         ]
       },
       {
-        "text": ".\nA local resident, Kwaje Bitrus, said three bodies were recovered from the seminary and a total of 20 were killed in and around the village.",
-        "start": 889,
-        "end": 1030,
+        "text": "banks (and) shops",
+        "start": 1815,
+        "end": 1832,
         "labels": [
-          "Government/Rebel"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 196,
-        "end": 197,
-        "labels": [
-          "Government/Rebel"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 412,
-        "end": 413,
-        "labels": [
-          "Government/Rebel"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 1470,
-        "end": 1471,
-        "labels": [
-          "Other"
+          "Transportation/Marketing"
         ]
       }
     ]
@@ -14827,7 +13938,16 @@
     "location_adm2_name": "Maarat al-Numaan district",
     "location_root_name": "Syria",
     "location_where_name": "Umm al Khalakhil village",
-    "no_answer": "No Damage Detected"
+    "answer_labels": [
+      {
+        "text": ".",
+        "start": 2705,
+        "end": 2706,
+        "labels": [
+          "Other"
+        ]
+      }
+    ]
   },
   {
     "id": 257151,
@@ -14869,7 +13989,16 @@
     "location_adm2_name": "",
     "location_root_name": "Yemen (North Yemen)",
     "location_where_name": "Aden town",
-    "no_answer": "No Damage Detected"
+    "answer_labels": [
+      {
+        "text": "defence ministry",
+        "start": 697,
+        "end": 713,
+        "labels": [
+          "Government/Rebel"
+        ]
+      }
+    ]
   },
   {
     "id": 255322,
@@ -15180,7 +14309,16 @@
     "location_adm2_name": "Al Bab district",
     "location_root_name": "Syria",
     "location_where_name": "Sukkariyah Kabira village",
-    "no_answer": "No Damage Detected"
+    "answer_labels": [
+      {
+        "text": "house",
+        "start": 553,
+        "end": 558,
+        "labels": [
+          "Other"
+        ]
+      }
+    ]
   },
   {
     "id": 342201,
@@ -15206,54 +14344,6 @@
         "text": "generator",
         "start": 1006,
         "end": 1015,
-        "labels": [
-          "Energy"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 882,
-        "end": 883,
-        "labels": [
-          "Energy"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 565,
-        "end": 566,
-        "labels": [
-          "Government/Rebel"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 1037,
-        "end": 1038,
-        "labels": [
-          "Energy"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 438,
-        "end": 439,
-        "labels": [
-          "Government/Rebel"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 663,
-        "end": 664,
-        "labels": [
-          "Government/Rebel"
-        ]
-      },
-      {
-        "text": "house",
-        "start": 1032,
-        "end": 1037,
         "labels": [
           "Energy"
         ]
@@ -15416,38 +14506,6 @@
     "location_where_name": "Zangang village",
     "answer_labels": [
       {
-        "text": "crops",
-        "start": 841,
-        "end": 846,
-        "labels": [
-          "Agriculture/Fishing"
-        ]
-      },
-      {
-        "text": "houses",
-        "start": 855,
-        "end": 861,
-        "labels": [
-          "Agriculture/Fishing"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 298,
-        "end": 299,
-        "labels": [
-          "Other"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 354,
-        "end": 355,
-        "labels": [
-          "Other"
-        ]
-      },
-      {
         "text": "houses",
         "start": 7869,
         "end": 7875,
@@ -15456,41 +14514,9 @@
         ]
       },
       {
-        "text": "house",
-        "start": 2578,
-        "end": 2583,
-        "labels": [
-          "Other"
-        ]
-      },
-      {
-        "text": "homes",
-        "start": 3933,
-        "end": 3938,
-        "labels": [
-          "Other"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 2046,
-        "end": 2047,
-        "labels": [
-          "Other"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 1865,
-        "end": 1866,
-        "labels": [
-          "Other"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 2270,
-        "end": 2271,
+        "text": "houses",
+        "start": 5453,
+        "end": 5459,
         "labels": [
           "Other"
         ]
@@ -15523,14 +14549,6 @@
         "end": 1794,
         "labels": [
           "Government/Rebel"
-        ]
-      },
-      {
-        "text": "houses",
-        "start": 191,
-        "end": 197,
-        "labels": [
-          "Other"
         ]
       },
       {
@@ -15633,46 +14651,6 @@
         "labels": [
           "Other"
         ]
-      },
-      {
-        "text": ".",
-        "start": 865,
-        "end": 866,
-        "labels": [
-          "Government/Rebel"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 237,
-        "end": 238,
-        "labels": [
-          "Transportation/Marketing"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 503,
-        "end": 504,
-        "labels": [
-          "Other"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 1086,
-        "end": 1087,
-        "labels": [
-          "Government/Rebel"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 1194,
-        "end": 1195,
-        "labels": [
-          "Government/Rebel"
-        ]
       }
     ]
   },
@@ -15695,7 +14673,16 @@
     "location_adm2_name": "",
     "location_root_name": "Yemen (North Yemen)",
     "location_where_name": "Taiz town",
-    "no_answer": "No Damage Detected"
+    "answer_labels": [
+      {
+        "text": "residential districts",
+        "start": 19,
+        "end": 40,
+        "labels": [
+          "Other"
+        ]
+      }
+    ]
   },
   {
     "id": 229675,
@@ -15723,46 +14710,6 @@
         "end": 2331,
         "labels": [
           "Energy"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 249,
-        "end": 250,
-        "labels": [
-          "Other"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 1304,
-        "end": 1305,
-        "labels": [
-          "Government/Rebel"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 636,
-        "end": 637,
-        "labels": [
-          "Transportation/Marketing"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 2143,
-        "end": 2144,
-        "labels": [
-          "Energy"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 1702,
-        "end": 1703,
-        "labels": [
-          "Other"
         ]
       }
     ]
@@ -15828,7 +14775,16 @@
     "location_adm2_name": "Tagab district (Kapisa)",
     "location_root_name": "Afghanistan",
     "location_where_name": "",
-    "no_answer": "No Damage Detected"
+    "answer_labels": [
+      {
+        "text": "police checkpoint",
+        "start": 248,
+        "end": 265,
+        "labels": [
+          "Government/Rebel"
+        ]
+      }
+    ]
   },
   {
     "id": 65575,
@@ -15851,113 +14807,17 @@
     "location_where_name": "Port Said town",
     "answer_labels": [
       {
+        "text": "thoroughfares and squares",
+        "start": 1895,
+        "end": 1920,
+        "labels": [
+          "Other"
+        ]
+      },
+      {
         "text": "stations and government buildings",
         "start": 1700,
         "end": 1733,
-        "labels": [
-          "Government/Rebel"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 2091,
-        "end": 2092,
-        "labels": [
-          "Government/Rebel"
-        ]
-      },
-      {
-        "text": ".\nOn Thursday, the interior ministry said police arrested Mohamed Beltagi, a firebrand politician, along with Khaled al-Azhari, also an Islamist and a former Morsi cabinet minister.",
-        "start": 2382,
-        "end": 2563,
-        "labels": [
-          "Government/Rebel"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 1961,
-        "end": 1962,
-        "labels": [
-          "Other"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 2872,
-        "end": 2873,
-        "labels": [
-          "Government/Rebel"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 1747,
-        "end": 1748,
-        "labels": [
-          "Other"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 2247,
-        "end": 2248,
-        "labels": [
-          "Government/Rebel"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 2762,
-        "end": 2763,
-        "labels": [
-          "Government/Rebel"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 1101,
-        "end": 1102,
-        "labels": [
-          "Government/Rebel"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 1582,
-        "end": 1583,
-        "labels": [
-          "Government/Rebel"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 186,
-        "end": 187,
-        "labels": [
-          "Other"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 578,
-        "end": 579,
-        "labels": [
-          "Transportation/Marketing"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 370,
-        "end": 371,
-        "labels": [
-          "Transportation/Marketing"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 975,
-        "end": 976,
         "labels": [
           "Government/Rebel"
         ]
@@ -16076,7 +14936,16 @@
     "location_adm2_name": "Jabal Saman district",
     "location_root_name": "Syria",
     "location_where_name": "Aleppo town",
-    "no_answer": "No Damage Detected"
+    "answer_labels": [
+      {
+        "text": "yard",
+        "start": 317,
+        "end": 321,
+        "labels": [
+          "Other"
+        ]
+      }
+    ]
   },
   {
     "id": 238407,
@@ -16141,59 +15010,11 @@
     "location_where_name": "Ilaro town",
     "answer_labels": [
       {
-        "text": ".",
-        "start": 1722,
-        "end": 1723,
-        "labels": [
-          "Other"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 2419,
-        "end": 2420,
-        "labels": [
-          "Health"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 1614,
-        "end": 1615,
-        "labels": [
-          "Other"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 254,
-        "end": 255,
+        "text": "palms",
+        "start": 214,
+        "end": 219,
         "labels": [
           "Government/Rebel"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 555,
-        "end": 556,
-        "labels": [
-          "Government/Rebel"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 180,
-        "end": 181,
-        "labels": [
-          "Government/Rebel"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 1126,
-        "end": 1127,
-        "labels": [
-          "Other"
         ]
       }
     ]
@@ -16268,7 +15089,16 @@
     "location_adm2_name": "Bijapur district",
     "location_root_name": "India",
     "location_where_name": "Bijapur town, Bijapur sub-district",
-    "no_answer": "No Damage Detected"
+    "answer_labels": [
+      {
+        "text": "house",
+        "start": 416,
+        "end": 421,
+        "labels": [
+          "Government/Rebel"
+        ]
+      }
+    ]
   },
   {
     "id": 247538,
@@ -16310,7 +15140,16 @@
     "location_adm2_name": "Afrin district",
     "location_root_name": "Syria",
     "location_where_name": "Bosoufane village",
-    "no_answer": "No Damage Detected"
+    "answer_labels": [
+      {
+        "text": "house",
+        "start": 94,
+        "end": 99,
+        "labels": [
+          "Other"
+        ]
+      }
+    ]
   },
   {
     "id": 153390,
@@ -16333,57 +15172,9 @@
     "location_where_name": "Kobane/Ayn al Arab town",
     "answer_labels": [
       {
-        "text": ".",
-        "start": 1175,
-        "end": 1176,
-        "labels": [
-          "Other"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 230,
-        "end": 231,
-        "labels": [
-          "Other"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 5503,
-        "end": 5504,
-        "labels": [
-          "Government/Rebel"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 5341,
-        "end": 5342,
-        "labels": [
-          "Other"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 5652,
-        "end": 5653,
-        "labels": [
-          "Government/Rebel"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 3857,
-        "end": 3858,
-        "labels": [
-          "Other"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 3578,
-        "end": 3579,
+        "text": "villages",
+        "start": 1670,
+        "end": 1678,
         "labels": [
           "Other"
         ]
@@ -16409,7 +15200,16 @@
     "location_adm2_name": "Said district",
     "location_root_name": "Yemen (North Yemen)",
     "location_where_name": "Al Muşayni‘ah town",
-    "no_answer": "No Damage Detected"
+    "answer_labels": [
+      {
+        "text": "car",
+        "start": 339,
+        "end": 342,
+        "labels": [
+          "Other"
+        ]
+      }
+    ]
   },
   {
     "id": 242715,
@@ -16607,7 +15407,16 @@
     "location_adm2_name": "Diyarbakır district",
     "location_root_name": "Turkey",
     "location_where_name": "Diyarbakır town",
-    "no_answer": "No Damage Detected"
+    "answer_labels": [
+      {
+        "text": "military vehicles",
+        "start": 543,
+        "end": 560,
+        "labels": [
+          "Transportation/Marketing"
+        ]
+      }
+    ]
   },
   {
     "id": 260415,
@@ -16649,7 +15458,24 @@
     "location_adm2_name": "Monguno lga",
     "location_root_name": "Nigeria",
     "location_where_name": "Monguno town",
-    "no_answer": "No Damage Detected"
+    "answer_labels": [
+      {
+        "text": "military barracks",
+        "start": 204,
+        "end": 221,
+        "labels": [
+          "Government/Rebel"
+        ]
+      },
+      {
+        "text": "Churches",
+        "start": 2491,
+        "end": 2499,
+        "labels": [
+          "Other"
+        ]
+      }
+    ]
   },
   {
     "id": 155026,
@@ -16672,14 +15498,6 @@
     "location_where_name": "Donetsk town",
     "answer_labels": [
       {
-        "text": "power plants and gas pipelines",
-        "start": 1685,
-        "end": 1715,
-        "labels": [
-          "Energy"
-        ]
-      },
-      {
         "text": "residential buildings",
         "start": 1831,
         "end": 1852,
@@ -16688,43 +15506,11 @@
         ]
       },
       {
-        "text": ".",
-        "start": 4395,
-        "end": 4396,
+        "text": "power plants and gas pipelines",
+        "start": 1685,
+        "end": 1715,
         "labels": [
-          "Transportation/Marketing"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 4850,
-        "end": 4851,
-        "labels": [
-          "Other"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 4526,
-        "end": 4527,
-        "labels": [
-          "Transportation/Marketing"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 3739,
-        "end": 3740,
-        "labels": [
-          "Other"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 3975,
-        "end": 3976,
-        "labels": [
-          "Other"
+          "Energy"
         ]
       }
     ]
@@ -16748,7 +15534,16 @@
     "location_adm2_name": "Qadis district",
     "location_root_name": "Afghanistan",
     "location_where_name": "",
-    "no_answer": "No Damage Detected"
+    "answer_labels": [
+      {
+        "text": "car",
+        "start": 897,
+        "end": 900,
+        "labels": [
+          "Transportation/Marketing"
+        ]
+      }
+    ]
   },
   {
     "id": 243506,
@@ -16874,32 +15669,7 @@
     "location_adm2_name": "Madison county",
     "location_root_name": "United States of America",
     "location_where_name": "Owens Cross Roads town",
-    "answer_labels": [
-      {
-        "text": ".\"\nThe “Mariah Lopez and Oralia Mendoza Memorial Account” was established at Wells Fargo, with donations set to go directly to the funeral home.",
-        "start": 4937,
-        "end": 5081,
-        "labels": [
-          "Government/Rebel"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 188,
-        "end": 189,
-        "labels": [
-          "Transportation/Marketing"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 316,
-        "end": 317,
-        "labels": [
-          "Other"
-        ]
-      }
-    ]
+    "no_answer": "No Damage Detected"
   },
   {
     "id": 309668,
@@ -16920,7 +15690,24 @@
     "location_adm2_name": "Mintaqat Azaz district",
     "location_root_name": "Syria",
     "location_where_name": "Al Aziziyah village",
-    "no_answer": "No Damage Detected"
+    "answer_labels": [
+      {
+        "text": "car",
+        "start": 416,
+        "end": 419,
+        "labels": [
+          "Health"
+        ]
+      },
+      {
+        "text": "car",
+        "start": 1204,
+        "end": 1207,
+        "labels": [
+          "Other"
+        ]
+      }
+    ]
   },
   {
     "id": 238602,
@@ -16983,7 +15770,16 @@
     "location_adm2_name": "",
     "location_root_name": "Pakistan",
     "location_where_name": "LoC in Azad Jammu and Kashmir",
-    "no_answer": "No Damage Detected"
+    "answer_labels": [
+      {
+        "text": "posts and frontier localities",
+        "start": 784,
+        "end": 813,
+        "labels": [
+          "Other"
+        ]
+      }
+    ]
   },
   {
     "id": 375951,
@@ -17027,51 +15823,11 @@
     "location_where_name": "Kinangan village",
     "answer_labels": [
       {
-        "text": ".",
-        "start": 329,
-        "end": 330,
-        "labels": [
-          "Other"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 713,
-        "end": 714,
-        "labels": [
-          "Other"
-        ]
-      },
-      {
         "text": "road project",
         "start": 1914,
         "end": 1926,
         "labels": [
           "Transportation/Marketing"
-        ]
-      },
-      {
-        "text": ".\nCarolina said the gun battle transpired around 2 p.m. in the same barangay.",
-        "start": 3507,
-        "end": 3584,
-        "labels": [
-          "Other"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 3756,
-        "end": 3757,
-        "labels": [
-          "Other"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 3338,
-        "end": 3339,
-        "labels": [
-          "Other"
         ]
       }
     ]
@@ -17095,7 +15851,16 @@
     "location_adm2_name": "Jabal Saman district",
     "location_root_name": "Syria",
     "location_where_name": "Hreitan town",
-    "no_answer": "No Damage Detected"
+    "answer_labels": [
+      {
+        "text": "car",
+        "start": 202,
+        "end": 205,
+        "labels": [
+          "Other"
+        ]
+      }
+    ]
   },
   {
     "id": 273337,
@@ -17116,7 +15881,16 @@
     "location_adm2_name": "Qala-I-Kah district",
     "location_root_name": "Afghanistan",
     "location_where_name": "",
-    "no_answer": "No Damage Detected"
+    "answer_labels": [
+      {
+        "text": "military equipment",
+        "start": 536,
+        "end": 554,
+        "labels": [
+          "Government/Rebel"
+        ]
+      }
+    ]
   },
   {
     "id": 403087,
@@ -17137,7 +15911,16 @@
     "location_adm2_name": "Atarib district",
     "location_root_name": "Syria",
     "location_where_name": "Kafr Halab town",
-    "no_answer": "No Damage Detected"
+    "answer_labels": [
+      {
+        "text": "center",
+        "start": 672,
+        "end": 678,
+        "labels": [
+          "Other"
+        ]
+      }
+    ]
   },
   {
     "id": 244063,
@@ -17200,16 +15983,7 @@
     "location_adm2_name": "Maragusan municipality",
     "location_root_name": "Philippines",
     "location_where_name": "Parasonan village",
-    "answer_labels": [
-      {
-        "text": ".",
-        "start": 2228,
-        "end": 2229,
-        "labels": [
-          "Government/Rebel"
-        ]
-      }
-    ]
+    "no_answer": "No Damage Detected"
   },
   {
     "id": 245462,
@@ -17230,7 +16004,16 @@
     "location_adm2_name": "Markaz Daraa district",
     "location_root_name": "Syria",
     "location_where_name": "Uthman town",
-    "no_answer": "No Damage Detected"
+    "answer_labels": [
+      {
+        "text": "positions of the regime forces in al-Kaziyyeh checkpoint",
+        "start": 725,
+        "end": 781,
+        "labels": [
+          "Government/Rebel"
+        ]
+      }
+    ]
   },
   {
     "id": 249597,
@@ -17295,8 +16078,8 @@
     "location_where_name": "Tadmur/Palmyra town",
     "answer_labels": [
       {
-        "text": "square and market area",
-        "start": 357,
+        "text": "market area",
+        "start": 368,
         "end": 379,
         "labels": [
           "Transportation/Marketing"
@@ -17323,7 +16106,16 @@
     "location_adm2_name": "Mogadishu district",
     "location_root_name": "Somalia",
     "location_where_name": "Mogadishu city",
-    "no_answer": "No Damage Detected"
+    "answer_labels": [
+      {
+        "text": "civilians",
+        "start": 247,
+        "end": 256,
+        "labels": [
+          "Government/Rebel"
+        ]
+      }
+    ]
   },
   {
     "id": 206571,
@@ -17386,7 +16178,16 @@
     "location_adm2_name": "Bidbadah district",
     "location_root_name": "Yemen (North Yemen)",
     "location_where_name": "Al Batha area",
-    "no_answer": "No Damage Detected"
+    "answer_labels": [
+      {
+        "text": "bicycle",
+        "start": 1734,
+        "end": 1741,
+        "labels": [
+          "Other"
+        ]
+      }
+    ]
   },
   {
     "id": 205945,
@@ -17491,7 +16292,16 @@
     "location_adm2_name": "Shopian district",
     "location_root_name": "India",
     "location_where_name": "Safanagri village",
-    "no_answer": "No Damage Detected"
+    "answer_labels": [
+      {
+        "text": "security establishments",
+        "start": 1217,
+        "end": 1240,
+        "labels": [
+          "Transportation/Marketing"
+        ]
+      }
+    ]
   },
   {
     "id": 97995,
@@ -17514,25 +16324,9 @@
     "location_where_name": "Rio de Janeiro town",
     "answer_labels": [
       {
-        "text": ". If everyone reading this would donate $5 then this fund raiser would be done in an hour.",
-        "start": 1881,
-        "end": 1971,
-        "labels": [
-          "Other"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 1640,
-        "end": 1641,
-        "labels": [
-          "Other"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 1766,
-        "end": 1767,
+        "text": "bar",
+        "start": 577,
+        "end": 580,
         "labels": [
           "Other"
         ]
@@ -17621,7 +16415,16 @@
     "location_adm2_name": "Maarat al-Numaan district",
     "location_root_name": "Syria",
     "location_where_name": "Kafr Sajnah town",
-    "no_answer": "No Damage Detected"
+    "answer_labels": [
+      {
+        "text": "agricultural land",
+        "start": 382,
+        "end": 399,
+        "labels": [
+          "Agriculture/Fishing"
+        ]
+      }
+    ]
   },
   {
     "id": 243896,
@@ -17684,7 +16487,16 @@
     "location_adm2_name": "As Suqaylibiyah district",
     "location_root_name": "Syria",
     "location_where_name": "Khirbat al Naqous village",
-    "no_answer": "No Damage Detected"
+    "answer_labels": [
+      {
+        "text": ",",
+        "start": 295,
+        "end": 296,
+        "labels": [
+          "Other"
+        ]
+      }
+    ]
   },
   {
     "id": 157476,
@@ -17726,24 +16538,7 @@
     "location_adm2_name": "Manbij district",
     "location_root_name": "Syria",
     "location_where_name": "Tishrin Dam",
-    "answer_labels": [
-      {
-        "text": ".",
-        "start": 2981,
-        "end": 2982,
-        "labels": [
-          "Other"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 375,
-        "end": 376,
-        "labels": [
-          "Government/Rebel"
-        ]
-      }
-    ]
+    "no_answer": "No Damage Detected"
   },
   {
     "id": 223475,
@@ -17806,7 +16601,16 @@
     "location_adm2_name": "Al Mayadin district",
     "location_root_name": "Syria",
     "location_where_name": "Al Hawayij town",
-    "no_answer": "No Damage Detected"
+    "answer_labels": [
+      {
+        "text": "house",
+        "start": 254,
+        "end": 259,
+        "labels": [
+          "Other"
+        ]
+      }
+    ]
   },
   {
     "id": 235308,
@@ -17890,7 +16694,16 @@
     "location_adm2_name": "North Waziristan",
     "location_root_name": "Pakistan",
     "location_where_name": "Shawal Area",
-    "no_answer": "No Damage Detected"
+    "answer_labels": [
+      {
+        "text": "international airport",
+        "start": 726,
+        "end": 747,
+        "labels": [
+          "Transportation/Marketing"
+        ]
+      }
+    ]
   },
   {
     "id": 259224,
@@ -17976,121 +16789,25 @@
     "location_where_name": "Arsal town",
     "answer_labels": [
       {
-        "text": ".\nOfficials across the political spectrum, divided largely along Lebanon's own sectarian fault lines, condemned the attack.",
-        "start": 5744,
-        "end": 5867,
+        "text": "police station",
+        "start": 14,
+        "end": 28,
         "labels": [
           "Government/Rebel"
         ]
       },
       {
-        "text": ".",
-        "start": 5212,
-        "end": 5213,
+        "text": "homes",
+        "start": 5287,
+        "end": 5292,
         "labels": [
           "Government/Rebel"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 5446,
-        "end": 5447,
-        "labels": [
-          "Government/Rebel"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 6241,
-        "end": 6242,
-        "labels": [
-          "Other"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 577,
-        "end": 578,
-        "labels": [
-          "Government/Rebel"
-        ]
-      },
-      {
-        "text": ". He gave no details on the whereabouts of the men.\nThe sound of artillery fire and gunfire were heard late into the night.",
-        "start": 1386,
-        "end": 1509,
-        "labels": [
-          "Other"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 744,
-        "end": 745,
-        "labels": [
-          "Government/Rebel"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 970,
-        "end": 971,
-        "labels": [
-          "Government/Rebel"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 3230,
-        "end": 3231,
-        "labels": [
-          "Government/Rebel"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 3578,
-        "end": 3579,
-        "labels": [
-          "Other"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 2414,
-        "end": 2415,
-        "labels": [
-          "Other"
-        ]
-      },
-      {
-        "text": ".\nHezbollah deployed forces heavily in the area of Arsal. They were on high alert but had not taken part in the battle, a source familiar with the situation said.",
-        "start": 2810,
-        "end": 2972,
-        "labels": [
-          "Other"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 2201,
-        "end": 2202,
-        "labels": [
-          "Other"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 2008,
-        "end": 2009,
-        "labels": [
-          "Other"
         ]
       },
       {
         "text": "police station",
-        "start": 14,
-        "end": 28,
+        "start": 539,
+        "end": 553,
         "labels": [
           "Government/Rebel"
         ]
@@ -18116,7 +16833,16 @@
     "location_adm2_name": "Khanewal district",
     "location_root_name": "Pakistan",
     "location_where_name": "",
-    "no_answer": "No Damage Detected"
+    "answer_labels": [
+      {
+        "text": "vehicle",
+        "start": 1783,
+        "end": 1790,
+        "labels": [
+          "Transportation/Marketing"
+        ]
+      }
+    ]
   },
   {
     "id": 323022,
@@ -18263,7 +16989,16 @@
     "location_adm2_name": "Los Cabos municipality",
     "location_root_name": "Mexico",
     "location_where_name": "San José del Cabo town",
-    "no_answer": "No Damage Detected"
+    "answer_labels": [
+      {
+        "text": "hotel",
+        "start": 20,
+        "end": 25,
+        "labels": [
+          "Other"
+        ]
+      }
+    ]
   },
   {
     "id": 240782,
@@ -18284,7 +17019,16 @@
     "location_adm2_name": "Abadam lga",
     "location_root_name": "Nigeria",
     "location_where_name": "Arege village",
-    "no_answer": "No Damage Detected"
+    "answer_labels": [
+      {
+        "text": "hideouts",
+        "start": 1196,
+        "end": 1204,
+        "labels": [
+          "Other"
+        ]
+      }
+    ]
   },
   {
     "id": 260816,
@@ -18412,35 +17156,19 @@
     "location_where_name": "Ramādī town",
     "answer_labels": [
       {
-        "text": ".",
-        "start": 1404,
-        "end": 1405,
+        "text": "shrine",
+        "start": 1449,
+        "end": 1455,
         "labels": [
           "Transportation/Marketing"
         ]
       },
       {
-        "text": ".",
-        "start": 1676,
-        "end": 1677,
-        "labels": [
-          "Transportation/Marketing"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 873,
-        "end": 874,
+        "text": "mosque",
+        "start": 394,
+        "end": 400,
         "labels": [
           "Other"
-        ]
-      },
-      {
-        "text": "Humvee",
-        "start": 2626,
-        "end": 2632,
-        "labels": [
-          "Transportation/Marketing"
         ]
       }
     ]
@@ -18506,7 +17234,16 @@
     "location_adm2_name": "Markaz as Suwayda district",
     "location_root_name": "Syria",
     "location_where_name": "As Suwayda town",
-    "no_answer": "No Damage Detected"
+    "answer_labels": [
+      {
+        "text": "military barracks",
+        "start": 283,
+        "end": 300,
+        "labels": [
+          "Government/Rebel"
+        ]
+      }
+    ]
   },
   {
     "id": 115395,
@@ -18527,7 +17264,16 @@
     "location_adm2_name": "",
     "location_root_name": "Somalia",
     "location_where_name": "",
-    "no_answer": "No Damage Detected"
+    "answer_labels": [
+      {
+        "text": "public vehicle",
+        "start": 97,
+        "end": 111,
+        "labels": [
+          "Other"
+        ]
+      }
+    ]
   },
   {
     "id": 120234,
@@ -18550,43 +17296,11 @@
     "location_where_name": "Murrotoni village",
     "answer_labels": [
       {
-        "text": "police car",
-        "start": 751,
-        "end": 761,
-        "labels": [
-          "Government/Rebel"
-        ]
-      },
-      {
-        "text": ". The terror of warfare in this village has resulted in most of the community abandoning their homes to seek refuge elsewhere.\nAccording to reports from village residents, FDS troops were preparing to attack an old Renamo military base",
-        "start": 328,
+        "text": "old Renamo military base",
+        "start": 539,
         "end": 563,
         "labels": [
           "Government/Rebel"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 1530,
-        "end": 1531,
-        "labels": [
-          "Other"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 724,
-        "end": 725,
-        "labels": [
-          "Government/Rebel"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 828,
-        "end": 829,
-        "labels": [
-          "Health"
         ]
       }
     ]
@@ -18661,7 +17375,24 @@
     "location_adm2_name": "Dahana-I- Ghuri district",
     "location_root_name": "Afghanistan",
     "location_where_name": "Now Abad village",
-    "no_answer": "No Damage Detected"
+    "answer_labels": [
+      {
+        "text": "rubbish",
+        "start": 611,
+        "end": 618,
+        "labels": [
+          "Other"
+        ]
+      },
+      {
+        "text": "vehicle",
+        "start": 669,
+        "end": 676,
+        "labels": [
+          "Other"
+        ]
+      }
+    ]
   },
   {
     "id": 380292,
@@ -18682,7 +17413,16 @@
     "location_adm2_name": "Acayucan municipality",
     "location_root_name": "Mexico",
     "location_where_name": "Acayucan town",
-    "no_answer": "No Damage Detected"
+    "answer_labels": [
+      {
+        "text": "liberty",
+        "start": 1445,
+        "end": 1452,
+        "labels": [
+          "Other"
+        ]
+      }
+    ]
   },
   {
     "id": 412983,
@@ -18703,7 +17443,16 @@
     "location_adm2_name": "Jabal Saman district",
     "location_root_name": "Syria",
     "location_where_name": "Rif al-Muhandisin 1 project",
-    "no_answer": "No Damage Detected"
+    "answer_labels": [
+      {
+        "text": "field hospital in rural Al Muhandeseen, according to Smart News Agency.\nThe field hospital",
+        "start": 121,
+        "end": 211,
+        "labels": [
+          "Health"
+        ]
+      }
+    ]
   },
   {
     "id": 204243,
@@ -18816,78 +17565,6 @@
         "labels": [
           "Government/Rebel"
         ]
-      },
-      {
-        "text": ".",
-        "start": 3405,
-        "end": 3406,
-        "labels": [
-          "Government/Rebel"
-        ]
-      },
-      {
-        "text": ". He will be operating from there\", said Ajak by telephone while preparing to evacuate his family from Bor.",
-        "start": 3230,
-        "end": 3337,
-        "labels": [
-          "Government/Rebel"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 3512,
-        "end": 3513,
-        "labels": [
-          "Government/Rebel"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 1785,
-        "end": 1786,
-        "labels": [
-          "Other"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 2824,
-        "end": 2825,
-        "labels": [
-          "Other"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 2083,
-        "end": 2084,
-        "labels": [
-          "Transportation/Marketing"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 2446,
-        "end": 2447,
-        "labels": [
-          "Transportation/Marketing"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 1641,
-        "end": 1642,
-        "labels": [
-          "Government/Rebel"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 1889,
-        "end": 1890,
-        "labels": [
-          "Other"
-        ]
       }
     ]
   },
@@ -18982,7 +17659,16 @@
     "location_adm2_name": "",
     "location_root_name": "Israel",
     "location_where_name": "Jordan valley",
-    "no_answer": "No Damage Detected"
+    "answer_labels": [
+      {
+        "text": "Jewish settlements",
+        "start": 713,
+        "end": 731,
+        "labels": [
+          "Government/Rebel"
+        ]
+      }
+    ]
   },
   {
     "id": 257259,
@@ -19003,7 +17689,16 @@
     "location_adm2_name": "Ar Raqqah district",
     "location_root_name": "Syria",
     "location_where_name": "Ar Raqqah town",
-    "no_answer": "No Damage Detected"
+    "answer_labels": [
+      {
+        "text": "mines",
+        "start": 391,
+        "end": 396,
+        "labels": [
+          "Other"
+        ]
+      }
+    ]
   },
   {
     "id": 155971,
@@ -19087,48 +17782,7 @@
     "location_adm2_name": "",
     "location_root_name": "Mexico",
     "location_where_name": "",
-    "answer_labels": [
-      {
-        "text": ".",
-        "start": 6437,
-        "end": 6438,
-        "labels": [
-          "Other"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 6776,
-        "end": 6777,
-        "labels": [
-          "Government/Rebel"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 3542,
-        "end": 3543,
-        "labels": [
-          "Other"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 4113,
-        "end": 4114,
-        "labels": [
-          "Transportation/Marketing"
-        ]
-      },
-      {
-        "text": ".",
-        "start": 3323,
-        "end": 3324,
-        "labels": [
-          "Government/Rebel"
-        ]
-      }
-    ]
+    "no_answer": "No Damage Detected"
   },
   {
     "id": 261204,
@@ -19191,7 +17845,16 @@
     "location_adm2_name": "Biu lga",
     "location_root_name": "Nigeria",
     "location_where_name": "Biu town",
-    "no_answer": "No Damage Detected"
+    "answer_labels": [
+      {
+        "text": ".",
+        "start": 2040,
+        "end": 2041,
+        "labels": [
+          "Other"
+        ]
+      }
+    ]
   },
   {
     "id": 243770,
@@ -19305,7 +17968,24 @@
     "location_adm2_name": "As Suqaylibiyah district",
     "location_root_name": "Syria",
     "location_where_name": "Kernaz town",
-    "no_answer": "No Damage Detected"
+    "answer_labels": [
+      {
+        "text": ".",
+        "start": 3336,
+        "end": 3337,
+        "labels": [
+          "Other"
+        ]
+      },
+      {
+        "text": "truck",
+        "start": 5687,
+        "end": 5692,
+        "labels": [
+          "Other"
+        ]
+      }
+    ]
   },
   {
     "id": 401896,
@@ -19347,7 +18027,24 @@
     "location_adm2_name": "",
     "location_root_name": "Saudi Arabia",
     "location_where_name": "",
-    "no_answer": "No Damage Detected"
+    "answer_labels": [
+      {
+        "text": "Gas stations",
+        "start": 848,
+        "end": 860,
+        "labels": [
+          "Energy"
+        ]
+      },
+      {
+        "text": "homes",
+        "start": 2321,
+        "end": 2326,
+        "labels": [
+          "Other"
+        ]
+      }
+    ]
   },
   {
     "id": 251461,
@@ -19533,7 +18230,16 @@
     "location_adm2_name": "Biu lga",
     "location_root_name": "Nigeria",
     "location_where_name": "Waka village",
-    "no_answer": "No Damage Detected"
+    "answer_labels": [
+      {
+        "text": "school teachers",
+        "start": 2309,
+        "end": 2324,
+        "labels": [
+          "Government/Rebel"
+        ]
+      }
+    ]
   },
   {
     "id": 208994,
@@ -19575,7 +18281,16 @@
     "location_adm2_name": "",
     "location_root_name": "Yemen (North Yemen)",
     "location_where_name": "",
-    "no_answer": "No Damage Detected"
+    "answer_labels": [
+      {
+        "text": "car",
+        "start": 142,
+        "end": 145,
+        "labels": [
+          "Other"
+        ]
+      }
+    ]
   },
   {
     "id": 235084,
@@ -19638,7 +18353,16 @@
     "location_adm2_name": "Ar Raqqah district",
     "location_root_name": "Syria",
     "location_where_name": "Ar Raqqah town",
-    "no_answer": "No Damage Detected"
+    "answer_labels": [
+      {
+        "text": "electricity institution",
+        "start": 199,
+        "end": 222,
+        "labels": [
+          "Transportation/Marketing"
+        ]
+      }
+    ]
   },
   {
     "id": 216959,
