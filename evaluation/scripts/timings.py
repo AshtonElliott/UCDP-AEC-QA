@@ -19,9 +19,9 @@ RESULTS = ROOT / "evaluation/data/evaluation_results"
 TIMINGS_PATH = RESULTS / "timings.csv"
 RUN_ID = "UCDP_TIMING_RUN_ID"
 FIELDS = (
-    "run_id", "started_at", "workflow", "stage", "model", "question", "variant",
-    "prompt", "thinking", "articles", "batch_size", "concurrency", "host", "hardware",
-    "elapsed_seconds", "status", "prediction_file", "prediction_sha256", "test_scope", "epochs",
+    "stage", "model", "question", "variant", "elapsed_seconds", "articles", "hardware",
+    "epochs", "batch_size", "prompt", "thinking", "concurrency", "workflow",
+    "run_id", "started_at", "prediction_file", "prediction_sha256", "test_scope", "status",
 )
 RUNTIME_HEADING = "## Prediction runtime"
 
@@ -55,17 +55,20 @@ def write_timing(row):
             import fcntl
 
             fcntl.flock(stream.fileno(), fcntl.LOCK_EX)
-        writer = csv.DictWriter(stream, fieldnames=FIELDS)
+        writer = csv.DictWriter(stream, fieldnames=FIELDS, extrasaction="ignore")
         header = next(csv.reader(stream), [])
         if not header:
             writer.writeheader()
-        elif tuple(header) == FIELDS[:-1]:
+        elif tuple(header) != FIELDS:
             rows = list(csv.DictReader(stream, fieldnames=header))
             stream.seek(0)
             writer.writeheader()
             writer.writerows(rows)
             stream.truncate()
         stream.seek(0, os.SEEK_END)
+        if row.get("workflow") == "extractive" and row.get("model"):
+            model = row["model"].removesuffix(" [fine-tuned]").removesuffix(" (SQuAD 2.0)")
+            row = {**row, "model": model}
         writer.writerow(row)
         stream.flush()
 
@@ -76,7 +79,6 @@ def timed(stage, **metadata):
         "run_id": os.environ.get(RUN_ID) or uuid.uuid4().hex,
         "started_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "stage": stage,
-        "host": platform.node(),
         "hardware": hardware(),
         **metadata,
     }
@@ -166,9 +168,7 @@ def runtime_section():
                     "validation_inference", "threshold_sweep",
                 ))
                 if row["variant"] == "finetuned":
-                    training_key = (*run_key[:2], row["model"].removesuffix(" [fine-tuned]"),
-                                    row["variant"], "training")
-                    preparation.append(stages.get(training_key))
+                    preparation.append(stages.get((*run_key, "training")))
             latest[key] = row, preparation
     if not latest:
         return ""
@@ -193,7 +193,10 @@ def runtime_section():
             method = f"{row['prompt'].title()} ({thinking})"
         total = (format_duration(elapsed + sum(preparation))
                  if all(seconds is not None for seconds in preparation) else "—")
-        fields = [row["model"], row["question"], method, str(articles),
+        model = row["model"]
+        if row["variant"] == "finetuned":
+            model += " [fine-tuned]"
+        fields = [model, row["question"], method, str(articles),
                   format_duration(elapsed), total, rate]
         if mixed_hardware:
             fields.append(row["hardware"])
