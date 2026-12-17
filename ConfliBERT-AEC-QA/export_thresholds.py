@@ -5,7 +5,7 @@ from tempfile import NamedTemporaryFile
 from pathlib import Path
 
 QA_DIR = Path(__file__).resolve().parent
-OUTPUT = QA_DIR.parent / "evaluation" / "extractive_thresholds.csv"
+OUTPUT = QA_DIR.parent / "evaluation" / "data" / "evaluation_results" / "extractive_thresholds.csv"
 SCORE_COLUMNS = {
     "validation_hasans_token_f1": "hasans_token_f1",
     "validation_noans_accuracy": "no_answer_accuracy",
@@ -64,6 +64,7 @@ def merge_thresholds(paths, output):
     for key, row in updates.items():
         rows.setdefault(key, {}).update(row)
 
+    output.parent.mkdir(parents=True, exist_ok=True)
     temporary = None
     try:
         with NamedTemporaryFile(mode="w", encoding="utf-8", newline="", dir=output.parent,

@@ -104,7 +104,7 @@ uv run python ConfliBERT-AEC-QA/MasterConfliBERTQA.py run --q both --model 1 --e
 
 ## Export tuned thresholds
 
-The runner refreshes `../evaluation/extractive_thresholds.csv` after successful
+The runner refreshes `../evaluation/data/evaluation_results/extractive_thresholds.csv` after successful
 tuning for pretrained or fine-tuned models. It updates only the rows tuned in
 that run and preserves all other rows. To refresh it manually from saved
 settings, run `uv run python ConfliBERT-AEC-QA/export_thresholds.py`.
