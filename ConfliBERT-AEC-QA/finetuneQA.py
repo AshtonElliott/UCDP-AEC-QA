@@ -38,6 +38,7 @@ import argparse
 import importlib
 import hashlib
 import math
+import time
 from pathlib import Path
 
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -57,6 +58,8 @@ from transformers import (
     default_data_collator,
 )
 
+# Import timing script
+from timing_log import record_timing
 
 # ============================================================================
 # PER-QUESTION CONFIGURATION
@@ -346,10 +349,19 @@ def finetune_qa(train_json, base_model, output_dir, question=1, epochs=3, lr=3e-
     trainer = Trainer(**trainer_kwargs)
     Path(output_dir, 'tuned_params.json').unlink(missing_ok=True)
     trainer.train()
+    t0 = time.perf_counter()
+    trainer.train()
+    train_s = time.perf_counter() - t0
 
     os.makedirs(output_dir, exist_ok=True)
     trainer.save_model(output_dir)
     tokenizer.save_pretrained(output_dir)
+    record_timing(
+        f"Q{int(question)}_finetuning", base_name,
+        training_seconds=round(train_s, 2),
+        epochs=epochs,
+        seconds_per_epoch=round(train_s / max(epochs, 1), 2),
+    )
 
     from evaluation.scripts.evaluation_split import development_manifest
     info = {

@@ -15,6 +15,8 @@ from qa_inference import handle_error, iter_qa_logits, make_qa_model_loader, mas
 import numpy as np
 import re
 
+# Import timing script
+from timing_log import record_timing
 
 # ============================================================================
 # CONFIGURATION
@@ -474,14 +476,16 @@ def process_json_qa(input_path, output_path=None, model_display_name=None,
     INFRA_MIN_CONFIDENCE = float(label_conf)
 
     from tqdm import tqdm
-    start = time.perf_counter()
+    t0 = time.perf_counter()
     with open(input_path, 'r', encoding='utf-8') as f:
         data = json.load(f)
 
     qa_model, qa_tokenizer = get_qa_model(model_display_name)
     if qa_model is None or qa_tokenizer is None:
         return None
-
+    load_s = time.perf_counter() - t0
+    
+    t1 = time.perf_counter()
     results = []
 
     for item in tqdm(data, desc=f"QA Q2: {model_display_name}"):
@@ -534,8 +538,16 @@ def process_json_qa(input_path, output_path=None, model_display_name=None,
             json.dump(results, f, ensure_ascii=False, indent=2)
         print(f"Results saved to: {output_path} ({len(results)} records)")
 
-    runtime = time.perf_counter() - start
+    infer_s = time.perf_counter() - t1
+    runtime = load_s + infer_s
     print(f"Model {model_display_name} finished in {runtime:.1f}s ({runtime / 60:.1f} min)")
+    record_timing(
+        "Q2_inference", model_display_name,
+        load_seconds=round(load_s, 2),
+        inference_seconds=round(infer_s, 2),
+        total_seconds=round(runtime, 2),
+        seconds_per_record=round(infer_s / max(len(results), 1), 3),
+    )
     return output_path
 
 
