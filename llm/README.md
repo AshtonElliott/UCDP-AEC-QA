@@ -11,7 +11,7 @@ uv run llm/run.py --model mistral-7b --q 2 --prompt cookbook --thinking off
 On Windows, use `python -m uv` in place of `uv` if needed.
 
 Each run uses only the selected question's validated test IDs from
-`ConfliBERT-AEC-QA/splits.json`. Predictions are written to the corresponding
+`evaluation/data/splits.json`. Predictions are written to the corresponding
 `evaluation/data/predictions/` subfolder after every test article succeeds.
 A successful rerun replaces the prediction file for that model and variant.
 
@@ -26,11 +26,11 @@ From the repository root, score the saved LLM predictions and update
 `evaluation/evaluation_report.md`:
 
 ```bash
-uv run --project evaluation python evaluation/main.py --pipeline --llm --report
+uv run python evaluation/main.py --pipeline --llm --report
 ```
 
 To rebuild the report from saved scores:
 
 ```bash
-uv run --project evaluation python evaluation/main.py --report
+uv run python evaluation/main.py --report
 ```

@@ -10,11 +10,15 @@ import argparse
 os.environ['TF_ENABLE_ONEDNN_OPTS'] = '0'
 
 import torch
-from qa_inference import handle_error, iter_qa_logits, make_qa_model_loader, masked_softmax, qa_context_mask
+from pathlib import Path
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from evaluation.scripts.timings import record_prediction, test_scope, timed
+
+from qa_inference import QA_MAX_BATCH, handle_error, iter_qa_logits, make_qa_model_loader, masked_softmax, qa_context_mask
 
 import numpy as np
 import re
-
 
 # ============================================================================
 # CONFIGURATION
@@ -465,7 +469,7 @@ def _qa_extract_spans(context, question, qa_model, qa_tokenizer,
 
 def process_json_qa(input_path, output_path=None, model_display_name=None,
                     tau=QA_NULL_THRESHOLD, alpha=QA_ANSWER_MIN_RATIO,
-                    label_conf=INFRA_MIN_CONFIDENCE):
+                    label_conf=INFRA_MIN_CONFIDENCE, test_ids=None):
     """Run QA inference on canonical JSON data."""
     if not model_display_name:
         raise ValueError("model_display_name is required (no default model).")
@@ -477,54 +481,60 @@ def process_json_qa(input_path, output_path=None, model_display_name=None,
     start = time.perf_counter()
     with open(input_path, 'r', encoding='utf-8') as f:
         data = json.load(f)
+    if test_ids is not None:
+        data = [row for row in data if str(row["id"]) in test_ids]
 
-    qa_model, qa_tokenizer = get_qa_model(model_display_name)
-    if qa_model is None or qa_tokenizer is None:
-        return None
+    details = dict(workflow="extractive", model=model_display_name, question=2,
+                   variant="finetuned" if model_display_name.endswith(" [fine-tuned]") else "original")
+    with timed("model_load", **details):
+        qa_model, qa_tokenizer = get_qa_model(model_display_name)
+        if qa_model is None or qa_tokenizer is None:
+            raise RuntimeError(f"Could not load {model_display_name}")
 
     results = []
 
-    for item in tqdm(data, desc=f"QA Q2: {model_display_name}"):
-        context = item.get('source_article', item.get('context', ''))
-        question = item.get('question2', item.get('question', ''))
+    with timed("inference", articles=len(data), batch_size=QA_MAX_BATCH, **details):
+        for item in tqdm(data, desc=f"QA Q2: {model_display_name}"):
+            context = item.get('source_article', item.get('context', ''))
+            question = item.get('question2', item.get('question', ''))
 
-        if not context or not question:
+            if not context or not question:
+                rec = {k: v for k, v in item.items() if k != 'answer_labels'}
+                rec['no_answer'] = "No Damage Detected"
+                results.append(rec)
+                continue
+
+            try:
+                spans = _qa_extract_spans(
+                    str(context), str(question), qa_model, qa_tokenizer,
+                    tau=tau, alpha=alpha,
+                )
+            except Exception as e:
+                rec = {k: v for k, v in item.items() if k != 'answer_labels'}
+                rec['error'] = handle_error(e)
+                rec['no_answer'] = "No Damage Detected"
+                results.append(rec)
+                continue
+
             rec = {k: v for k, v in item.items() if k != 'answer_labels'}
-            rec['no_answer'] = "No Damage Detected"
+            if spans:
+                rec.pop('no_answer', None)
+                classified = [
+                    classify_infrastructure(span['answer'], span['window']) for span in spans
+                ]
+                rec['answer_labels'] = [
+                    {
+                        'text': span['answer'],
+                        'start': span['start_char'],
+                        'end': span['end_char'],
+                        'labels': [label],
+                    }
+                    for span, (label, _, _) in zip(spans, classified)
+                ]
+            else:
+                rec['no_answer'] = "No Damage Detected"
+                rec.pop('answer_labels', None)
             results.append(rec)
-            continue
-
-        try:
-            spans = _qa_extract_spans(
-                str(context), str(question), qa_model, qa_tokenizer,
-                tau=tau, alpha=alpha,
-            )
-        except Exception as e:
-            rec = {k: v for k, v in item.items() if k != 'answer_labels'}
-            rec['error'] = handle_error(e)
-            rec['no_answer'] = "No Damage Detected"
-            results.append(rec)
-            continue
-
-        rec = {k: v for k, v in item.items() if k != 'answer_labels'}
-        if spans:
-            rec.pop('no_answer', None)
-            classified = [
-                classify_infrastructure(span['answer'], span['window']) for span in spans
-            ]
-            rec['answer_labels'] = [
-                {
-                    'text': span['answer'],
-                    'start': span['start_char'],
-                    'end': span['end_char'],
-                    'labels': [label],
-                }
-                for span, (label, _, _) in zip(spans, classified)
-            ]
-        else:
-            rec['no_answer'] = "No Damage Detected"
-            rec.pop('answer_labels', None)
-        results.append(rec)
 
     INFRA_MIN_CONFIDENCE = old_infra_conf
 
@@ -562,7 +572,15 @@ if __name__ == "__main__":
                              "instead of the originals (--model then picks which base models)")
 
     parser.add_argument("--original-tuning-dir", help="Load validation-tuned thresholds for original models")
+    parser.add_argument("--test-only", action="store_true", help="Predict the held-out test articles only")
     args = parser.parse_args()
+    split = None
+    test_ids = None
+    if args.test_only:
+        from evaluation.scripts.dataset_splits import load_split
+
+        split = load_split(2)
+        test_ids = set(split["test_ids"])
 
     # Determine models to run (all 7 models)
     if args.model.lower() == "all":
@@ -625,11 +643,21 @@ if __name__ == "__main__":
                                 QA_MODELS[model_name], question=2)
 
         print(f"  -> Model '{model_name}': using tau={model_tau}, alpha={model_alpha}")
-        inference(
-            input_path=default_input,
-            output_path=output_file,
-            model_display_name=model_name,
-            tau=model_tau,
-            alpha=model_alpha,
-            label_conf=args.label_conf,
-        )
+        with timed("prediction", workflow="extractive", model=model_name,
+                   question=2, variant="finetuned" if args.finetuned_dir else "original",
+                   batch_size=QA_MAX_BATCH) as timing:
+            result = inference(
+                input_path=default_input,
+                test_ids=test_ids,
+                output_path=output_file,
+                model_display_name=model_name,
+                tau=model_tau,
+                alpha=model_alpha,
+                label_conf=args.label_conf,
+            )
+            if result is None:
+                raise RuntimeError(f"No predictions were produced for {model_name}")
+            predictions = json.loads(Path(result).read_text(encoding="utf-8"))
+            if any(row.get("error") for row in predictions):
+                timing["status"] = "failed"
+            record_prediction(timing, result, len(predictions), test_scope(split) if split else "")

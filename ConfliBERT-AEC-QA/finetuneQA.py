@@ -57,7 +57,6 @@ from transformers import (
     default_data_collator,
 )
 
-
 # ============================================================================
 # PER-QUESTION CONFIGURATION
 # ============================================================================
@@ -273,7 +272,7 @@ def model_dir_name(app, base_model):
 
 def finetune_qa(train_json, base_model, output_dir, question=1, epochs=3, lr=3e-5,
                 batch_size=8, grad_accum=2, seed=42,
-                warmup_ratio=0.1, weight_decay=0.01):
+                warmup_ratio=0.1, weight_decay=0.01, timing=None):
     """Fine-tune a QA model for question 1 or 2 and save it to output_dir."""
     app = get_app(question)
     cfg = QUESTION_CONFIG[int(question)]
@@ -284,6 +283,8 @@ def finetune_qa(train_json, base_model, output_dir, question=1, epochs=3, lr=3e-
     with open(train_json, encoding='utf-8') as f:
         split = load_split(question, json.load(f))
     train_ids, val_ids = set(split['train_ids']), split['val_ids']
+    if timing is not None:
+        timing["articles"] = len(train_ids)
     development_ids = train_ids | set(val_ids)
     docs = load_training_docs(train_json, cfg['question_keys'], allowed_ids=development_ids)
     if {str(d['id']) for d in docs} != development_ids:
@@ -346,6 +347,15 @@ def finetune_qa(train_json, base_model, output_dir, question=1, epochs=3, lr=3e-
     trainer = Trainer(**trainer_kwargs)
     Path(output_dir, 'tuned_params.json').unlink(missing_ok=True)
     trainer.train()
+    state = trainer.state
+    best_epoch = None
+    if state.best_model_checkpoint:
+        best_step = int(Path(state.best_model_checkpoint).name.rsplit("-", 1)[-1])
+        best_epoch = next(
+            (entry["epoch"] for entry in reversed(state.log_history)
+             if entry.get("step") == best_step and "eval_loss" in entry),
+            None,
+        )
 
     os.makedirs(output_dir, exist_ok=True)
     trainer.save_model(output_dir)
@@ -357,6 +367,7 @@ def finetune_qa(train_json, base_model, output_dir, question=1, epochs=3, lr=3e-
         'base_model': base_id,
         'train_data': os.path.abspath(train_json),
         'epochs': epochs, 'learning_rate': lr, 'batch_size': batch_size,
+        'best_epoch': best_epoch, 'best_validation_loss': state.best_metric,
         'grad_accum': grad_accum, 'seed': seed, 'split_seed': split['seed'],
         'dataset_sha256': split['dataset_sha256'],
         'window': app.QA_WINDOW, 'stride': app.QA_STRIDE,
@@ -531,23 +542,29 @@ if __name__ == "__main__":
     out_root = cli.output_dir or os.path.join(SCRIPT_DIR, "finetuned_checkpoints", f"q{cli.q}")
 
     results = {}
+    from evaluation.scripts.timings import timed
+
     for i, base_model in enumerate(base_models, 1):
         if len(base_models) > 1:
             print(f"\n=== [{i}/{len(base_models)}] base model {base_model} ===")
         try:
             output_dir = (out_root if len(base_models) == 1
                           else os.path.join(out_root, model_dir_name(app, base_model)))
-            results[base_model] = finetune_qa(
-                train_json=cli.train_data,
-                base_model=base_model,
-                output_dir=output_dir,
-                question=cli.q,
-                epochs=cli.epochs,
-                lr=cli.lr,
-                batch_size=cli.batch_size,
-                grad_accum=cli.grad_accum,
-                seed=cli.seed,
-            )
+            with timed("training", workflow="extractive", model=_resolve_base_model(app, base_model)[0],
+                       question=cli.q, variant="finetuned", batch_size=cli.batch_size,
+                       epochs=cli.epochs) as timing:
+                results[base_model] = finetune_qa(
+                    train_json=cli.train_data,
+                    base_model=base_model,
+                    output_dir=output_dir,
+                    question=cli.q,
+                    epochs=cli.epochs,
+                    lr=cli.lr,
+                    batch_size=cli.batch_size,
+                    grad_accum=cli.grad_accum,
+                    seed=cli.seed,
+                    timing=timing,
+                )
         except Exception as e:
             if len(base_models) == 1:
                 raise

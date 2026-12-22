@@ -1,0 +1,17 @@
+{
+    "compute_time_seconds": 23.73,
+    "input_signatures": {
+        "[\"1\", \"ConfliBERT-cont-cased-ft\", \"extractive\", \"N/A\"]": "c904b71ecff2e32ca1e69dce0f88df12b0366b38f47a73f9b3363e8ed61002b3",
+        "[\"1\", \"ConfliBERT-scr-uncased-ft\", \"extractive\", \"N/A\"]": "e5eec30fac74b5a9f03debf1996265966cb7cf8e4e8f3790e249ccc4c9b57fde",
+        "[\"1\", \"ConfliBERT-scr-cased-ft\", \"extractive\", \"N/A\"]": "ce6fbc7948c009375967cde37df64d494f6b6a26fbd867a88cc3414e4cf75684",
+        "[\"1\", \"BERT-base-cased-ft\", \"extractive\", \"N/A\"]": "7697e0022f4f156738f0f4c0166b630684ae7cfea9d77c6741db2985d12c1889",
+        "[\"1\", \"BERT-base-uncased-ft\", \"extractive\", \"N/A\"]": "21074514ee0c2076e238fcfa9b5ff0c3a2338140d8f62b3bcfc761e6174850a2",
+        "[\"1\", \"ConfliBERT-cont-uncased-ft\", \"extractive\", \"N/A\"]": "f526c99bec7ad650d1cc1f7fad3ed90839d3200545939b0d675ea04af15e5308",
+        "[\"2\", \"BERT-base-cased-ft\", \"extractive\", \"N/A\"]": "6801d56cbd64f0c5ce72c4649f17b5583d79a140b48195659372c31ee7416f14",
+        "[\"2\", \"ConfliBERT-scr-uncased-ft\", \"extractive\", \"N/A\"]": "f3576dc00400eacd40832f6e7dfa1c87be661788c3c21d911bee0ecc605f640b",
+        "[\"2\", \"ConfliBERT-scr-cased-ft\", \"extractive\", \"N/A\"]": "93fe31a75bcca83f5bacd854c73adb9593dc868e23809efbdc0a15bfda1613a3",
+        "[\"2\", \"ConfliBERT-cont-uncased-ft\", \"extractive\", \"N/A\"]": "b96c54c52a77d9d0f7295a6d64e20f3b876705ba3bd871355eefa90e51b287fd",
+        "[\"2\", \"ConfliBERT-cont-cased-ft\", \"extractive\", \"N/A\"]": "f75db537871589f68f5d13f1fc8ee73de3c0e02501474d6a01f5bd1ba90b4abb",
+        "[\"2\", \"BERT-base-uncased-ft\", \"extractive\", \"N/A\"]": "fa87a63d2280453e52b11aaf57298d10811429d4da8963a750aa3276ae31bf29"
+    }
+}

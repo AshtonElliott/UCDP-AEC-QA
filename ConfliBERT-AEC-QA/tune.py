@@ -12,6 +12,8 @@ if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
 from evaluation.scripts.core import EvaluationEngine
+from evaluation.scripts.timings import timed
+from qa_inference import QA_MAX_BATCH
 
 TUNING_OBJECTIVE = "hasans_token_f1_70_no_answer_accuracy_30"
 
@@ -100,22 +102,26 @@ def sweep_thresholds(app, question, name, validation):
     gold = {str(row['id']): [a['text'] for a in row.get('answer_labels', [])] for row in validation}
     if not any(gold.values()) or all(gold.values()):
         raise ValueError("Validation needs both answerable and no-answer documents; increase the validation sample.")
-    model, tokenizer = app.get_qa_model(name)
-    if model is None or tokenizer is None:
-        raise ValueError(f"Could not load {name}")
-    extract = app.qa_extract_answers if question == 1 else app._qa_extract_spans
-    cache = []
-    for row in tqdm(validation, desc=f"Q{question} validation: {name}"):
-        context = str(row.get('source_article', row.get('context', '')))
-        prompt = (row.get('question', row.get('question1', '')) if question == 1
-                  else row.get('question2', row.get('question', '')))
-        extracted = extract(context, str(prompt), model, tokenizer, return_raw=True)
-        if not isinstance(extracted, tuple) or len(extracted) != 3:
-            raise ValueError(f"No raw candidates returned for validation document {row['id']}")
-        _, null_diff, candidates = extracted
-        cache.append({'id': str(row['id']), 'null_diff': null_diff, 'candidates': candidates})
+    details = dict(workflow="extractive", question=question, model=name, articles=len(validation),
+                   variant="finetuned" if name.endswith(" [fine-tuned]") else "original")
+    with timed("validation_inference", batch_size=QA_MAX_BATCH, **details):
+        model, tokenizer = app.get_qa_model(name)
+        if model is None or tokenizer is None:
+            raise ValueError(f"Could not load {name}")
+        extract = app.qa_extract_answers if question == 1 else app._qa_extract_spans
+        cache = []
+        for row in tqdm(validation, desc=f"Q{question} validation: {name}"):
+            context = str(row.get('source_article', row.get('context', '')))
+            prompt = (row.get('question', row.get('question1', '')) if question == 1
+                      else row.get('question2', row.get('question', '')))
+            extracted = extract(context, str(prompt), model, tokenizer, return_raw=True)
+            if not isinstance(extracted, tuple) or len(extracted) != 3:
+                raise ValueError(f"No raw candidates returned for validation document {row['id']}")
+            _, null_diff, candidates = extracted
+            cache.append({'id': str(row['id']), 'null_diff': null_diff, 'candidates': candidates})
     max_answers = app.QA_MAX_ANSWERS
-    return tune_balanced(cache, gold, max_answers=max_answers)
+    with timed("threshold_sweep", **details):
+        return tune_balanced(cache, gold, max_answers=max_answers)
 
 
 def save_params(path, result):

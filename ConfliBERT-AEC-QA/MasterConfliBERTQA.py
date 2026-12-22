@@ -7,6 +7,10 @@ from pathlib import Path
 script_dir = Path(__file__).resolve().parent
 eval_project_dir = script_dir.parent / "evaluation"
 
+sys.path.insert(0, str(script_dir.parent))
+from evaluation.scripts.timings import timed, timed_run
+
+
 def main():
     parser = argparse.ArgumentParser(description="Run the ConfliBERT QA workflow or a single stage.")
     actions = parser.add_subparsers(dest="action", required=True)
@@ -94,7 +98,7 @@ def main():
                         name = registered[app.MODEL_KEY_TO_NAME[key]]
                         tuned_settings.append(Path(app.QA_MODELS[name]) / "tuned_params.json")
             elif stage == "predict":
-                cmd = [QUESTION_CONFIG[q]["module"] + ".py", "--model", selection]
+                cmd = [QUESTION_CONFIG[q]["module"] + ".py", "--model", selection, "--test-only"]
                 if original:
                     cmd.extend(["--original-tuning-dir", str(original_tuning_dir)])
                 else:
@@ -112,13 +116,20 @@ def main():
                     cmd.extend(["--prediction-file", filename if original else finetuned_result_filename(filename)])
                 if args.report and q == questions[-1]:
                     cmd.append("--report")
-            subprocess.run([sys.executable, *cmd], cwd=cwd, check=True)
+            if stage == "evaluate":
+                subprocess.run([sys.executable, *cmd], cwd=cwd, check=True)
+            else:
+                with timed(stage, workflow="extractive", question=q,
+                           variant="original" if original else "finetuned"):
+                    subprocess.run([sys.executable, *cmd], cwd=cwd, check=True)
         if stage == "tune":
             export_cmd = [sys.executable, "export_thresholds.py"]
             for path in tuned_settings:
                 export_cmd.extend(["--settings", str(path)])
-            subprocess.run(export_cmd, cwd=script_dir, check=True)
+            with timed("threshold_export", workflow="extractive"):
+                subprocess.run(export_cmd, cwd=script_dir, check=True)
 
 
 if __name__ == "__main__":
-    main()
+    with timed_run("extractive"):
+        main()

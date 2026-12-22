@@ -31,8 +31,8 @@ def load_manifest(info, info_path, question):
 
 
 def prediction_hash(filepath):
-    with Path(filepath).open("rb") as f:
-        return hashlib.file_digest(f, "sha256").hexdigest()
+    content = Path(filepath).read_bytes().replace(b"\r\n", b"\n")
+    return hashlib.sha256(content).hexdigest()
 
 
 def run_finetuned_inference(process, model_dir, question, **kwargs):

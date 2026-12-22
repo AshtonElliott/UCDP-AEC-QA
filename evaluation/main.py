@@ -1,12 +1,39 @@
 import argparse
 import io
+import re
 import sys
 from pathlib import Path
+
+from scripts.timings import RUNTIME_HEADING, runtime_section, timed, timed_run
 
 
 
 BASE_DIR = Path(__file__).resolve().parent
 RESULTS_DIR = BASE_DIR / 'data' / 'evaluation_results'
+
+def split_runtime(report):
+    before, heading, after = report.partition(f"\n{RUNTIME_HEADING}\n")
+    if not heading:
+        return report, ""
+    boundary = re.search(r"(?m)^(?:#{1,6} |---$)", after)
+    if boundary:
+        return before.rstrip() + "\n\n" + after[boundary.start():], RUNTIME_HEADING + "\n" + after[:boundary.start()]
+    return before.rstrip() + "\n", RUNTIME_HEADING + "\n" + after
+
+
+def insert_runtime(report, runtime):
+    if not runtime:
+        return report
+    from scripts.report_generator import report_tables
+
+    lines, tables = report_tables(report)
+    end = max((end for heading, (_, end, _) in tables.items() if "Leaderboard" in heading),
+              default=len(lines))
+    before = "\n".join(lines[:end]).rstrip()
+    after = "\n".join(lines[end:]).lstrip("\n")
+    result = before + "\n\n" + runtime.rstrip() + "\n"
+    return result + "\n" + after + "\n" if after else result
+
 
 class MarkdownLogger:
     def __init__(self, filename):
@@ -14,9 +41,9 @@ class MarkdownLogger:
         self.log_file = Path(filename)
         self.log_file.parent.mkdir(parents=True, exist_ok=True)
         
-        self.previous_report = self.log_file.read_text(encoding='utf-8') if self.log_file.exists() else ''
+        previous = self.log_file.read_text(encoding='utf-8') if self.log_file.exists() else ''
+        self.previous_report, _ = split_runtime(previous)
         self.output = io.StringIO()
-        self.output.write("# LLM Evaluation Report\n")
 
     def write(self, message):
         self.terminal.write(message)
@@ -25,6 +52,7 @@ class MarkdownLogger:
     def save(self):
         from scripts.report_generator import merge_report
         result = merge_report(self.previous_report, self.output.getvalue())
+        result = insert_runtime(result, runtime_section())
         temporary = self.log_file.with_suffix('.md.tmp')
         try:
             temporary.write_text(result, encoding='utf-8')
@@ -83,22 +111,26 @@ def main():
         options = {'question_filter': args.q, 'model_filter': mode}
         if args.prediction_file:
             options['prediction_files'] = args.prediction_file
-        run_evaluation_pipeline(**options)
-
-    if args.report or args.all:
-        sys.stdout = MarkdownLogger(report_path)
-        from scripts.report_generator import generate_full_report  
-        generate_full_report(previous_report=sys.stdout.previous_report)
+        with timed("evaluation", workflow=mode, question=args.q or ""):
+            run_evaluation_pipeline(**options)
 
     if args.semantic or args.all:
         from scripts.semantic_diagnostic import run_comprehensive_evaluation
         run_comprehensive_evaluation()
 
-    if isinstance(sys.stdout, MarkdownLogger):
-        logger = sys.stdout
-        sys.stdout = logger.terminal
-        logger.save()
+    if args.report or args.all:
+        with timed("report", workflow=mode):
+            logger = MarkdownLogger(report_path)
+            sys.stdout = logger
+            try:
+                from scripts.report_generator import generate_full_report
+                generate_full_report(previous_report=logger.previous_report)
+            finally:
+                sys.stdout = logger.terminal
+            logger.save()
         print(f"\n[Run complete. Output saved directly to {report_path}]")
+
+
 
 if __name__ == "__main__":
     main()

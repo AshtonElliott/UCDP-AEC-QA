@@ -10,7 +10,7 @@ To guarantee perfect reproducibility across different machines, this project use
 * Install `uv` globally on your system.
 
 **Initialization:**
-You do not need to manually create a virtual environment or run standard `pip install`. Simply navigate to this folder in your terminal and run:
+You do not need to manually create a virtual environment or run standard `pip install`. From the repository root, run:
 
 ```bash
 uv sync
@@ -42,7 +42,6 @@ The workspace is organized into a modular, production-ready layout:
     ├── temp_utility_scripts/       # 📂 Throwaway data generation & parsing tools
     ├── assets/                     # 📂 Output folder for generated PNG charts
     ├── main.py                     # 🚀 Master pipeline execution script
-    ├── pyproject.toml
     └── README.md
 
 ---
@@ -62,10 +61,10 @@ Prediction filenames use `<model-id>_q<question>_<variant>.json` (for example, `
 **Step 2: Build the Ground Truth**
 The pipeline requires a finalized "consensus" ground truth to score the models against.
 1. Download the raw human annotation exports from Label Studio into `data/label_studio_export/`.
-2. Run the consensus script to generate ground truth for both exports. Add `--q 1` or `--q 2` to process just one question.
+2. From the repository root, run the consensus script to generate ground truth for both exports. Add `--q 1` or `--q 2` to process just one question.
 
 ```bash
-uv run scripts/consensus.py
+uv run python evaluation/scripts/consensus.py
 ```
 
 The consensus script writes the final ground truth to `data/groundtruth/`.
@@ -74,15 +73,15 @@ The consensus script writes the final ground truth to `data/groundtruth/`.
 
 ## 4. Running the Master Pipeline
 
-Once your data is prepared, you can generate the full evaluation report and build the visual assets by executing the master script from the root `evaluation` directory:
+Once your data is prepared, you can generate the full evaluation report and build the visual assets by executing the master script from the repository root:
 
 ```bash
-uv run main.py --pipeline
+uv run python evaluation/main.py --pipeline
 ```
 
 **Add-On Modifier Flags:**
 * `--q [1 or 2]` : Filters the pipeline to only evaluate a specific question track. **This flag cannot run alone.** You must pair it with a primary execution flag.
-  * *Example:* `uv run main.py --pipeline --q 2`
+  * *Example:* `uv run python evaluation/main.py --pipeline --q 2`
 
 ---
 

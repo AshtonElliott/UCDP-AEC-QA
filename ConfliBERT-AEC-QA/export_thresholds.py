@@ -5,7 +5,7 @@ from tempfile import NamedTemporaryFile
 from pathlib import Path
 
 QA_DIR = Path(__file__).resolve().parent
-OUTPUT = QA_DIR.parent / "evaluation" / "extractive_thresholds.csv"
+OUTPUT = QA_DIR.parent / "evaluation" / "data" / "evaluation_results" / "extractive_thresholds.csv"
 SCORE_COLUMNS = {
     "validation_hasans_token_f1": "hasans_token_f1",
     "validation_noans_accuracy": "no_answer_accuracy",
@@ -23,6 +23,7 @@ def saved_settings(root):
 def threshold_row(path):
     params = json.loads(path.read_text(encoding="utf-8"))
     question = params["question"]
+    info = {}
     if path.name == "tuned_params.json":
         variant = "fine-tuned"
         info = json.loads(path.with_name("finetune_info.json").read_text(encoding="utf-8"))
@@ -37,8 +38,8 @@ def threshold_row(path):
         "alpha": params["alpha"],
         "tau": params["tau"],
         **{column: params[key] for column, key in SCORE_COLUMNS.items()},
-        "tuning_objective": params.get("objective", ""),
-        "dataset_sha256": params.get("dataset_sha256", ""),
+        "best_epoch": info.get("best_epoch"),
+        "best_validation_loss": info.get("best_validation_loss"),
     }
 
 
@@ -55,22 +56,21 @@ def merge_thresholds(paths, output):
         raise ValueError("No saved threshold settings found.")
 
     fields = ["question", "model", "variant", "alpha", "tau", *SCORE_COLUMNS,
-              "tuning_objective", "dataset_sha256"]
+              "best_epoch", "best_validation_loss"]
     rows = {}
     if output.exists():
         with output.open(encoding="utf-8", newline="") as stream:
-            reader = csv.DictReader(stream)
-            fields.extend(field for field in (reader.fieldnames or []) if field not in fields)
-            rows = {row_key(row): row for row in reader}
+            rows = {row_key(row): row for row in csv.DictReader(stream)}
     for key, row in updates.items():
         rows.setdefault(key, {}).update(row)
 
+    output.parent.mkdir(parents=True, exist_ok=True)
     temporary = None
     try:
         with NamedTemporaryFile(mode="w", encoding="utf-8", newline="", dir=output.parent,
                                 suffix=".tmp", delete=False) as stream:
             temporary = Path(stream.name)
-            writer = csv.DictWriter(stream, fieldnames=fields, lineterminator="\n")
+            writer = csv.DictWriter(stream, fieldnames=fields, lineterminator="\n", extrasaction="ignore")
             writer.writeheader()
             writer.writerows(rows[key] for key in sorted(rows))
         temporary.replace(output)
