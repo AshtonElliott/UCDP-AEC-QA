@@ -55,12 +55,16 @@ GENERATIVE_REPORT_NAMES = {
 def discover_llm_files(data_dir, model_filter="all"):
     files = defaultdict(dict)
     if model_filter in ("generative", "all"):
-        for folder in ("raw_NT", "raw_T", "cookbook_NT", "cookbook_T"):
+        thinking_labels = {"thinking": "T", "nonthinking": "NT",
+                           "low-thinking": "LT", "high-thinking": "HT"}
+        folders = (f"{strategy}_{label}" for strategy in ("raw", "cookbook")
+                   for label in thinking_labels.values())
+        for folder in folders:
             for path in sorted((data_dir / "predictions" / folder).glob("*.json")):
-                match = re.fullmatch(r"([a-z0-9.-]+)_q([12])_(raw|cookbook)-(thinking|nonthinking)\.json", path.name)
+                match = re.fullmatch(r"([a-z0-9.-]+)_q([12])_(raw|cookbook)-(thinking|nonthinking|low-thinking|high-thinking)\.json", path.name)
                 if match:
                     model, question, strategy, mode = match.groups()
-                    thinking = "T" if mode == "thinking" else "NT"
+                    thinking = thinking_labels[mode]
                     name = GENERATIVE_REPORT_NAMES.get(model, model.replace("-", " ").title())
                     files[int(question)][(name, strategy, thinking, "generative")] = path
 

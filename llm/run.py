@@ -128,27 +128,28 @@ def main():
     parser.add_argument("--model", help="Model ID, such as mistral-7b")
     parser.add_argument("--q", type=int, choices=(1, 2))
     parser.add_argument("--prompt", choices=("raw", "cookbook"))
-    parser.add_argument("--thinking", choices=("on", "off"), default="off")
-    parser.add_argument("--profile", choices=("advanced", "root"), default="advanced",
-                        help="Use the root Q1 Gemma raw prompt instead of the advanced variant")
+    parser.add_argument("--thinking", choices=("on", "off", "low", "high"))
     args = parser.parse_args()
     if args.list:
         print("\n".join(sorted(profiles)))
         return
     if not all((args.model, args.q, args.prompt)):
         parser.error("--model, --q, and --prompt are required")
-    mode = "thinking" if args.thinking == "on" else "nonthinking"
+    thinking = args.thinking or ("low" if args.model == "gpt-oss-20b" else "off")
+    mode, label = {
+        "off": ("nonthinking", "NT"), "on": ("thinking", "T"),
+        "low": ("low-thinking", "LT"), "high": ("high-thinking", "HT"),
+    }[thinking]
     stem = f"{args.model}_q{args.q}_{args.prompt}-{mode}"
-    key = f"{stem}:root" if args.profile == "root" else stem
-    if key not in profiles:
-        parser.error(f"Unknown run configuration: {key}. Use --list to see available configurations.")
-    profile = profiles[key]
+    if stem not in profiles:
+        parser.error(f"Unknown run configuration: {stem}. Use --list to see available configurations.")
+    profile = profiles[stem]
     template = read_json(CONFIG / "prompts.json")[profile["prompt"]]
     schema = read_json(CONFIG / "schemas.json")[profile["schema"]] if "schema" in profile else None
     rows = test_articles(args.q)
     from ollama import AsyncClient
 
-    folder = f"{args.prompt}_{'T' if args.thinking == 'on' else 'NT'}"
+    folder = f"{args.prompt}_{label}"
     output = PREDICTIONS / folder / f"{stem}.json"
     print(f"Generating {len(rows)} Q{args.q} test predictions with {profile['model']}", flush=True)
     predictions = asyncio.run(predict(AsyncClient(), rows, args.q, profile, template, schema))

@@ -1,15 +1,14 @@
 {
-  "gemma3-4b_q1_raw-nonthinking:root": {
-    "model": "gemma3:4b",
-    "prompt": "gemma3-4b_q1_raw-nonthinking:root",
-    "schema": "q1"
-  },
   "mistral-7b_q2_raw-nonthinking": {
     "model": "mistral:7b",
     "prompt": "mistral-7b_q2_raw-nonthinking",
     "schema": "q2-with-string",
     "clean_extra_brace": true,
-    "empty_is_no_answer": true
+    "empty_is_no_answer": true,
+    "think": false,
+    "options": {
+      "temperature": 0.1
+    }
   },
   "gemma3-4b_q1_cookbook-nonthinking": {
     "model": "gemma3:4b",
@@ -39,27 +38,27 @@
       "top_k": 64
     }
   },
-  "gpt-oss-20b_q1_cookbook-nonthinking": {
+  "gpt-oss-20b_q1_cookbook-low-thinking": {
     "model": "gpt-oss:20b",
-    "prompt": "gpt-oss-20b_q1_cookbook-nonthinking",
+    "prompt": "gpt-oss-20b_q1_cookbook-low-thinking",
     "empty_is_no_answer": true,
-    "think": false,
+    "think": "low",
     "options": {
       "temperature": 0
     }
   },
-  "gpt-oss-20b_q1_cookbook-thinking": {
+  "gpt-oss-20b_q1_cookbook-high-thinking": {
     "model": "gpt-oss:20b",
-    "prompt": "gpt-oss-20b_q1_cookbook-thinking",
+    "prompt": "gpt-oss-20b_q1_cookbook-high-thinking",
     "empty_is_no_answer": true,
-    "think": true,
+    "think": "high",
     "options": {
       "temperature": 0
     }
   },
   "llama3.1-8b_q1_cookbook-nonthinking": {
     "model": "llama3.1:8b",
-    "prompt": "gemma3-4b_q1_raw-nonthinking:root",
+    "prompt": "q1-raw",
     "empty_is_no_answer": true,
     "think": false,
     "options": {
@@ -150,20 +149,20 @@
       "top_k": 64
     }
   },
-  "gpt-oss-20b_q2_cookbook-nonthinking": {
+  "gpt-oss-20b_q2_cookbook-low-thinking": {
     "model": "gpt-oss:20b",
-    "prompt": "gpt-oss-20b_q2_cookbook-nonthinking",
+    "prompt": "gpt-oss-20b_q2_cookbook-low-thinking",
     "schema": "q2",
-    "think": false,
+    "think": "low",
     "options": {
       "temperature": 0
     }
   },
-  "gpt-oss-20b_q2_cookbook-thinking": {
+  "gpt-oss-20b_q2_cookbook-high-thinking": {
     "model": "gpt-oss:20b",
-    "prompt": "gpt-oss-20b_q2_cookbook-thinking",
+    "prompt": "gpt-oss-20b_q2_cookbook-high-thinking",
     "schema": "q2",
-    "think": true,
+    "think": "high",
     "options": {
       "temperature": 0
     }
@@ -231,7 +230,7 @@
   },
   "gemma3-4b_q1_raw-nonthinking": {
     "model": "gemma3:4b",
-    "prompt": "gemma3-4b_q1_raw-nonthinking:root",
+    "prompt": "q1-raw",
     "schema": "q1",
     "think": false,
     "options": {
@@ -240,7 +239,7 @@
   },
   "gemma3-4b_q1_raw-thinking": {
     "model": "gemma3:4b",
-    "prompt": "gemma3-4b_q1_raw-nonthinking:root",
+    "prompt": "q1-raw",
     "schema": "q1",
     "think": true,
     "options": {
@@ -265,6 +264,184 @@
     "clean_extra_brace": true,
     "empty_is_no_answer": true,
     "think": true,
+    "options": {
+      "temperature": 0.1
+    }
+  },
+  "gemma4-e4b_q1_raw-nonthinking": {
+    "model": "gemma4:e4b",
+    "prompt": "q1-raw",
+    "schema": "q1",
+    "think": false,
+    "options": {
+      "temperature": 0
+    }
+  },
+  "gemma4-e4b_q1_raw-thinking": {
+    "model": "gemma4:e4b",
+    "prompt": "q1-raw",
+    "schema": "q1",
+    "think": true,
+    "options": {
+      "temperature": 0
+    }
+  },
+  "gpt-oss-20b_q1_raw-low-thinking": {
+    "model": "gpt-oss:20b",
+    "prompt": "q1-raw",
+    "schema": "q1",
+    "think": "low",
+    "options": {
+      "temperature": 0
+    }
+  },
+  "gpt-oss-20b_q1_raw-high-thinking": {
+    "model": "gpt-oss:20b",
+    "prompt": "q1-raw",
+    "schema": "q1",
+    "think": "high",
+    "options": {
+      "temperature": 0
+    }
+  },
+  "llama3.1-8b_q1_raw-nonthinking": {
+    "model": "llama3.1:8b",
+    "prompt": "q1-raw",
+    "schema": "q1",
+    "think": false,
+    "options": {
+      "temperature": 0
+    }
+  },
+  "mistral-7b_q1_raw-nonthinking": {
+    "model": "mistral:7b",
+    "prompt": "q1-raw",
+    "schema": "q1",
+    "think": false,
+    "options": {
+      "temperature": 0
+    }
+  },
+  "mistral-nemo-12b_q1_raw-nonthinking": {
+    "model": "mistral-nemo:12b",
+    "prompt": "q1-raw",
+    "schema": "q1",
+    "think": false,
+    "options": {
+      "temperature": 0
+    }
+  },
+  "nemotron3-33b_q1_raw-nonthinking": {
+    "model": "nemotron3:33b",
+    "prompt": "q1-raw",
+    "schema": "q1",
+    "think": false,
+    "options": {
+      "temperature": 0
+    }
+  },
+  "nemotron3-33b_q1_raw-thinking": {
+    "model": "nemotron3:33b",
+    "prompt": "q1-raw",
+    "schema": "q1",
+    "think": true,
+    "options": {
+      "temperature": 0
+    }
+  },
+  "vicuna-13b_q1_raw-nonthinking": {
+    "model": "vicuna:13b",
+    "prompt": "q1-raw",
+    "schema": "q1",
+    "think": false,
+    "options": {
+      "temperature": 0
+    }
+  },
+  "gemma3-4b_q2_raw-nonthinking": {
+    "model": "gemma3:4b",
+    "prompt": "mistral-7b_q2_raw-nonthinking",
+    "schema": "q2-with-string",
+    "clean_extra_brace": true,
+    "empty_is_no_answer": true,
+    "think": false,
+    "options": {
+      "temperature": 0.1
+    }
+  },
+  "gemma4-e4b_q2_raw-nonthinking": {
+    "model": "gemma4:e4b",
+    "prompt": "mistral-7b_q2_raw-nonthinking",
+    "schema": "q2-with-string",
+    "clean_extra_brace": true,
+    "empty_is_no_answer": true,
+    "think": false,
+    "options": {
+      "temperature": 0.1
+    }
+  },
+  "gemma4-e4b_q2_raw-thinking": {
+    "model": "gemma4:e4b",
+    "prompt": "mistral-7b_q2_raw-nonthinking",
+    "schema": "q2-with-string",
+    "clean_extra_brace": true,
+    "empty_is_no_answer": true,
+    "think": true,
+    "options": {
+      "temperature": 0.1
+    }
+  },
+  "gpt-oss-20b_q2_raw-low-thinking": {
+    "model": "gpt-oss:20b",
+    "prompt": "mistral-7b_q2_raw-nonthinking",
+    "schema": "q2-with-string",
+    "clean_extra_brace": true,
+    "empty_is_no_answer": true,
+    "think": "low",
+    "options": {
+      "temperature": 0.1
+    }
+  },
+  "gpt-oss-20b_q2_raw-high-thinking": {
+    "model": "gpt-oss:20b",
+    "prompt": "mistral-7b_q2_raw-nonthinking",
+    "schema": "q2-with-string",
+    "clean_extra_brace": true,
+    "empty_is_no_answer": true,
+    "think": "high",
+    "options": {
+      "temperature": 0.1
+    }
+  },
+  "llama3.1-8b_q2_raw-nonthinking": {
+    "model": "llama3.1:8b",
+    "prompt": "mistral-7b_q2_raw-nonthinking",
+    "schema": "q2-with-string",
+    "clean_extra_brace": true,
+    "empty_is_no_answer": true,
+    "think": false,
+    "options": {
+      "temperature": 0.1
+    }
+  },
+  "mistral-nemo-12b_q2_raw-nonthinking": {
+    "model": "mistral-nemo:12b",
+    "prompt": "mistral-7b_q2_raw-nonthinking",
+    "schema": "q2-with-string",
+    "clean_extra_brace": true,
+    "empty_is_no_answer": true,
+    "think": false,
+    "options": {
+      "temperature": 0.1
+    }
+  },
+  "vicuna-13b_q2_raw-nonthinking": {
+    "model": "vicuna:13b",
+    "prompt": "mistral-7b_q2_raw-nonthinking",
+    "schema": "q2-with-string",
+    "clean_extra_brace": true,
+    "empty_is_no_answer": true,
+    "think": false,
     "options": {
       "temperature": 0.1
     }

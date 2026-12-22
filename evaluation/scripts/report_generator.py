@@ -58,7 +58,7 @@ def sort_report_table(table):
         return table
     df['Model_Raw'] = df['Model']
     df['Strategy_Raw'] = df['Method'].str.split(' (', regex=False).str[0].str.lower()
-    df['Thinking_Raw'] = df['Method'].str.extract(r'\((T|NT)\)', expand=False).fillna('N/A')
+    df['Thinking_Raw'] = df['Method'].str.extract(r'\((T|NT|LT|HT)\)', expand=False).fillna('N/A')
     df['HasAns BERTScore'] = df['BERTScore (Overall / HasAns)'].str.rsplit('/', n=1).str[-1].astype(float)
     ordered = sort_paired_leaderboard(df)
     return format_grouped_table_for_display(ordered, columns).to_markdown(index=False, disable_numparse=True).splitlines()
