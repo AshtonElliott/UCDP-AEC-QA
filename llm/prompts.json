@@ -63,16 +63,6 @@
       "content": "Context: <ARTICLE>\n\nQuestion: <QUESTION>"
     }
   ],
-  "gemma4-e4b_q1_cookbook-thinking": [
-    {
-      "role": "system",
-      "content": "<|think|>Identify the words that answer the question. Return only a comma-separated list of words found in the article. There can be more than one answer to the question in the text."
-    },
-    {
-      "role": "user",
-      "content": "Context: <ARTICLE>\n\nQuestion: <QUESTION>"
-    }
-  ],
   "gpt-oss-20b_q1_cookbook-low-thinking": [
     {
       "role": "developer",
