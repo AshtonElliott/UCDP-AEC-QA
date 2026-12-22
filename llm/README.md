@@ -1,11 +1,22 @@
 # LLM prediction runner
 
-From the repository root, list configurations or run one. The selected model
-must be available on the configured Ollama server.
+From the repository root, list configurations or run all models on both
+questions. The selected models must be available on the configured Ollama server.
 
 ```bash
-uv run llm/run.py --list
-uv run llm/run.py --model mistral-7b --q 2 --prompt cookbook --thinking off
+uv run python llm/run.py --list
+uv run python llm/run.py run --q both --model all --report
+```
+
+Use `predict` to generate predictions only or `evaluate` to score saved
+predictions. `run` does both. Add `--report` to `run` or `evaluate` to update
+the report. Use `--q 1` or `--q 2` for one question, `--model` for one or
+more comma-separated model IDs, and `--prompt` or `--thinking` to filter
+variants. With these actions, omitted filters include every matching configuration.
+
+```bash
+uv run python llm/run.py predict --model mistral-7b --q 2 --prompt cookbook --thinking off
+uv run python llm/run.py evaluate --model mistral-7b --q 2 --prompt cookbook --thinking off --report
 ```
 
 On Windows, use `python -m uv` in place of `uv` if needed.
@@ -26,7 +37,7 @@ From the repository root, score the saved LLM predictions and update
 `evaluation/evaluation_report.md`:
 
 ```bash
-uv run python evaluation/main.py --pipeline --llm --report
+uv run python llm/run.py evaluate --q both --model all --report
 ```
 
 To rebuild the report from saved scores:

@@ -1,14 +1,10 @@
-# /// script
-# requires-python = ">=3.13"
-# dependencies = ["ollama", "jsonschema"]
-# ///
-
-"""Generate LLM predictions on the shared held-out QA split."""
+"""Run LLM prediction and evaluation on the shared held-out QA split."""
 
 import argparse
 import asyncio
 import json
 import re
+import subprocess
 import sys
 from pathlib import Path
 from tempfile import NamedTemporaryFile
@@ -22,6 +18,12 @@ CONFIG = Path(__file__).resolve().parent
 PREDICTIONS = ROOT / "evaluation/data/predictions"
 NO_ANSWER = "Losolnachtnuma"
 FIELDS_TO_CLEAR = {"answer_labels", "model_spans", "no_answer", "error"}
+THINKING_MODES = {
+    "nonthinking": ("off", "NT"),
+    "thinking": ("on", "T"),
+    "low-thinking": ("low", "LT"),
+    "high-thinking": ("high", "HT"),
+}
 
 
 def read_json(path):
@@ -121,40 +123,78 @@ def save_predictions(path, predictions):
             temporary.unlink(missing_ok=True)
 
 
+async def predict_configurations(configurations):
+    from ollama import AsyncClient
+
+    prompts = read_json(CONFIG / "prompts.json")
+    schemas = read_json(CONFIG / "schemas.json")
+    questions = sorted({question for question, _, _ in configurations})
+    articles = {question: test_articles(question) for question in questions}
+    client = AsyncClient()
+
+    for question, profile, output in configurations:
+        rows = articles[question]
+        template = prompts[profile["prompt"]]
+        schema = schemas[profile["schema"]] if "schema" in profile else None
+        print(f"Generating {len(rows)} Q{question} test predictions for {output.stem}", flush=True)
+        predictions = await predict(client, rows, question, profile, template, schema)
+        save_predictions(output, predictions)
+        print(f"Saved {len(predictions)} predictions to {output}", flush=True)
+
+
 def main():
     profiles = read_json(CONFIG / "models.json")
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("action", nargs="?", choices=("run", "predict", "evaluate"))
     parser.add_argument("--list", action="store_true", help="List available run configurations")
-    parser.add_argument("--model", help="Model ID, such as mistral-7b")
-    parser.add_argument("--q", type=int, choices=(1, 2))
+    parser.add_argument("--model", help="Model ID, comma-separated IDs, or all")
+    parser.add_argument("--q", choices=("1", "2", "both"))
     parser.add_argument("--prompt", choices=("raw", "cookbook"))
     parser.add_argument("--thinking", choices=("on", "off", "low", "high"))
+    parser.add_argument("--report", action="store_true", help="Update the evaluation report")
     args = parser.parse_args()
     if args.list:
         print("\n".join(sorted(profiles)))
         return
-    if not all((args.model, args.q, args.prompt)):
-        parser.error("--model, --q, and --prompt are required")
-    thinking = args.thinking or ("low" if args.model == "gpt-oss-20b" else "off")
-    mode, label = {
-        "off": ("nonthinking", "NT"), "on": ("thinking", "T"),
-        "low": ("low-thinking", "LT"), "high": ("high-thinking", "HT"),
-    }[thinking]
-    stem = f"{args.model}_q{args.q}_{args.prompt}-{mode}"
-    if stem not in profiles:
-        parser.error(f"Unknown run configuration: {stem}. Use --list to see available configurations.")
-    profile = profiles[stem]
-    template = read_json(CONFIG / "prompts.json")[profile["prompt"]]
-    schema = read_json(CONFIG / "schemas.json")[profile["schema"]] if "schema" in profile else None
-    rows = test_articles(args.q)
-    from ollama import AsyncClient
 
-    folder = f"{args.prompt}_{label}"
-    output = PREDICTIONS / folder / f"{stem}.json"
-    print(f"Generating {len(rows)} Q{args.q} test predictions with {profile['model']}", flush=True)
-    predictions = asyncio.run(predict(AsyncClient(), rows, args.q, profile, template, schema))
-    save_predictions(output, predictions)
-    print(f"Saved {len(predictions)} predictions to {output}")
+    action = args.action or "predict"
+    question_filter = args.q or "both"
+    thinking_filter = args.thinking
+    if args.action is None:
+        if not all((args.model, args.q in ("1", "2"), args.prompt)):
+            parser.error("Choose run, predict, or evaluate, or specify --model, --q, and --prompt")
+        thinking_filter = thinking_filter or ("low" if args.model == "gpt-oss-20b" else "off")
+    if args.report and action == "predict":
+        parser.error("--report requires run or evaluate")
+
+    available_models = {stem.split("_", 1)[0] for stem in profiles}
+    models = (available_models if args.model in (None, "all")
+              else {model.strip() for model in args.model.split(",")})
+    if unknown := models - available_models:
+        parser.error(f"Unknown model IDs: {', '.join(sorted(unknown))}. Use --list.")
+
+    configurations = []
+    for stem, profile in sorted(profiles.items()):
+        model, question, variant = stem.split("_")
+        prompt, mode = variant.split("-", 1)
+        thinking, label = THINKING_MODES[mode]
+        if (model not in models or question_filter not in ("both", question[1:])
+                or args.prompt not in (None, prompt) or thinking_filter not in (None, thinking)):
+            continue
+        output = PREDICTIONS / f"{prompt}_{label}" / f"{stem}.json"
+        configurations.append((int(question[1:]), profile, output))
+    if not configurations:
+        parser.error("No configurations match these filters. Use --list.")
+
+    if action in ("run", "predict"):
+        asyncio.run(predict_configurations(configurations))
+    if action in ("run", "evaluate"):
+        command = [sys.executable, str(ROOT / "evaluation/main.py"), "--pipeline", "--llm"]
+        for _, _, output in configurations:
+            command.extend(("--prediction-file", output.name))
+        if args.report:
+            command.append("--report")
+        subprocess.run(command, cwd=ROOT, check=True)
 
 
 if __name__ == "__main__":
