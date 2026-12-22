@@ -26,10 +26,10 @@ Keep the full datasets in `../evaluation/data/groundtruth/ground_truth_q1.json`
 and `ground_truth_q2.json`. From the repository root, create or validate the shared split:
 
 ```powershell
-python -m uv run python ConfliBERT-AEC-QA/TrainingSample.py
+python -m uv run python evaluation/scripts/generate_splits.py
 ```
 
-`splits.json` stores train, validation and test IDs plus the seed and dataset
+`evaluation/data/splits.json` stores train, validation and test IDs plus the seed and dataset
 fingerprint. On first creation, it selects approximately 10% training, 10% validation
 and 80% test, stratified by answerability, using seed 42. Later runs validate the saved split without changing it.
 Add `--regenerate` to rebuild both splits from the current ground truth.

@@ -6,7 +6,7 @@ from pathlib import Path
 from .evaluation_split import article_hash
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-SPLITS_PATH = REPO_ROOT / 'ConfliBERT-AEC-QA' / 'splits.json'
+SPLITS_PATH = REPO_ROOT / 'evaluation/data/splits.json'
 
 
 def dataset_path(question):
