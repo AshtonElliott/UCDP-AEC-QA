@@ -36,47 +36,14 @@ The manual Annoation can be done any way you prefer. For us, it was using Label 
 ---
 ## Local LLM Annotation
 
-For LLMs, we have a script that can be ran locally (using Ollama) to output to a new JSON file that holds the LLM's response in a similiar structure to the one found in the exported Label Studio Json Format. The new JSON File can be found where the script is located.
-
-The Script will require a version of Python as well as both the Ollama and TQDM Python Package. We recommend Python 3.12 as this is what it's built on.
-For the packages, use pip to install it in your local terminal:
-```bash
-  pip install ollama tqdm
-```
-
-Within the script, you can change the source JSON file location, the LLM model, and the name newly created JSON file. In their respective order:
-- Source JSON file location (Line 27 in QA and Line 34 in QAQ2):
-```bash
-  input_path = os.path.join(script_dir, 'train.json')
-```
-
-- New JSON file name (Line 113 in QA and Line 139 in QAQ2):
-```bash
-  output_path = os.path.join(script_dir, 'mistral_results.json')
-```
-
-- LLM Model (Line 105 in QA and Line 131 in QAQ2):
-```bash
-  Model = 'mistral',
-```
+Use the [shared LLM runner](llm/README.md) to run predictions with Ollama and
+evaluate the saved results.
 
 ---
 
-To run the script, locate the folder the script is located in and use the cd command in the Command Prompt:
-```bash
-  cd C:\Users\atown\OneDrive\Documents\ConfliBERT 
-```
-
-Then, you run the scripts with the following command:
-```bash
-  python QA.py
-  python QAQ2.py
-```
-
----
 ## HPC LLM Annotation
 
-For those that have HPC access, the scripts above can also be ran on HPCs. To utilize either script, you will need at least two running HPC terminals.
+On HPC, start Ollama on the allocated node and run the shared LLM runner in a second terminal.
 
 ### Ollama CLI Installation and serving on Terminal 1
 
@@ -106,35 +73,11 @@ ollama --version
 ollama serve
 ```
 
-### Running the script on Terminal 2
+### Run predictions in terminal 2
 
-```bash
-# Connect to previously allocated resource
-ssh <Node_Name>*
-
-# Enter the project folder
-cd <YOUR_PROJECT_DIR>
-
-# Load Ollama from your user install and store models in the project folder
-export PATH="$HOME/.local/bin:$PATH"
-export OLLAMA_MODELS="<YOUR_PROJECT_DIR>/Ollama_Models"
-
-# Create and activate a project Conda environment. This can also be done with Python, but Conda is recommended for ease of use.
-# Conda creation is only needed the 1st time. For repeats, skip the conda create.
-conda create -p <YOUR_PROJECT_DIR>/Python_Env python=3.12
-conda activate $PWD/Python_Env
-
-# Install the Python packages used by the scripts
-pip install --upgrade pip
-pip install ollama tqdm
-
-# Pull the model from the running Ollama server, using the smaller model for testing
-ollama pull mistral**
-
-# Run the script for Question 1 and Question 2
-python QA.py
-python QAQ2.py
-```
+Connect to the allocated node, enter the repository, and make sure the selected
+model is available on the running Ollama server. Follow the
+[LLM runner instructions](llm/README.md) for the prediction commands.
 
 ### Checking status in terminal 3 (Optional)
 
@@ -159,6 +102,5 @@ jobstats <JOB_ID>
                JOBID PARTITION     NAME     USER ST       TIME  NODES NODELIST(REASON)
             218313      h100     bash aee23000  R       9:18      1 g-04-02
 ```
-**mistral is the model examplified here, but any model on Ollama will work here.
 
 ---
