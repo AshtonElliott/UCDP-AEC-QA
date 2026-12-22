@@ -127,20 +127,20 @@
 
 Prediction time covers the current held-out articles. Hardware: NVIDIA H200 NVL.
 
-| Model | Q | Method | Test articles | Prediction time | Workflow time | Articles/sec |
+| Model | Q | Method | Test articles | Prediction time | Articles/sec | Workflow time |
 |---|---:|---|---:|---:|---:|---:|
-| BERT Base cased | 1 | Fine-tuned | 763 | 13.2 s | 42.2 s | 57.74 |
-| BERT Base uncased | 1 | Fine-tuned | 763 | 13.4 s | 35.1 s | 57.14 |
-| ConfliBERT cont-cased | 1 | Fine-tuned | 763 | 13.4 s | 39.1 s | 57.06 |
-| ConfliBERT cont-uncased | 1 | Fine-tuned | 763 | 13.2 s | 40.4 s | 57.69 |
-| ConfliBERT scr-cased | 1 | Fine-tuned | 763 | 12.7 s | 40.2 s | 60.01 |
-| ConfliBERT scr-uncased | 1 | Fine-tuned | 763 | 13.3 s | 43.8 s | 57.52 |
-| BERT Base cased | 2 | Fine-tuned | 725 | 11.1 s | 28.9 s | 65.53 |
-| BERT Base uncased | 2 | Fine-tuned | 725 | 11.2 s | 26.7 s | 64.60 |
-| ConfliBERT cont-cased | 2 | Fine-tuned | 725 | 11.1 s | 26.4 s | 65.07 |
-| ConfliBERT cont-uncased | 2 | Fine-tuned | 725 | 11.8 s | 28.7 s | 61.45 |
-| ConfliBERT scr-cased | 2 | Fine-tuned | 725 | 10.7 s | 28.2 s | 67.98 |
-| ConfliBERT scr-uncased | 2 | Fine-tuned | 725 | 14.6 s | 31.4 s | 49.71 |
+| BERT Base cased | 1 | Fine-tuned | 763 | 13.2 s | 57.74 | 42.2 s |
+| BERT Base uncased | 1 | Fine-tuned | 763 | 13.4 s | 57.14 | 35.1 s |
+| ConfliBERT cont-cased | 1 | Fine-tuned | 763 | 13.4 s | 57.06 | 39.1 s |
+| ConfliBERT cont-uncased | 1 | Fine-tuned | 763 | 13.2 s | 57.69 | 40.4 s |
+| ConfliBERT scr-cased | 1 | Fine-tuned | 763 | 12.7 s | 60.01 | 40.2 s |
+| ConfliBERT scr-uncased | 1 | Fine-tuned | 763 | 13.3 s | 57.52 | 43.8 s |
+| BERT Base cased | 2 | Fine-tuned | 725 | 11.1 s | 65.53 | 28.9 s |
+| BERT Base uncased | 2 | Fine-tuned | 725 | 11.2 s | 64.60 | 26.7 s |
+| ConfliBERT cont-cased | 2 | Fine-tuned | 725 | 11.1 s | 65.07 | 26.4 s |
+| ConfliBERT cont-uncased | 2 | Fine-tuned | 725 | 11.8 s | 61.45 | 28.7 s |
+| ConfliBERT scr-cased | 2 | Fine-tuned | 725 | 10.7 s | 67.98 | 28.2 s |
+| ConfliBERT scr-uncased | 2 | Fine-tuned | 725 | 14.6 s | 49.71 | 31.4 s |
 
 Workflow time adds the recorded durations for training, validation tuning, and prediction from the same run, where applicable.
 

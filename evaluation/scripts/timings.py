@@ -178,7 +178,7 @@ def runtime_section():
     caption = "Prediction time covers the current held-out articles."
     if not mixed_hardware:
         caption += f" Hardware: {next(iter(devices))}."
-    header = "| Model | Q | Method | Test articles | Prediction time | Workflow time | Articles/sec |"
+    header = "| Model | Q | Method | Test articles | Prediction time | Articles/sec | Workflow time |"
     separator = "|---|---:|---|---:|---:|---:|---:|"
     if mixed_hardware:
         header += " Hardware |"
@@ -193,10 +193,14 @@ def runtime_section():
             thinking = {"on": "T", "off": "NT"}.get(row["thinking"], row["thinking"])
             method = f"{row['prompt'].title()} ({thinking})"
         total = (format_duration(elapsed + sum(preparation))
-                 if all(seconds is not None for seconds in preparation) else "—")
-        model, method = report_model_and_method(row["model"], method, row["variant"])
+                 if row["workflow"] == "extractive" and all(seconds is not None for seconds in preparation) else "—")
+        model = row["model"]
+        if row["workflow"] == "generative":
+            from .run_eval import GENERATIVE_REPORT_NAMES
+            model = GENERATIVE_REPORT_NAMES.get(model, model)
+        model, method = report_model_and_method(model, method, row["variant"])
         fields = [model, row["question"], method, str(articles),
-                  format_duration(elapsed), total, rate]
+                  format_duration(elapsed), rate, total]
         if mixed_hardware:
             fields.append(row["hardware"])
         lines.append("| " + " | ".join(field.replace("|", "/") for field in fields) + " |")

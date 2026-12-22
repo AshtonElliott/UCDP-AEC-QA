@@ -18,6 +18,7 @@ from scripts.visualization import (
 BASE_DIR = Path(__file__).resolve().parent.parent
 RESULTS_DIR = BASE_DIR / 'data' / 'evaluation_results'
 EXTRACTIVE_METHODS = {"Pretrained", "Fine-tuned"}
+FIGURES_HEADING = "## Part 3: Graphical Diagnostics"
 
 def report_model_and_method(model, method, variant=""):
     match = re.fullmatch(
@@ -89,6 +90,10 @@ def sort_report_table(table):
 def merge_report(existing, updated):
     if not existing.strip():
         return updated
+    delimiter = f"\n---\n\n{FIGURES_HEADING}\n"
+    figures = updated.partition(delimiter)[2]
+    if figures:
+        existing = existing.partition(delimiter)[0]
     lines, old_tables = report_tables(existing)
     _, new_tables = report_tables(updated)
     for heading, (start, end, old_table) in reversed(list(old_tables.items())):
@@ -108,6 +113,8 @@ def merge_report(existing, updated):
     for heading, (_, _, table) in new_tables.items():
         lines.extend(['', heading, '', *sort_report_table(table)])
     result = '\n'.join(lines) + '\n'
+    if figures:
+        result = result.rstrip() + "\n" + delimiter + figures
     count = len({model for model, _ in report_model_keys(result)})
     return re.sub(r'(\*\*Total Models Evaluated:\*\*) \d+', lambda m: f'{m[1]} {count}', result)
 
@@ -302,19 +309,20 @@ def generate_full_report(mode="all", previous_report=""):
                 q_subset = sort_paired_leaderboard(q_agg[q_agg['Question'] == q_num].copy())
                 print(format_grouped_table_for_display(q_subset, display_cols).to_markdown(index=False))
 
-    available = {(str(row['Model']).casefold(), str(row['Method']).casefold())
-                 for _, row in g_agg.iterrows()}
-    if not report_model_keys(previous_report) <= available:
-        return
-    for question in (1, 2):
-        subset = q_agg[q_agg['Question'] == question] if 'Question' in q_agg else q_agg.iloc[:0]
+    for question in (None, 1, 2):
+        scores = g_agg if question is None else q_agg[q_agg['Question'] == question]
         available = {(str(row['Model']).casefold(), str(row['Method']).casefold())
-                     for _, row in subset.iterrows()}
+                     for _, row in scores.iterrows()}
+        # A fresh GPT-OSS reasoning level can replace its legacy variant in the figures.
+        for prompt in ("raw", "cookbook"):
+            for legacy, current in (("nt", "lt"), ("t", "ht")):
+                if ("gpt-oss 20b", f"{prompt} ({current})") in available:
+                    available.add(("gpt-oss 20b", f"{prompt} ({legacy})"))
         if not report_model_keys(previous_report, question) <= available:
             return
 
     print("\n---\n")
-    print("## Part 3: Graphical Diagnostics\n")
+    print(f"{FIGURES_HEADING}\n")
 
     if mode == "all":
         # Section 3.1: Cross-Paradigm Comparisons
@@ -337,11 +345,11 @@ def generate_full_report(mode="all", previous_report=""):
         # Section 3.2: Generative LLM Analysis
         print("### Section 3.2: LLM Prompting & Reasoning\n")
 
-        print("> Compares Raw against Cookbook prompts across generative models without thinking tokens.\n")
+        print("> Compares Raw against Cookbook prompts at matching NT or LT settings.\n")
         plot_prompt_engineering_impact(g_agg)
         print("![Figure 4: Prompt Strategy Impact: Raw vs. Cookbook](./assets/fig1_prompt_engineering_impact.png)\n")
 
-        if 'Thinking_Raw' in q_agg.columns and 'T' in q_agg['Thinking_Raw'].values:
+        if 'Thinking_Raw' in q_agg.columns and q_agg['Thinking_Raw'].isin(['T', 'LT', 'HT']).any():
 
             print("> Compares whether reasoning tokens (Thinking mode) or prompt strategy (Raw vs. Cookbook) help more on Q1 (simpler) vs. Q2 (complex).\n")
             plot_reasoning_vs_prompting_comparison(q_agg)
@@ -373,11 +381,11 @@ def generate_full_report(mode="all", previous_report=""):
 
         print("### Section 3.2: LLM Prompting & Reasoning\n")
 
-        print("> Compares Raw against Cookbook prompts across generative models without thinking tokens.\n")
+        print("> Compares Raw against Cookbook prompts at matching NT or LT settings.\n")
         plot_prompt_engineering_impact(g_agg)
         print("![Figure 3: Prompt Strategy Impact: Raw vs. Cookbook](./assets/fig1_prompt_engineering_impact.png)\n")
 
-        if 'Thinking_Raw' in q_agg.columns and 'T' in q_agg['Thinking_Raw'].values:
+        if 'Thinking_Raw' in q_agg.columns and q_agg['Thinking_Raw'].isin(['T', 'LT', 'HT']).any():
 
             print("> Compares whether reasoning tokens (Thinking mode) or prompt strategy (Raw vs. Cookbook) help more on Q1 (simpler) vs. Q2 (complex).\n")
             plot_reasoning_vs_prompting_comparison(q_agg)

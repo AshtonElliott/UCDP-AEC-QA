@@ -13,10 +13,12 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from evaluation.scripts.dataset_splits import dataset_path, load_split
+from evaluation.scripts.timings import record_prediction, test_scope, timed, timed_run
 
 CONFIG = Path(__file__).resolve().parent
 PREDICTIONS = ROOT / "evaluation/data/predictions"
 NO_ANSWER = "Losolnachtnuma"
+CONCURRENCY = 5
 FIELDS_TO_CLEAR = {"answer_labels", "model_spans", "no_answer", "error"}
 THINKING_MODES = {
     "nonthinking": ("off", "NT"),
@@ -34,7 +36,7 @@ def test_articles(question):
     records = read_json(dataset_path(question))
     split = load_split(question, records)
     by_id = {str(row["id"]): row for row in records}
-    return [by_id[doc_id] for doc_id in split["test_ids"]]
+    return [by_id[doc_id] for doc_id in split["test_ids"]], test_scope(split)
 
 
 def render_messages(template, context, question):
@@ -89,7 +91,7 @@ async def predict(client, rows, question, profile, template, schema=None):
 
         request["format"] = schema
         validator = Draft202012Validator(schema)
-    semaphore = asyncio.Semaphore(5)
+    semaphore = asyncio.Semaphore(CONCURRENCY)
 
     async def process(row):
         prompt = row.get("question" if question == 1 else "question2")
@@ -133,12 +135,18 @@ async def predict_configurations(configurations):
     client = AsyncClient()
 
     for question, profile, output in configurations:
-        rows = articles[question]
+        rows, scope = articles[question]
         template = prompts[profile["prompt"]]
         schema = schemas[profile["schema"]] if "schema" in profile else None
         print(f"Generating {len(rows)} Q{question} test predictions for {output.stem}", flush=True)
-        predictions = await predict(client, rows, question, profile, template, schema)
-        save_predictions(output, predictions)
+        model = output.stem.split("_", 1)[0]
+        prompt, thinking = output.parent.name.split("_")
+        with timed("prediction", workflow="generative", question=question, model=model,
+                   prompt=prompt, thinking=thinking, concurrency=CONCURRENCY,
+                   hardware="Ollama server (hardware unrecorded)") as timing:
+            predictions = await predict(client, rows, question, profile, template, schema)
+            save_predictions(output, predictions)
+            record_prediction(timing, output, len(predictions), scope)
         print(f"Saved {len(predictions)} predictions to {output}", flush=True)
 
 
@@ -186,15 +194,16 @@ def main():
     if not configurations:
         parser.error("No configurations match these filters. Use --list.")
 
-    if action in ("run", "predict"):
-        asyncio.run(predict_configurations(configurations))
-    if action in ("run", "evaluate"):
-        command = [sys.executable, str(ROOT / "evaluation/main.py"), "--pipeline", "--llm"]
-        for _, _, output in configurations:
-            command.extend(("--prediction-file", output.name))
-        if args.report:
-            command.append("--report")
-        subprocess.run(command, cwd=ROOT, check=True)
+    with timed_run("generative"):
+        if action in ("run", "predict"):
+            asyncio.run(predict_configurations(configurations))
+        if action in ("run", "evaluate"):
+            command = [sys.executable, str(ROOT / "evaluation/main.py"), "--pipeline", "--llm"]
+            for _, _, output in configurations:
+                command.extend(("--prediction-file", output.name))
+            if args.report:
+                command.append("--report")
+            subprocess.run(command, cwd=ROOT, check=True)
 
 
 if __name__ == "__main__":

@@ -52,26 +52,24 @@ def plot_prompt_engineering_impact(g_agg, filename="fig1_prompt_engineering_impa
     try:
         _ensure_assets_dir()
         # Restrict strictly to generative models participating in prompt engineering (raw vs cookbook)
-        df = g_agg[(g_agg['Thinking_Raw'] == 'NT') & (g_agg['Strategy_Raw'].isin(['raw', 'cookbook']))].copy()
+        df = g_agg[g_agg['Thinking_Raw'].isin(['NT', 'LT']) & (g_agg['Strategy_Raw'].isin(['raw', 'cookbook']))].copy()
         
-        all_models = df['Model_Raw'].unique()
         missing_details = []
-        for model in all_models:
-            model_df = df[df['Model_Raw'] == model]
+        for (model, thinking), model_df in df.groupby(['Model_Raw', 'Thinking_Raw']):
             strats = model_df['Strategy_Raw'].unique()
-            if 'raw' not in strats: missing_details.append(f"{model}: missing Raw/NT")
-            if 'cookbook' not in strats: missing_details.append(f"{model}: missing Cookbook/NT")
+            if 'raw' not in strats: missing_details.append(f"{model}: missing Raw/{thinking}")
+            if 'cookbook' not in strats: missing_details.append(f"{model}: missing Cookbook/{thinking}")
             
-        pivot_df = df.pivot(index='Model_Raw', columns='Strategy_Raw', values='HasAns BERTScore')
+        pivot_df = df.pivot(index=['Model_Raw', 'Thinking_Raw'], columns='Strategy_Raw', values='HasAns BERTScore')
         if 'raw' not in pivot_df.columns or 'cookbook' not in pivot_df.columns:
-            msg = "Missing strategy data for NT models:\n" + "\n".join(missing_details[:10])
+            msg = "Missing strategy data for NT or LT models:\n" + "\n".join(missing_details[:10])
             if len(missing_details) > 10: msg += "\n... (truncated)"
             create_placeholder_plot(filename, 'Prompt Strategy Impact: Raw vs. Cookbook', msg)
             return
             
         pivot_df = pivot_df.dropna(subset=['raw', 'cookbook']).sort_values(by='cookbook', ascending=True)
         if pivot_df.empty:
-            msg = "No models have both 'raw' and 'cookbook' data in NT mode.\n" + "\n".join(missing_details[:10])
+            msg = "No models have both 'raw' and 'cookbook' data in NT or LT mode.\n" + "\n".join(missing_details[:10])
             if len(missing_details) > 10: msg += "\n... (truncated)"
             create_placeholder_plot(filename, 'Prompt Strategy Impact: Raw vs. Cookbook', msg)
             return
@@ -84,7 +82,7 @@ def plot_prompt_engineering_impact(g_agg, filename="fig1_prompt_engineering_impa
         ax.scatter(pivot_df['cookbook'], y_range, color='blue', alpha=0.8, label='Cookbook', s=150)
         
         ax.set_yticks(y_range)
-        ax.set_yticklabels(pivot_df.index)
+        ax.set_yticklabels([f'{model} ({thinking})' for model, thinking in pivot_df.index])
         
         ax.set_xlim(0, 1.0)
         ax.set_xticks(np.arange(0, 1.1, 0.2))
@@ -111,23 +109,23 @@ def plot_hallucination_and_verbosity(g_agg, raw_df, mode="all", filename="fig2_h
         if mode == "bert":
             g_df = g_agg[g_agg['Strategy_Raw'] == 'extractive'].copy()
             raw_filtered = raw_df[raw_df['strategy'] == 'extractive']
-            subtitle_mode = "Extractive Models (BERT & ConfliBERT)"
+            subtitle_mode = "BERT & ConfliBERT"
         elif mode == "generative":
-            g_df = g_agg[(g_agg['Strategy_Raw'] == 'cookbook') & (g_agg['Thinking_Raw'] == 'NT')].copy()
-            raw_filtered = raw_df[(raw_df['strategy'] == 'cookbook') & (raw_df['thinking'] == 'NT')]
-            subtitle_mode = "Generative LLMs (Cookbook/No-Think)"
+            g_df = g_agg[(g_agg['Strategy_Raw'] == 'cookbook') & g_agg['Thinking_Raw'].isin(['NT', 'LT'])].copy()
+            raw_filtered = raw_df[(raw_df['strategy'] == 'cookbook') & raw_df['thinking'].isin(['NT', 'LT'])]
+            subtitle_mode = "Generative LLMs (Cookbook NT/LT)"
         else: # "all"
-            g_df = g_agg[((g_agg['Strategy_Raw'] == 'cookbook') & (g_agg['Thinking_Raw'] == 'NT')) | (g_agg['Strategy_Raw'] == 'extractive')].copy()
-            raw_filtered = raw_df[((raw_df['strategy'] == 'cookbook') & (raw_df['thinking'] == 'NT')) | (raw_df['strategy'] == 'extractive')]
+            g_df = g_agg[((g_agg['Strategy_Raw'] == 'cookbook') & g_agg['Thinking_Raw'].isin(['NT', 'LT'])) | (g_agg['Strategy_Raw'] == 'extractive')].copy()
+            raw_filtered = raw_df[((raw_df['strategy'] == 'cookbook') & raw_df['thinking'].isin(['NT', 'LT'])) | (raw_df['strategy'] == 'extractive')]
             subtitle_mode = "All Models"
 
-        all_models = g_df['Model_Raw'].unique()
-        missing_details = []
-        
-        avg_spans = raw_filtered.groupby('model')['spans_generated'].mean().reset_index()
-        avg_spans.rename(columns={'model': 'Model_Raw', 'spans_generated': 'Avg Spans'}, inplace=True)
-        
-        plot_df = pd.merge(g_df, avg_spans, on='Model_Raw', how='inner')
+        avg_spans = raw_filtered.groupby(['model', 'thinking'])['spans_generated'].mean().reset_index()
+        avg_spans.rename(columns={'model': 'Model_Raw', 'thinking': 'Thinking_Raw',
+                                  'spans_generated': 'Avg Spans'}, inplace=True)
+
+        plot_df = pd.merge(g_df, avg_spans, on=['Model_Raw', 'Thinking_Raw'], how='inner')
+        generative = plot_df['Strategy_Raw'] == 'cookbook'
+        plot_df.loc[generative, 'Model_Raw'] += " (" + plot_df.loc[generative, 'Thinking_Raw'] + ")"
         if plot_df.empty: 
             msg = f"No data found for {subtitle_mode}."
             create_placeholder_plot(filename, 'Model Reliability & Output Length', msg)
@@ -181,12 +179,10 @@ def plot_hallucination_and_verbosity(g_agg, raw_df, mode="all", filename="fig2_h
         for _, row in plot_df.iterrows():
             m = row['Model_Raw']
             m_shape = '^' if row['Strategy_Raw'] == 'extractive' else 'o'
-            lbl = f"{m} (Extractive)" if row['Strategy_Raw'] == 'extractive' else m
             model_handles.append(mlines.Line2D([], [], color=color_map[m], marker=m_shape, 
-                                               linestyle='None', markersize=10, label=lbl))
+                                               linestyle='None', markersize=10, label=m))
             
         ax2.legend(handles=model_handles, title="Models", bbox_to_anchor=(1.02, 1), loc='upper left')
-        _add_missing_data_text(ax2, missing_details)
         
         fig.subplots_adjust(top=0.85, bottom=0.15, left=0.08, right=0.86, wspace=0.18)
         fig.suptitle(f'Model Reliability and Output Length\n({subtitle_mode})', fontsize=14, y=0.97)
@@ -207,48 +203,23 @@ def plot_classification_accuracy_drop(q_agg, mode="all", filename="fig3_classifi
             return
         
         plot_rows = []
-        missing_details = []
 
         if mode in ["generative", "all"]:
-            thinking_models = df[df['Thinking_Raw'] == 'T']['Model_Raw'].unique()
-            standard_models = [m for m in df['Model_Raw'].unique() if m not in thinking_models and df[df['Model_Raw'] == m]['Strategy_Raw'].iloc[0] != 'extractive']
-            
-            for m in standard_models:
-                row = df[(df['Model_Raw'] == m) & (df['Strategy_Raw'] == 'cookbook') & (df['Thinking_Raw'] == 'NT')]
-                if not row.empty:
-                    plot_rows.append({
-                        'Label': f"{m}\n(No-Think)",
-                        'Span F1': row.iloc[0]['HasAns Span F1'],
-                        'Labeled Span F1': row.iloc[0]['HasAns Labeled Span F1']
-                    })
-                else:
-                    missing_details.append(f"{m}: missing Cookbook/NT")
-                    
-            for m in thinking_models:
-                row_nt = df[(df['Model_Raw'] == m) & (df['Strategy_Raw'] == 'cookbook') & (df['Thinking_Raw'] == 'NT')]
-                if not row_nt.empty:
-                    plot_rows.append({
-                        'Label': f"{m}\n(No-Think)",
-                        'Span F1': row_nt.iloc[0]['HasAns Span F1'],
-                        'Labeled Span F1': row_nt.iloc[0]['HasAns Labeled Span F1']
-                    })
-                    
-                row_t = df[(df['Model_Raw'] == m) & (df['Strategy_Raw'] == 'cookbook') & (df['Thinking_Raw'] == 'T')]
-                if not row_t.empty:
-                    plot_rows.append({
-                        'Label': f"{m}\n(Think)",
-                        'Span F1': row_t.iloc[0]['HasAns Span F1'],
-                        'Labeled Span F1': row_t.iloc[0]['HasAns Labeled Span F1']
-                    })
+            cookbook = df[df['Strategy_Raw'] == 'cookbook']
+            for _, row in cookbook.iterrows():
+                plot_rows.append({
+                    'Label': f"{row['Model_Raw']}\n({row['Thinking_Raw']})",
+                    'Span F1': row['HasAns Span F1'],
+                    'Labeled Span F1': row['HasAns Labeled Span F1'],
+                })
 
         if mode in ["bert", "all"]:
             bert_models = [m for m in df['Model_Raw'].unique() if df[df['Model_Raw'] == m]['Strategy_Raw'].iloc[0] == 'extractive']
             for m in bert_models:
                 row = df[(df['Model_Raw'] == m) & (df['Strategy_Raw'] == 'extractive')]
                 if not row.empty:
-                    lbl = f"{m}\n(Extractive)" if mode == "all" else m
                     plot_rows.append({
-                        'Label': lbl,
+                        'Label': m,
                         'Span F1': row.iloc[0]['HasAns Span F1'],
                         'Labeled Span F1': row.iloc[0]['HasAns Labeled Span F1']
                     })
@@ -280,7 +251,6 @@ def plot_classification_accuracy_drop(q_agg, mode="all", filename="fig3_classifi
         ax.legend(loc='upper right')
         ax.grid(True, axis='y', linestyle=':', alpha=0.6)
         
-        _add_missing_data_text(ax, missing_details)
         
         plt.tight_layout()
         plt.savefig(str(ASSETS_DIR / filename), dpi=300, bbox_inches='tight')
@@ -295,51 +265,24 @@ def plot_reasoning_vs_prompting_comparison(q_agg, filename="fig4_reasoning_vs_pr
         _ensure_assets_dir()
         if 'Question' not in q_agg.columns: return
         
-        thinking_models = q_agg[q_agg['Thinking_Raw'] == 'T']['Model_Raw'].unique()
-        if len(thinking_models) == 0: 
-            create_placeholder_plot(filename, 'Thinking Models vs. Prompt Strategy (Raw vs. Cookbook)', 
-                                    "No 'Thinking' (T) models found in the evaluation data.")
+        thinking_models = q_agg.loc[q_agg['Thinking_Raw'].isin(['T', 'LT', 'HT']), 'Model_Raw']
+        if thinking_models.empty:
+            create_placeholder_plot(filename, 'Thinking Models vs. Prompt Strategy (Raw vs. Cookbook)',
+                                    "No thinking variants found in the evaluation data.")
             return
-        
-        df = q_agg[q_agg['Model_Raw'].isin(thinking_models)].copy()
-        
-        plot_data = []
-        missing_details = []
-        for q in [1, 2]:
-            q_df = df[df['Question'] == q]
-            for m in thinking_models:
-                m_df = q_df[q_df['Model_Raw'] == m]
-                
-                for strat, th in [('raw', 'NT'), ('raw', 'T'), ('cookbook', 'NT'), ('cookbook', 'T')]:
-                    res = m_df[(m_df['Strategy_Raw'] == strat) & (m_df['Thinking_Raw'] == th)]
-                    if res.empty:
-                        missing_details.append(f"Q{q} {m}: missing {strat.title()}/{th}")
-                        score = np.nan
-                    else:
-                        score = float(res.iloc[0]['HasAns BERTScore'])
-                    
-                    state_name = f"{'Cookbook' if strat == 'cookbook' else 'Raw'} ({'Thinking' if th == 'T' else 'No-Think'})"
-                    
-                    plot_data.append({
-                        'Question': f'Question {q}', 
-                        'Model': m, 
-                        'State': state_name, 
-                        'Score': score
-                    })
-                
-        plot_df = pd.DataFrame(plot_data)
-        
+
+        plot_df = q_agg[q_agg['Model_Raw'].isin(thinking_models)].copy()
+        plot_df['Question'] = plot_df['Question'].map(lambda question: f"Question {question}")
+        plot_df['State'] = plot_df['Strategy_Raw'].str.title() + ' (' + plot_df['Thinking_Raw'] + ')'
+        plot_df = plot_df.rename(columns={'Model_Raw': 'Model', 'HasAns BERTScore': 'Score'})
+
         fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(15, 7.0), sharey=True)
         
         q1_df = plot_df[plot_df['Question'] == 'Question 1']
         q2_df = plot_df[plot_df['Question'] == 'Question 2']
         
-        state_order = [
-            'Raw (No-Think)',
-            'Raw (Thinking)',
-            'Cookbook (No-Think)',
-            'Cookbook (Thinking)'
-        ]
+        state_order = [f"{prompt} ({thinking})" for prompt in ("Raw", "Cookbook")
+                       for thinking in ("NT", "T", "LT", "HT")]
         available_states = [s for s in state_order if s in plot_df['State'].unique()]
         
         sns.barplot(
@@ -367,8 +310,6 @@ def plot_reasoning_vs_prompting_comparison(q_agg, filename="fig4_reasoning_vs_pr
             ax1.get_legend().remove()
         if ax2.get_legend() is not None:
             ax2.legend(title="Prompt & Reasoning State", loc='upper right', framealpha=0.9, fontsize=9.5)
-            
-        _add_missing_data_text(ax2, missing_details)
             
         fig.subplots_adjust(top=0.85, bottom=0.15, left=0.08, right=0.95, wspace=0.18)
         fig.suptitle("Thinking Models vs. Prompt Strategy on Task Complexity\n(Comparing Raw vs. Cookbook across Standard and Thinking LLMs)", y=0.97, fontsize=14)
@@ -554,20 +495,16 @@ def plot_head_to_head_showdown(g_agg, filename="fig5_head_to_head_showdown.png")
             best = m_df.sort_values(by='HasAns BERTScore', ascending=False).iloc[0]
             
             if 'confli' in model.lower():
-                category = 'ConfliBERT (Extractive)'
                 color = '#2b5c8f'
             elif 'bert' in model.lower():
-                category = 'BERT-base (Extractive)'
                 color = '#7f8c8d'
             else:
-                category = 'Generative LLMs'
                 color = '#9b59b6'
                 
             best_rows.append({
-                'Model': f"{best['Model_Raw']} [{best['Method']}]",
+                'Model': f"{best['Model']} [{best['Method']}]",
                 'Score': best['HasAns BERTScore'],
                 'Span F1': best['HasAns Span F1'],
-                'Category': category,
                 'Color': color
             })
             
@@ -590,8 +527,8 @@ def plot_head_to_head_showdown(g_agg, filename="fig5_head_to_head_showdown.png")
         ax.grid(True, axis='x', linestyle=':', alpha=0.6)
         
         legend_handles = [
-            mlines.Line2D([], [], color='#2b5c8f', marker='s', linestyle='None', markersize=10, label='ConfliBERT (Extractive)'),
-            mlines.Line2D([], [], color='#7f8c8d', marker='s', linestyle='None', markersize=10, label='BERT-base (Extractive)'),
+            mlines.Line2D([], [], color='#2b5c8f', marker='s', linestyle='None', markersize=10, label='ConfliBERT'),
+            mlines.Line2D([], [], color='#7f8c8d', marker='s', linestyle='None', markersize=10, label='BERT Base'),
             mlines.Line2D([], [], color='#9b59b6', marker='s', linestyle='None', markersize=10, label='Generative LLMs')
         ]
         ax.legend(handles=legend_handles, loc='lower right')
