@@ -10,7 +10,7 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
 
-QA_DIR = Path(__file__).resolve().parents[2] / 'ConfliBERT-AEC-QA'
+QA_DIR = Path(__file__).resolve().parents[2] / 'bert'
 sys.path.insert(0, str(QA_DIR))
 sys.path.insert(0, str(QA_DIR.parent / 'evaluation'))
 import finetuneQA
