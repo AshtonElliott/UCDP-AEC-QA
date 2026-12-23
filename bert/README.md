@@ -45,7 +45,7 @@ Model 1 is scratch uncased; model 2 is scratch cased.
 From the repository root, train, tune, predict, and evaluate:
 
 ```powershell
-uv run python ConfliBERT-AEC-QA/MasterConfliBERTQA.py run --q both --model all --epochs 5 --report
+uv run python bert/MasterConfliBERTQA.py run --q both --model all --epochs 5 --report
 ```
 
 Use `--q 1` or `--q 2` for a single question, and `--model 1`
@@ -57,8 +57,8 @@ that stage. Pass `--report` to `run` or `evaluate` to update the shared report.
 For example, resume Q1 model 4 after training and tuning:
 
 ```powershell
-uv run python ConfliBERT-AEC-QA/MasterConfliBERTQA.py predict --q 1 --model 4
-uv run python ConfliBERT-AEC-QA/MasterConfliBERTQA.py evaluate --q 1 --model 4 --report
+uv run python bert/MasterConfliBERTQA.py predict --q 1 --model 4
+uv run python bert/MasterConfliBERTQA.py evaluate --q 1 --model 4 --report
 ```
 
 uv selects and synchronizes the project environment once. Every child process
@@ -72,7 +72,7 @@ Use `run --original` to tune the pretrained QA models on the same validation
 split, then predict and evaluate on the same test split. It skips weight training.
 
 ```powershell
-uv run python ConfliBERT-AEC-QA/MasterConfliBERTQA.py run --original --q both --model all --report
+uv run python bert/MasterConfliBERTQA.py run --original --q both --model all --report
 ```
 
 Use `tune --original`, `predict --original`, or `evaluate --original` to run
@@ -99,7 +99,7 @@ export UV_CACHE_DIR=$PWD/.uv-cache
 From the repository root, run:
 
 ```powershell
-uv run python ConfliBERT-AEC-QA/MasterConfliBERTQA.py run --q both --model 1 --epochs 5 --report
+uv run python bert/MasterConfliBERTQA.py run --q both --model 1 --epochs 5 --report
 ```
 
 ## Export tuned thresholds
@@ -107,4 +107,4 @@ uv run python ConfliBERT-AEC-QA/MasterConfliBERTQA.py run --q both --model 1 --e
 The runner refreshes `../evaluation/data/evaluation_results/extractive_thresholds.csv` after successful
 tuning for pretrained or fine-tuned models. It updates only the rows tuned in
 that run and preserves all other rows. To refresh it manually from saved
-settings, run `uv run python ConfliBERT-AEC-QA/export_thresholds.py`.
+settings, run `uv run python bert/export_thresholds.py`.

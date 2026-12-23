@@ -31,5 +31,5 @@ tmp/
 temp/
 
 # ConfliBERT pipeline
-/ConfliBERT-AEC-QA/original_tuning/
-/ConfliBERT-AEC-QA/finetuned_checkpoints/
+/bert/original_tuning/
+/bert/finetuned_checkpoints/
